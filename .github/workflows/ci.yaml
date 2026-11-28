@@ -110,27 +110,40 @@ jobs:
 
       - name: Launch release APK on Android 13 emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub-hosted Linux runners may not expose /dev/kvm. The emulator
+          # otherwise exits immediately when the action disables acceleration.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-boot-timeout: 900
           script: |
             set -euo pipefail
             APK="build/app/outputs/flutter-apk/app-release.apk"
             PACKAGE="com.salawat_quran.salawat_quran"
 
             test -s "$APK"
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+
             adb install -r "$APK"
             adb logcat -c
             adb shell am force-stop "$PACKAGE"
             adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
 
-            # Wait for Android to bring the launcher activity to the foreground.
+            # Require both a resumed launcher activity and a live app process.
             launched=false
-            for attempt in $(seq 1 30); do
-              if adb shell dumpsys activity activities | tr -d '\r' | grep -F "$PACKAGE" | grep -E 'mResumedActivity|topResumedActivity' >/dev/null; then
+            for attempt in $(seq 1 90); do
+              activity_state="$(adb shell dumpsys activity activities | tr -d '\r')"
+              app_pid="$(adb shell pidof "$PACKAGE" 2>/dev/null || true)"
+              if printf '%s\n' "$activity_state" | grep -E 'mResumedActivity|topResumedActivity' | grep -F "$PACKAGE" >/dev/null && [ -n "$app_pid" ]; then
                 launched=true
                 break
               fi
@@ -139,17 +152,21 @@ jobs:
 
             if [ "$launched" != true ]; then
               echo "ERROR: App did not reach the foreground on Android 13."
-              adb shell dumpsys activity activities
-              adb logcat -d -t 4000
+              adb shell dumpsys activity activities || true
+              adb shell pidof "$PACKAGE" || true
+              adb logcat -d -t 6000 || true
               exit 1
             fi
 
-            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Process: com\.salawat_quran\.salawat_quran'; then
-              echo "ERROR: Android reported a fatal app crash."
+            crash_log="$(adb logcat -d -t 6000 | grep -E 'FATAL EXCEPTION|Fatal signal|ANR in ' || true)"
+            if [ -n "$crash_log" ]; then
+              printf '%s\n' "$crash_log"
+              echo "ERROR: Android reported a fatal app crash or ANR."
+              adb logcat -d -t 6000
               exit 1
             fi
 
-            echo "PASS: Release APK installed and launcher activity opened on Android 13 (API 33)."
+            echo "PASS: Release APK installed, app process stayed alive, and launcher activity opened on Android 13 (API 33)."
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
