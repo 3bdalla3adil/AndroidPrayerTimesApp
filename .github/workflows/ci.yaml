@@ -108,6 +108,49 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
 
+      - name: Launch release APK on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APK="build/app/outputs/flutter-apk/app-release.apk"
+            PACKAGE="com.salawat_quran.salawat_quran"
+
+            test -s "$APK"
+            adb install -r "$APK"
+            adb logcat -c
+            adb shell am force-stop "$PACKAGE"
+            adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
+
+            # Wait for Android to bring the launcher activity to the foreground.
+            launched=false
+            for attempt in $(seq 1 30); do
+              if adb shell dumpsys activity activities | tr -d '\r' | grep -F "$PACKAGE" | grep -E 'mResumedActivity|topResumedActivity' >/dev/null; then
+                launched=true
+                break
+              fi
+              sleep 1
+            done
+
+            if [ "$launched" != true ]; then
+              echo "ERROR: App did not reach the foreground on Android 13."
+              adb shell dumpsys activity activities
+              adb logcat -d -t 4000
+              exit 1
+            fi
+
+            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Process: com\.salawat_quran\.salawat_quran'; then
+              echo "ERROR: Android reported a fatal app crash."
+              exit 1
+            fi
+
+            echo "PASS: Release APK installed and launcher activity opened on Android 13 (API 33)."
+
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
