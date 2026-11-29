@@ -124,7 +124,9 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             set -euo pipefail
-            APK="build/app/outputs/flutter-apk/app-release.apk"
+            # emulator-runner executes this script from the repository root,
+            # unlike normal run steps which use flutter_app as working-directory.
+            APK="flutter_app/build/app/outputs/flutter-apk/app-release.apk"
             PACKAGE="com.salawat_quran.salawat_quran"
 
             test -s "$APK"
