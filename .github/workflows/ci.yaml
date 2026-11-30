@@ -124,12 +124,26 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             set -euo pipefail
-            # emulator-runner executes this script from the repository root,
-            # unlike normal run steps which use flutter_app as working-directory.
-            APK="flutter_app/build/app/outputs/flutter-apk/app-release.apk"
+
+            # The emulator action runs its script from its own working directory,
+            # which is not guaranteed to match the job's default working-directory.
+            # Anchor all project paths to GitHub's workspace explicitly.
+            FLUTTER_APP_DIR="$GITHUB_WORKSPACE/flutter_app"
+            APK="$FLUTTER_APP_DIR/build/app/outputs/flutter-apk/app-release.apk"
             PACKAGE="com.salawat_quran.salawat_quran"
 
-            test -s "$APK"
+            echo "GitHub workspace: $GITHUB_WORKSPACE"
+            echo "Flutter app directory: $FLUTTER_APP_DIR"
+            echo "APK expected at: $APK"
+            if [ ! -s "$APK" ]; then
+              echo "ERROR: Release APK is missing or empty."
+              echo "Workspace contents:"
+              ls -lah "$GITHUB_WORKSPACE" || true
+              echo "Flutter build outputs:"
+              find "$FLUTTER_APP_DIR/build" -maxdepth 6 -type f -name '*.apk' -print 2>/dev/null || true
+              exit 1
+            fi
+
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             adb shell settings put global window_animation_scale 0
