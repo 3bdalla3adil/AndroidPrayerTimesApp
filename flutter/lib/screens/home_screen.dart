@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show FontFeature;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -208,7 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           daily.ayah.arabic,
                           textAlign: TextAlign.right,
-                          textDirection: TextDirection.rtl,
+                          textDirection: ui.TextDirection.rtl,
                           style: const TextStyle(
                             color: ink,
                             fontFamily: 'serif',
@@ -321,7 +321,7 @@ class _NextPrayerCard extends StatelessWidget {
                     const SizedBox(height: 7),
                     Text(
                       prayer.arabicName,
-                      textDirection: TextDirection.rtl,
+                      textDirection: ui.TextDirection.rtl,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -378,7 +378,7 @@ class _NextPrayerCard extends StatelessWidget {
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: [ui.FontFeature.tabularFigures()],
                 ),
               ),
             ],

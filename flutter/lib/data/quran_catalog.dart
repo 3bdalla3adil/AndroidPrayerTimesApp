@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../models/app_preferences.dart';
+
 class QuranAyah {
   const QuranAyah({
     required this.number,

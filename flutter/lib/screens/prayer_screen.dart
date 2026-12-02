@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -243,7 +244,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                             ),
                             Text(
                               upcoming.arabicName,
-                              textDirection: TextDirection.rtl,
+                              textDirection: ui.TextDirection.rtl,
                               style: const TextStyle(
                                 color: Color(0xDFFFFFFF),
                                 fontSize: 15,

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../models/app_preferences.dart';
 import '../services/prayer_service.dart';
 import '../theme.dart';
-import '../widgets/shared_widgets.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({
