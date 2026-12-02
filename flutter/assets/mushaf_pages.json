@@ -1,0 +1,3631 @@
+{
+  "edition": "Madani Mushaf (604 pages)",
+  "metadataSource": "AlQuran Cloud Quran API, quran-uthmani edition",
+  "pages": [
+    {
+      "endGlobalNumber": 7,
+      "juzNumber": 1,
+      "number": 1,
+      "startGlobalNumber": 1
+    },
+    {
+      "endGlobalNumber": 12,
+      "juzNumber": 1,
+      "number": 2,
+      "startGlobalNumber": 8
+    },
+    {
+      "endGlobalNumber": 23,
+      "juzNumber": 1,
+      "number": 3,
+      "startGlobalNumber": 13
+    },
+    {
+      "endGlobalNumber": 31,
+      "juzNumber": 1,
+      "number": 4,
+      "startGlobalNumber": 24
+    },
+    {
+      "endGlobalNumber": 36,
+      "juzNumber": 1,
+      "number": 5,
+      "startGlobalNumber": 32
+    },
+    {
+      "endGlobalNumber": 44,
+      "juzNumber": 1,
+      "number": 6,
+      "startGlobalNumber": 37
+    },
+    {
+      "endGlobalNumber": 55,
+      "juzNumber": 1,
+      "number": 7,
+      "startGlobalNumber": 45
+    },
+    {
+      "endGlobalNumber": 64,
+      "juzNumber": 1,
+      "number": 8,
+      "startGlobalNumber": 56
+    },
+    {
+      "endGlobalNumber": 68,
+      "juzNumber": 1,
+      "number": 9,
+      "startGlobalNumber": 65
+    },
+    {
+      "endGlobalNumber": 76,
+      "juzNumber": 1,
+      "number": 10,
+      "startGlobalNumber": 69
+    },
+    {
+      "endGlobalNumber": 83,
+      "juzNumber": 1,
+      "number": 11,
+      "startGlobalNumber": 77
+    },
+    {
+      "endGlobalNumber": 90,
+      "juzNumber": 1,
+      "number": 12,
+      "startGlobalNumber": 84
+    },
+    {
+      "endGlobalNumber": 95,
+      "juzNumber": 1,
+      "number": 13,
+      "startGlobalNumber": 91
+    },
+    {
+      "endGlobalNumber": 100,
+      "juzNumber": 1,
+      "number": 14,
+      "startGlobalNumber": 96
+    },
+    {
+      "endGlobalNumber": 108,
+      "juzNumber": 1,
+      "number": 15,
+      "startGlobalNumber": 101
+    },
+    {
+      "endGlobalNumber": 112,
+      "juzNumber": 1,
+      "number": 16,
+      "startGlobalNumber": 109
+    },
+    {
+      "endGlobalNumber": 119,
+      "juzNumber": 1,
+      "number": 17,
+      "startGlobalNumber": 113
+    },
+    {
+      "endGlobalNumber": 126,
+      "juzNumber": 1,
+      "number": 18,
+      "startGlobalNumber": 120
+    },
+    {
+      "endGlobalNumber": 133,
+      "juzNumber": 1,
+      "number": 19,
+      "startGlobalNumber": 127
+    },
+    {
+      "endGlobalNumber": 141,
+      "juzNumber": 1,
+      "number": 20,
+      "startGlobalNumber": 134
+    },
+    {
+      "endGlobalNumber": 148,
+      "juzNumber": 1,
+      "number": 21,
+      "startGlobalNumber": 142
+    },
+    {
+      "endGlobalNumber": 152,
+      "juzNumber": 2,
+      "number": 22,
+      "startGlobalNumber": 149
+    },
+    {
+      "endGlobalNumber": 160,
+      "juzNumber": 2,
+      "number": 23,
+      "startGlobalNumber": 153
+    },
+    {
+      "endGlobalNumber": 170,
+      "juzNumber": 2,
+      "number": 24,
+      "startGlobalNumber": 161
+    },
+    {
+      "endGlobalNumber": 176,
+      "juzNumber": 2,
+      "number": 25,
+      "startGlobalNumber": 171
+    },
+    {
+      "endGlobalNumber": 183,
+      "juzNumber": 2,
+      "number": 26,
+      "startGlobalNumber": 177
+    },
+    {
+      "endGlobalNumber": 188,
+      "juzNumber": 2,
+      "number": 27,
+      "startGlobalNumber": 184
+    },
+    {
+      "endGlobalNumber": 193,
+      "juzNumber": 2,
+      "number": 28,
+      "startGlobalNumber": 189
+    },
+    {
+      "endGlobalNumber": 197,
+      "juzNumber": 2,
+      "number": 29,
+      "startGlobalNumber": 194
+    },
+    {
+      "endGlobalNumber": 203,
+      "juzNumber": 2,
+      "number": 30,
+      "startGlobalNumber": 198
+    },
+    {
+      "endGlobalNumber": 209,
+      "juzNumber": 2,
+      "number": 31,
+      "startGlobalNumber": 204
+    },
+    {
+      "endGlobalNumber": 217,
+      "juzNumber": 2,
+      "number": 32,
+      "startGlobalNumber": 210
+    },
+    {
+      "endGlobalNumber": 222,
+      "juzNumber": 2,
+      "number": 33,
+      "startGlobalNumber": 218
+    },
+    {
+      "endGlobalNumber": 226,
+      "juzNumber": 2,
+      "number": 34,
+      "startGlobalNumber": 223
+    },
+    {
+      "endGlobalNumber": 231,
+      "juzNumber": 2,
+      "number": 35,
+      "startGlobalNumber": 227
+    },
+    {
+      "endGlobalNumber": 237,
+      "juzNumber": 2,
+      "number": 36,
+      "startGlobalNumber": 232
+    },
+    {
+      "endGlobalNumber": 240,
+      "juzNumber": 2,
+      "number": 37,
+      "startGlobalNumber": 238
+    },
+    {
+      "endGlobalNumber": 244,
+      "juzNumber": 2,
+      "number": 38,
+      "startGlobalNumber": 241
+    },
+    {
+      "endGlobalNumber": 252,
+      "juzNumber": 2,
+      "number": 39,
+      "startGlobalNumber": 245
+    },
+    {
+      "endGlobalNumber": 255,
+      "juzNumber": 2,
+      "number": 40,
+      "startGlobalNumber": 253
+    },
+    {
+      "endGlobalNumber": 259,
+      "juzNumber": 2,
+      "number": 41,
+      "startGlobalNumber": 256
+    },
+    {
+      "endGlobalNumber": 263,
+      "juzNumber": 3,
+      "number": 42,
+      "startGlobalNumber": 260
+    },
+    {
+      "endGlobalNumber": 266,
+      "juzNumber": 3,
+      "number": 43,
+      "startGlobalNumber": 264
+    },
+    {
+      "endGlobalNumber": 271,
+      "juzNumber": 3,
+      "number": 44,
+      "startGlobalNumber": 267
+    },
+    {
+      "endGlobalNumber": 276,
+      "juzNumber": 3,
+      "number": 45,
+      "startGlobalNumber": 272
+    },
+    {
+      "endGlobalNumber": 281,
+      "juzNumber": 3,
+      "number": 46,
+      "startGlobalNumber": 277
+    },
+    {
+      "endGlobalNumber": 288,
+      "juzNumber": 3,
+      "number": 47,
+      "startGlobalNumber": 282
+    },
+    {
+      "endGlobalNumber": 289,
+      "juzNumber": 3,
+      "number": 48,
+      "startGlobalNumber": 289
+    },
+    {
+      "endGlobalNumber": 293,
+      "juzNumber": 3,
+      "number": 49,
+      "startGlobalNumber": 290
+    },
+    {
+      "endGlobalNumber": 302,
+      "juzNumber": 3,
+      "number": 50,
+      "startGlobalNumber": 294
+    },
+    {
+      "endGlobalNumber": 308,
+      "juzNumber": 3,
+      "number": 51,
+      "startGlobalNumber": 303
+    },
+    {
+      "endGlobalNumber": 315,
+      "juzNumber": 3,
+      "number": 52,
+      "startGlobalNumber": 309
+    },
+    {
+      "endGlobalNumber": 322,
+      "juzNumber": 3,
+      "number": 53,
+      "startGlobalNumber": 316
+    },
+    {
+      "endGlobalNumber": 330,
+      "juzNumber": 3,
+      "number": 54,
+      "startGlobalNumber": 323
+    },
+    {
+      "endGlobalNumber": 338,
+      "juzNumber": 3,
+      "number": 55,
+      "startGlobalNumber": 331
+    },
+    {
+      "endGlobalNumber": 345,
+      "juzNumber": 3,
+      "number": 56,
+      "startGlobalNumber": 339
+    },
+    {
+      "endGlobalNumber": 354,
+      "juzNumber": 3,
+      "number": 57,
+      "startGlobalNumber": 346
+    },
+    {
+      "endGlobalNumber": 363,
+      "juzNumber": 3,
+      "number": 58,
+      "startGlobalNumber": 355
+    },
+    {
+      "endGlobalNumber": 370,
+      "juzNumber": 3,
+      "number": 59,
+      "startGlobalNumber": 364
+    },
+    {
+      "endGlobalNumber": 376,
+      "juzNumber": 3,
+      "number": 60,
+      "startGlobalNumber": 371
+    },
+    {
+      "endGlobalNumber": 384,
+      "juzNumber": 3,
+      "number": 61,
+      "startGlobalNumber": 377
+    },
+    {
+      "endGlobalNumber": 393,
+      "juzNumber": 3,
+      "number": 62,
+      "startGlobalNumber": 385
+    },
+    {
+      "endGlobalNumber": 401,
+      "juzNumber": 4,
+      "number": 63,
+      "startGlobalNumber": 394
+    },
+    {
+      "endGlobalNumber": 408,
+      "juzNumber": 4,
+      "number": 64,
+      "startGlobalNumber": 402
+    },
+    {
+      "endGlobalNumber": 414,
+      "juzNumber": 4,
+      "number": 65,
+      "startGlobalNumber": 409
+    },
+    {
+      "endGlobalNumber": 425,
+      "juzNumber": 4,
+      "number": 66,
+      "startGlobalNumber": 415
+    },
+    {
+      "endGlobalNumber": 433,
+      "juzNumber": 4,
+      "number": 67,
+      "startGlobalNumber": 426
+    },
+    {
+      "endGlobalNumber": 441,
+      "juzNumber": 4,
+      "number": 68,
+      "startGlobalNumber": 434
+    },
+    {
+      "endGlobalNumber": 446,
+      "juzNumber": 4,
+      "number": 69,
+      "startGlobalNumber": 442
+    },
+    {
+      "endGlobalNumber": 450,
+      "juzNumber": 4,
+      "number": 70,
+      "startGlobalNumber": 447
+    },
+    {
+      "endGlobalNumber": 458,
+      "juzNumber": 4,
+      "number": 71,
+      "startGlobalNumber": 451
+    },
+    {
+      "endGlobalNumber": 466,
+      "juzNumber": 4,
+      "number": 72,
+      "startGlobalNumber": 459
+    },
+    {
+      "endGlobalNumber": 473,
+      "juzNumber": 4,
+      "number": 73,
+      "startGlobalNumber": 467
+    },
+    {
+      "endGlobalNumber": 479,
+      "juzNumber": 4,
+      "number": 74,
+      "startGlobalNumber": 474
+    },
+    {
+      "endGlobalNumber": 487,
+      "juzNumber": 4,
+      "number": 75,
+      "startGlobalNumber": 480
+    },
+    {
+      "endGlobalNumber": 493,
+      "juzNumber": 4,
+      "number": 76,
+      "startGlobalNumber": 488
+    },
+    {
+      "endGlobalNumber": 499,
+      "juzNumber": 4,
+      "number": 77,
+      "startGlobalNumber": 494
+    },
+    {
+      "endGlobalNumber": 504,
+      "juzNumber": 4,
+      "number": 78,
+      "startGlobalNumber": 500
+    },
+    {
+      "endGlobalNumber": 507,
+      "juzNumber": 4,
+      "number": 79,
+      "startGlobalNumber": 505
+    },
+    {
+      "endGlobalNumber": 512,
+      "juzNumber": 4,
+      "number": 80,
+      "startGlobalNumber": 508
+    },
+    {
+      "endGlobalNumber": 516,
+      "juzNumber": 4,
+      "number": 81,
+      "startGlobalNumber": 513
+    },
+    {
+      "endGlobalNumber": 519,
+      "juzNumber": 5,
+      "number": 82,
+      "startGlobalNumber": 517
+    },
+    {
+      "endGlobalNumber": 526,
+      "juzNumber": 5,
+      "number": 83,
+      "startGlobalNumber": 520
+    },
+    {
+      "endGlobalNumber": 530,
+      "juzNumber": 5,
+      "number": 84,
+      "startGlobalNumber": 527
+    },
+    {
+      "endGlobalNumber": 537,
+      "juzNumber": 5,
+      "number": 85,
+      "startGlobalNumber": 531
+    },
+    {
+      "endGlobalNumber": 544,
+      "juzNumber": 5,
+      "number": 86,
+      "startGlobalNumber": 538
+    },
+    {
+      "endGlobalNumber": 552,
+      "juzNumber": 5,
+      "number": 87,
+      "startGlobalNumber": 545
+    },
+    {
+      "endGlobalNumber": 558,
+      "juzNumber": 5,
+      "number": 88,
+      "startGlobalNumber": 553
+    },
+    {
+      "endGlobalNumber": 567,
+      "juzNumber": 5,
+      "number": 89,
+      "startGlobalNumber": 559
+    },
+    {
+      "endGlobalNumber": 572,
+      "juzNumber": 5,
+      "number": 90,
+      "startGlobalNumber": 568
+    },
+    {
+      "endGlobalNumber": 579,
+      "juzNumber": 5,
+      "number": 91,
+      "startGlobalNumber": 573
+    },
+    {
+      "endGlobalNumber": 584,
+      "juzNumber": 5,
+      "number": 92,
+      "startGlobalNumber": 580
+    },
+    {
+      "endGlobalNumber": 587,
+      "juzNumber": 5,
+      "number": 93,
+      "startGlobalNumber": 585
+    },
+    {
+      "endGlobalNumber": 594,
+      "juzNumber": 5,
+      "number": 94,
+      "startGlobalNumber": 588
+    },
+    {
+      "endGlobalNumber": 598,
+      "juzNumber": 5,
+      "number": 95,
+      "startGlobalNumber": 595
+    },
+    {
+      "endGlobalNumber": 606,
+      "juzNumber": 5,
+      "number": 96,
+      "startGlobalNumber": 599
+    },
+    {
+      "endGlobalNumber": 614,
+      "juzNumber": 5,
+      "number": 97,
+      "startGlobalNumber": 607
+    },
+    {
+      "endGlobalNumber": 620,
+      "juzNumber": 5,
+      "number": 98,
+      "startGlobalNumber": 615
+    },
+    {
+      "endGlobalNumber": 627,
+      "juzNumber": 5,
+      "number": 99,
+      "startGlobalNumber": 621
+    },
+    {
+      "endGlobalNumber": 633,
+      "juzNumber": 5,
+      "number": 100,
+      "startGlobalNumber": 628
+    },
+    {
+      "endGlobalNumber": 640,
+      "juzNumber": 5,
+      "number": 101,
+      "startGlobalNumber": 634
+    },
+    {
+      "endGlobalNumber": 647,
+      "juzNumber": 6,
+      "number": 102,
+      "startGlobalNumber": 641
+    },
+    {
+      "endGlobalNumber": 655,
+      "juzNumber": 6,
+      "number": 103,
+      "startGlobalNumber": 648
+    },
+    {
+      "endGlobalNumber": 663,
+      "juzNumber": 6,
+      "number": 104,
+      "startGlobalNumber": 656
+    },
+    {
+      "endGlobalNumber": 668,
+      "juzNumber": 6,
+      "number": 105,
+      "startGlobalNumber": 664
+    },
+    {
+      "endGlobalNumber": 671,
+      "juzNumber": 6,
+      "number": 106,
+      "startGlobalNumber": 669
+    },
+    {
+      "endGlobalNumber": 674,
+      "juzNumber": 6,
+      "number": 107,
+      "startGlobalNumber": 672
+    },
+    {
+      "endGlobalNumber": 678,
+      "juzNumber": 6,
+      "number": 108,
+      "startGlobalNumber": 675
+    },
+    {
+      "endGlobalNumber": 682,
+      "juzNumber": 6,
+      "number": 109,
+      "startGlobalNumber": 679
+    },
+    {
+      "endGlobalNumber": 686,
+      "juzNumber": 6,
+      "number": 110,
+      "startGlobalNumber": 683
+    },
+    {
+      "endGlobalNumber": 692,
+      "juzNumber": 6,
+      "number": 111,
+      "startGlobalNumber": 687
+    },
+    {
+      "endGlobalNumber": 700,
+      "juzNumber": 6,
+      "number": 112,
+      "startGlobalNumber": 693
+    },
+    {
+      "endGlobalNumber": 705,
+      "juzNumber": 6,
+      "number": 113,
+      "startGlobalNumber": 701
+    },
+    {
+      "endGlobalNumber": 710,
+      "juzNumber": 6,
+      "number": 114,
+      "startGlobalNumber": 706
+    },
+    {
+      "endGlobalNumber": 714,
+      "juzNumber": 6,
+      "number": 115,
+      "startGlobalNumber": 711
+    },
+    {
+      "endGlobalNumber": 719,
+      "juzNumber": 6,
+      "number": 116,
+      "startGlobalNumber": 715
+    },
+    {
+      "endGlobalNumber": 726,
+      "juzNumber": 6,
+      "number": 117,
+      "startGlobalNumber": 720
+    },
+    {
+      "endGlobalNumber": 733,
+      "juzNumber": 6,
+      "number": 118,
+      "startGlobalNumber": 727
+    },
+    {
+      "endGlobalNumber": 739,
+      "juzNumber": 6,
+      "number": 119,
+      "startGlobalNumber": 734
+    },
+    {
+      "endGlobalNumber": 745,
+      "juzNumber": 6,
+      "number": 120,
+      "startGlobalNumber": 740
+    },
+    {
+      "endGlobalNumber": 751,
+      "juzNumber": 6,
+      "number": 121,
+      "startGlobalNumber": 746
+    },
+    {
+      "endGlobalNumber": 758,
+      "juzNumber": 7,
+      "number": 122,
+      "startGlobalNumber": 752
+    },
+    {
+      "endGlobalNumber": 764,
+      "juzNumber": 7,
+      "number": 123,
+      "startGlobalNumber": 759
+    },
+    {
+      "endGlobalNumber": 772,
+      "juzNumber": 7,
+      "number": 124,
+      "startGlobalNumber": 765
+    },
+    {
+      "endGlobalNumber": 777,
+      "juzNumber": 7,
+      "number": 125,
+      "startGlobalNumber": 773
+    },
+    {
+      "endGlobalNumber": 782,
+      "juzNumber": 7,
+      "number": 126,
+      "startGlobalNumber": 778
+    },
+    {
+      "endGlobalNumber": 789,
+      "juzNumber": 7,
+      "number": 127,
+      "startGlobalNumber": 783
+    },
+    {
+      "endGlobalNumber": 797,
+      "juzNumber": 7,
+      "number": 128,
+      "startGlobalNumber": 790
+    },
+    {
+      "endGlobalNumber": 807,
+      "juzNumber": 7,
+      "number": 129,
+      "startGlobalNumber": 798
+    },
+    {
+      "endGlobalNumber": 816,
+      "juzNumber": 7,
+      "number": 130,
+      "startGlobalNumber": 808
+    },
+    {
+      "endGlobalNumber": 824,
+      "juzNumber": 7,
+      "number": 131,
+      "startGlobalNumber": 817
+    },
+    {
+      "endGlobalNumber": 833,
+      "juzNumber": 7,
+      "number": 132,
+      "startGlobalNumber": 825
+    },
+    {
+      "endGlobalNumber": 841,
+      "juzNumber": 7,
+      "number": 133,
+      "startGlobalNumber": 834
+    },
+    {
+      "endGlobalNumber": 848,
+      "juzNumber": 7,
+      "number": 134,
+      "startGlobalNumber": 842
+    },
+    {
+      "endGlobalNumber": 857,
+      "juzNumber": 7,
+      "number": 135,
+      "startGlobalNumber": 849
+    },
+    {
+      "endGlobalNumber": 862,
+      "juzNumber": 7,
+      "number": 136,
+      "startGlobalNumber": 858
+    },
+    {
+      "endGlobalNumber": 870,
+      "juzNumber": 7,
+      "number": 137,
+      "startGlobalNumber": 863
+    },
+    {
+      "endGlobalNumber": 879,
+      "juzNumber": 7,
+      "number": 138,
+      "startGlobalNumber": 871
+    },
+    {
+      "endGlobalNumber": 883,
+      "juzNumber": 7,
+      "number": 139,
+      "startGlobalNumber": 880
+    },
+    {
+      "endGlobalNumber": 890,
+      "juzNumber": 7,
+      "number": 140,
+      "startGlobalNumber": 884
+    },
+    {
+      "endGlobalNumber": 899,
+      "juzNumber": 7,
+      "number": 141,
+      "startGlobalNumber": 891
+    },
+    {
+      "endGlobalNumber": 907,
+      "juzNumber": 8,
+      "number": 142,
+      "startGlobalNumber": 900
+    },
+    {
+      "endGlobalNumber": 913,
+      "juzNumber": 8,
+      "number": 143,
+      "startGlobalNumber": 908
+    },
+    {
+      "endGlobalNumber": 920,
+      "juzNumber": 8,
+      "number": 144,
+      "startGlobalNumber": 914
+    },
+    {
+      "endGlobalNumber": 926,
+      "juzNumber": 8,
+      "number": 145,
+      "startGlobalNumber": 921
+    },
+    {
+      "endGlobalNumber": 931,
+      "juzNumber": 8,
+      "number": 146,
+      "startGlobalNumber": 927
+    },
+    {
+      "endGlobalNumber": 935,
+      "juzNumber": 8,
+      "number": 147,
+      "startGlobalNumber": 932
+    },
+    {
+      "endGlobalNumber": 940,
+      "juzNumber": 8,
+      "number": 148,
+      "startGlobalNumber": 936
+    },
+    {
+      "endGlobalNumber": 946,
+      "juzNumber": 8,
+      "number": 149,
+      "startGlobalNumber": 941
+    },
+    {
+      "endGlobalNumber": 954,
+      "juzNumber": 8,
+      "number": 150,
+      "startGlobalNumber": 947
+    },
+    {
+      "endGlobalNumber": 965,
+      "juzNumber": 8,
+      "number": 151,
+      "startGlobalNumber": 955
+    },
+    {
+      "endGlobalNumber": 976,
+      "juzNumber": 8,
+      "number": 152,
+      "startGlobalNumber": 966
+    },
+    {
+      "endGlobalNumber": 984,
+      "juzNumber": 8,
+      "number": 153,
+      "startGlobalNumber": 977
+    },
+    {
+      "endGlobalNumber": 991,
+      "juzNumber": 8,
+      "number": 154,
+      "startGlobalNumber": 985
+    },
+    {
+      "endGlobalNumber": 997,
+      "juzNumber": 8,
+      "number": 155,
+      "startGlobalNumber": 992
+    },
+    {
+      "endGlobalNumber": 1005,
+      "juzNumber": 8,
+      "number": 156,
+      "startGlobalNumber": 998
+    },
+    {
+      "endGlobalNumber": 1011,
+      "juzNumber": 8,
+      "number": 157,
+      "startGlobalNumber": 1006
+    },
+    {
+      "endGlobalNumber": 1021,
+      "juzNumber": 8,
+      "number": 158,
+      "startGlobalNumber": 1012
+    },
+    {
+      "endGlobalNumber": 1027,
+      "juzNumber": 8,
+      "number": 159,
+      "startGlobalNumber": 1022
+    },
+    {
+      "endGlobalNumber": 1035,
+      "juzNumber": 8,
+      "number": 160,
+      "startGlobalNumber": 1028
+    },
+    {
+      "endGlobalNumber": 1041,
+      "juzNumber": 8,
+      "number": 161,
+      "startGlobalNumber": 1036
+    },
+    {
+      "endGlobalNumber": 1049,
+      "juzNumber": 9,
+      "number": 162,
+      "startGlobalNumber": 1042
+    },
+    {
+      "endGlobalNumber": 1058,
+      "juzNumber": 9,
+      "number": 163,
+      "startGlobalNumber": 1050
+    },
+    {
+      "endGlobalNumber": 1074,
+      "juzNumber": 9,
+      "number": 164,
+      "startGlobalNumber": 1059
+    },
+    {
+      "endGlobalNumber": 1084,
+      "juzNumber": 9,
+      "number": 165,
+      "startGlobalNumber": 1075
+    },
+    {
+      "endGlobalNumber": 1091,
+      "juzNumber": 9,
+      "number": 166,
+      "startGlobalNumber": 1085
+    },
+    {
+      "endGlobalNumber": 1097,
+      "juzNumber": 9,
+      "number": 167,
+      "startGlobalNumber": 1092
+    },
+    {
+      "endGlobalNumber": 1103,
+      "juzNumber": 9,
+      "number": 168,
+      "startGlobalNumber": 1098
+    },
+    {
+      "endGlobalNumber": 1109,
+      "juzNumber": 9,
+      "number": 169,
+      "startGlobalNumber": 1104
+    },
+    {
+      "endGlobalNumber": 1113,
+      "juzNumber": 9,
+      "number": 170,
+      "startGlobalNumber": 1110
+    },
+    {
+      "endGlobalNumber": 1117,
+      "juzNumber": 9,
+      "number": 171,
+      "startGlobalNumber": 1114
+    },
+    {
+      "endGlobalNumber": 1124,
+      "juzNumber": 9,
+      "number": 172,
+      "startGlobalNumber": 1118
+    },
+    {
+      "endGlobalNumber": 1132,
+      "juzNumber": 9,
+      "number": 173,
+      "startGlobalNumber": 1125
+    },
+    {
+      "endGlobalNumber": 1141,
+      "juzNumber": 9,
+      "number": 174,
+      "startGlobalNumber": 1133
+    },
+    {
+      "endGlobalNumber": 1149,
+      "juzNumber": 9,
+      "number": 175,
+      "startGlobalNumber": 1142
+    },
+    {
+      "endGlobalNumber": 1160,
+      "juzNumber": 9,
+      "number": 176,
+      "startGlobalNumber": 1150
+    },
+    {
+      "endGlobalNumber": 1168,
+      "juzNumber": 9,
+      "number": 177,
+      "startGlobalNumber": 1161
+    },
+    {
+      "endGlobalNumber": 1176,
+      "juzNumber": 9,
+      "number": 178,
+      "startGlobalNumber": 1169
+    },
+    {
+      "endGlobalNumber": 1185,
+      "juzNumber": 9,
+      "number": 179,
+      "startGlobalNumber": 1177
+    },
+    {
+      "endGlobalNumber": 1193,
+      "juzNumber": 9,
+      "number": 180,
+      "startGlobalNumber": 1186
+    },
+    {
+      "endGlobalNumber": 1200,
+      "juzNumber": 9,
+      "number": 181,
+      "startGlobalNumber": 1194
+    },
+    {
+      "endGlobalNumber": 1205,
+      "juzNumber": 10,
+      "number": 182,
+      "startGlobalNumber": 1201
+    },
+    {
+      "endGlobalNumber": 1212,
+      "juzNumber": 10,
+      "number": 183,
+      "startGlobalNumber": 1206
+    },
+    {
+      "endGlobalNumber": 1221,
+      "juzNumber": 10,
+      "number": 184,
+      "startGlobalNumber": 1213
+    },
+    {
+      "endGlobalNumber": 1229,
+      "juzNumber": 10,
+      "number": 185,
+      "startGlobalNumber": 1222
+    },
+    {
+      "endGlobalNumber": 1235,
+      "juzNumber": 10,
+      "number": 186,
+      "startGlobalNumber": 1230
+    },
+    {
+      "endGlobalNumber": 1241,
+      "juzNumber": 10,
+      "number": 187,
+      "startGlobalNumber": 1236
+    },
+    {
+      "endGlobalNumber": 1248,
+      "juzNumber": 10,
+      "number": 188,
+      "startGlobalNumber": 1242
+    },
+    {
+      "endGlobalNumber": 1255,
+      "juzNumber": 10,
+      "number": 189,
+      "startGlobalNumber": 1249
+    },
+    {
+      "endGlobalNumber": 1261,
+      "juzNumber": 10,
+      "number": 190,
+      "startGlobalNumber": 1256
+    },
+    {
+      "endGlobalNumber": 1266,
+      "juzNumber": 10,
+      "number": 191,
+      "startGlobalNumber": 1262
+    },
+    {
+      "endGlobalNumber": 1271,
+      "juzNumber": 10,
+      "number": 192,
+      "startGlobalNumber": 1267
+    },
+    {
+      "endGlobalNumber": 1275,
+      "juzNumber": 10,
+      "number": 193,
+      "startGlobalNumber": 1272
+    },
+    {
+      "endGlobalNumber": 1282,
+      "juzNumber": 10,
+      "number": 194,
+      "startGlobalNumber": 1276
+    },
+    {
+      "endGlobalNumber": 1289,
+      "juzNumber": 10,
+      "number": 195,
+      "startGlobalNumber": 1283
+    },
+    {
+      "endGlobalNumber": 1296,
+      "juzNumber": 10,
+      "number": 196,
+      "startGlobalNumber": 1290
+    },
+    {
+      "endGlobalNumber": 1303,
+      "juzNumber": 10,
+      "number": 197,
+      "startGlobalNumber": 1297
+    },
+    {
+      "endGlobalNumber": 1307,
+      "juzNumber": 10,
+      "number": 198,
+      "startGlobalNumber": 1304
+    },
+    {
+      "endGlobalNumber": 1314,
+      "juzNumber": 10,
+      "number": 199,
+      "startGlobalNumber": 1308
+    },
+    {
+      "endGlobalNumber": 1321,
+      "juzNumber": 10,
+      "number": 200,
+      "startGlobalNumber": 1315
+    },
+    {
+      "endGlobalNumber": 1328,
+      "juzNumber": 10,
+      "number": 201,
+      "startGlobalNumber": 1322
+    },
+    {
+      "endGlobalNumber": 1334,
+      "juzNumber": 11,
+      "number": 202,
+      "startGlobalNumber": 1329
+    },
+    {
+      "endGlobalNumber": 1341,
+      "juzNumber": 11,
+      "number": 203,
+      "startGlobalNumber": 1335
+    },
+    {
+      "endGlobalNumber": 1346,
+      "juzNumber": 11,
+      "number": 204,
+      "startGlobalNumber": 1342
+    },
+    {
+      "endGlobalNumber": 1352,
+      "juzNumber": 11,
+      "number": 205,
+      "startGlobalNumber": 1347
+    },
+    {
+      "endGlobalNumber": 1357,
+      "juzNumber": 11,
+      "number": 206,
+      "startGlobalNumber": 1353
+    },
+    {
+      "endGlobalNumber": 1364,
+      "juzNumber": 11,
+      "number": 207,
+      "startGlobalNumber": 1358
+    },
+    {
+      "endGlobalNumber": 1370,
+      "juzNumber": 11,
+      "number": 208,
+      "startGlobalNumber": 1365
+    },
+    {
+      "endGlobalNumber": 1378,
+      "juzNumber": 11,
+      "number": 209,
+      "startGlobalNumber": 1371
+    },
+    {
+      "endGlobalNumber": 1384,
+      "juzNumber": 11,
+      "number": 210,
+      "startGlobalNumber": 1379
+    },
+    {
+      "endGlobalNumber": 1389,
+      "juzNumber": 11,
+      "number": 211,
+      "startGlobalNumber": 1385
+    },
+    {
+      "endGlobalNumber": 1397,
+      "juzNumber": 11,
+      "number": 212,
+      "startGlobalNumber": 1390
+    },
+    {
+      "endGlobalNumber": 1406,
+      "juzNumber": 11,
+      "number": 213,
+      "startGlobalNumber": 1398
+    },
+    {
+      "endGlobalNumber": 1417,
+      "juzNumber": 11,
+      "number": 214,
+      "startGlobalNumber": 1407
+    },
+    {
+      "endGlobalNumber": 1425,
+      "juzNumber": 11,
+      "number": 215,
+      "startGlobalNumber": 1418
+    },
+    {
+      "endGlobalNumber": 1434,
+      "juzNumber": 11,
+      "number": 216,
+      "startGlobalNumber": 1426
+    },
+    {
+      "endGlobalNumber": 1442,
+      "juzNumber": 11,
+      "number": 217,
+      "startGlobalNumber": 1435
+    },
+    {
+      "endGlobalNumber": 1452,
+      "juzNumber": 11,
+      "number": 218,
+      "startGlobalNumber": 1443
+    },
+    {
+      "endGlobalNumber": 1461,
+      "juzNumber": 11,
+      "number": 219,
+      "startGlobalNumber": 1453
+    },
+    {
+      "endGlobalNumber": 1470,
+      "juzNumber": 11,
+      "number": 220,
+      "startGlobalNumber": 1462
+    },
+    {
+      "endGlobalNumber": 1478,
+      "juzNumber": 11,
+      "number": 221,
+      "startGlobalNumber": 1471
+    },
+    {
+      "endGlobalNumber": 1485,
+      "juzNumber": 12,
+      "number": 222,
+      "startGlobalNumber": 1479
+    },
+    {
+      "endGlobalNumber": 1492,
+      "juzNumber": 12,
+      "number": 223,
+      "startGlobalNumber": 1486
+    },
+    {
+      "endGlobalNumber": 1501,
+      "juzNumber": 12,
+      "number": 224,
+      "startGlobalNumber": 1493
+    },
+    {
+      "endGlobalNumber": 1510,
+      "juzNumber": 12,
+      "number": 225,
+      "startGlobalNumber": 1502
+    },
+    {
+      "endGlobalNumber": 1518,
+      "juzNumber": 12,
+      "number": 226,
+      "startGlobalNumber": 1511
+    },
+    {
+      "endGlobalNumber": 1526,
+      "juzNumber": 12,
+      "number": 227,
+      "startGlobalNumber": 1519
+    },
+    {
+      "endGlobalNumber": 1535,
+      "juzNumber": 12,
+      "number": 228,
+      "startGlobalNumber": 1527
+    },
+    {
+      "endGlobalNumber": 1544,
+      "juzNumber": 12,
+      "number": 229,
+      "startGlobalNumber": 1536
+    },
+    {
+      "endGlobalNumber": 1554,
+      "juzNumber": 12,
+      "number": 230,
+      "startGlobalNumber": 1545
+    },
+    {
+      "endGlobalNumber": 1561,
+      "juzNumber": 12,
+      "number": 231,
+      "startGlobalNumber": 1555
+    },
+    {
+      "endGlobalNumber": 1570,
+      "juzNumber": 12,
+      "number": 232,
+      "startGlobalNumber": 1562
+    },
+    {
+      "endGlobalNumber": 1581,
+      "juzNumber": 12,
+      "number": 233,
+      "startGlobalNumber": 1571
+    },
+    {
+      "endGlobalNumber": 1590,
+      "juzNumber": 12,
+      "number": 234,
+      "startGlobalNumber": 1582
+    },
+    {
+      "endGlobalNumber": 1600,
+      "juzNumber": 12,
+      "number": 235,
+      "startGlobalNumber": 1591
+    },
+    {
+      "endGlobalNumber": 1610,
+      "juzNumber": 12,
+      "number": 236,
+      "startGlobalNumber": 1601
+    },
+    {
+      "endGlobalNumber": 1618,
+      "juzNumber": 12,
+      "number": 237,
+      "startGlobalNumber": 1611
+    },
+    {
+      "endGlobalNumber": 1626,
+      "juzNumber": 12,
+      "number": 238,
+      "startGlobalNumber": 1619
+    },
+    {
+      "endGlobalNumber": 1633,
+      "juzNumber": 12,
+      "number": 239,
+      "startGlobalNumber": 1627
+    },
+    {
+      "endGlobalNumber": 1639,
+      "juzNumber": 12,
+      "number": 240,
+      "startGlobalNumber": 1634
+    },
+    {
+      "endGlobalNumber": 1648,
+      "juzNumber": 12,
+      "number": 241,
+      "startGlobalNumber": 1640
+    },
+    {
+      "endGlobalNumber": 1659,
+      "juzNumber": 13,
+      "number": 242,
+      "startGlobalNumber": 1649
+    },
+    {
+      "endGlobalNumber": 1665,
+      "juzNumber": 13,
+      "number": 243,
+      "startGlobalNumber": 1660
+    },
+    {
+      "endGlobalNumber": 1674,
+      "juzNumber": 13,
+      "number": 244,
+      "startGlobalNumber": 1666
+    },
+    {
+      "endGlobalNumber": 1682,
+      "juzNumber": 13,
+      "number": 245,
+      "startGlobalNumber": 1675
+    },
+    {
+      "endGlobalNumber": 1691,
+      "juzNumber": 13,
+      "number": 246,
+      "startGlobalNumber": 1683
+    },
+    {
+      "endGlobalNumber": 1699,
+      "juzNumber": 13,
+      "number": 247,
+      "startGlobalNumber": 1692
+    },
+    {
+      "endGlobalNumber": 1707,
+      "juzNumber": 13,
+      "number": 248,
+      "startGlobalNumber": 1700
+    },
+    {
+      "endGlobalNumber": 1712,
+      "juzNumber": 13,
+      "number": 249,
+      "startGlobalNumber": 1708
+    },
+    {
+      "endGlobalNumber": 1720,
+      "juzNumber": 13,
+      "number": 250,
+      "startGlobalNumber": 1713
+    },
+    {
+      "endGlobalNumber": 1725,
+      "juzNumber": 13,
+      "number": 251,
+      "startGlobalNumber": 1721
+    },
+    {
+      "endGlobalNumber": 1735,
+      "juzNumber": 13,
+      "number": 252,
+      "startGlobalNumber": 1726
+    },
+    {
+      "endGlobalNumber": 1741,
+      "juzNumber": 13,
+      "number": 253,
+      "startGlobalNumber": 1736
+    },
+    {
+      "endGlobalNumber": 1749,
+      "juzNumber": 13,
+      "number": 254,
+      "startGlobalNumber": 1742
+    },
+    {
+      "endGlobalNumber": 1755,
+      "juzNumber": 13,
+      "number": 255,
+      "startGlobalNumber": 1750
+    },
+    {
+      "endGlobalNumber": 1760,
+      "juzNumber": 13,
+      "number": 256,
+      "startGlobalNumber": 1756
+    },
+    {
+      "endGlobalNumber": 1768,
+      "juzNumber": 13,
+      "number": 257,
+      "startGlobalNumber": 1761
+    },
+    {
+      "endGlobalNumber": 1774,
+      "juzNumber": 13,
+      "number": 258,
+      "startGlobalNumber": 1769
+    },
+    {
+      "endGlobalNumber": 1783,
+      "juzNumber": 13,
+      "number": 259,
+      "startGlobalNumber": 1775
+    },
+    {
+      "endGlobalNumber": 1792,
+      "juzNumber": 13,
+      "number": 260,
+      "startGlobalNumber": 1784
+    },
+    {
+      "endGlobalNumber": 1802,
+      "juzNumber": 13,
+      "number": 261,
+      "startGlobalNumber": 1793
+    },
+    {
+      "endGlobalNumber": 1817,
+      "juzNumber": 14,
+      "number": 262,
+      "startGlobalNumber": 1803
+    },
+    {
+      "endGlobalNumber": 1833,
+      "juzNumber": 14,
+      "number": 263,
+      "startGlobalNumber": 1818
+    },
+    {
+      "endGlobalNumber": 1853,
+      "juzNumber": 14,
+      "number": 264,
+      "startGlobalNumber": 1834
+    },
+    {
+      "endGlobalNumber": 1872,
+      "juzNumber": 14,
+      "number": 265,
+      "startGlobalNumber": 1854
+    },
+    {
+      "endGlobalNumber": 1892,
+      "juzNumber": 14,
+      "number": 266,
+      "startGlobalNumber": 1873
+    },
+    {
+      "endGlobalNumber": 1907,
+      "juzNumber": 14,
+      "number": 267,
+      "startGlobalNumber": 1893
+    },
+    {
+      "endGlobalNumber": 1915,
+      "juzNumber": 14,
+      "number": 268,
+      "startGlobalNumber": 1908
+    },
+    {
+      "endGlobalNumber": 1927,
+      "juzNumber": 14,
+      "number": 269,
+      "startGlobalNumber": 1916
+    },
+    {
+      "endGlobalNumber": 1935,
+      "juzNumber": 14,
+      "number": 270,
+      "startGlobalNumber": 1928
+    },
+    {
+      "endGlobalNumber": 1943,
+      "juzNumber": 14,
+      "number": 271,
+      "startGlobalNumber": 1936
+    },
+    {
+      "endGlobalNumber": 1955,
+      "juzNumber": 14,
+      "number": 272,
+      "startGlobalNumber": 1944
+    },
+    {
+      "endGlobalNumber": 1965,
+      "juzNumber": 14,
+      "number": 273,
+      "startGlobalNumber": 1956
+    },
+    {
+      "endGlobalNumber": 1973,
+      "juzNumber": 14,
+      "number": 274,
+      "startGlobalNumber": 1966
+    },
+    {
+      "endGlobalNumber": 1980,
+      "juzNumber": 14,
+      "number": 275,
+      "startGlobalNumber": 1974
+    },
+    {
+      "endGlobalNumber": 1988,
+      "juzNumber": 14,
+      "number": 276,
+      "startGlobalNumber": 1981
+    },
+    {
+      "endGlobalNumber": 1994,
+      "juzNumber": 14,
+      "number": 277,
+      "startGlobalNumber": 1989
+    },
+    {
+      "endGlobalNumber": 2003,
+      "juzNumber": 14,
+      "number": 278,
+      "startGlobalNumber": 1995
+    },
+    {
+      "endGlobalNumber": 2011,
+      "juzNumber": 14,
+      "number": 279,
+      "startGlobalNumber": 2004
+    },
+    {
+      "endGlobalNumber": 2019,
+      "juzNumber": 14,
+      "number": 280,
+      "startGlobalNumber": 2012
+    },
+    {
+      "endGlobalNumber": 2029,
+      "juzNumber": 14,
+      "number": 281,
+      "startGlobalNumber": 2020
+    },
+    {
+      "endGlobalNumber": 2036,
+      "juzNumber": 15,
+      "number": 282,
+      "startGlobalNumber": 2030
+    },
+    {
+      "endGlobalNumber": 2046,
+      "juzNumber": 15,
+      "number": 283,
+      "startGlobalNumber": 2037
+    },
+    {
+      "endGlobalNumber": 2056,
+      "juzNumber": 15,
+      "number": 284,
+      "startGlobalNumber": 2047
+    },
+    {
+      "endGlobalNumber": 2067,
+      "juzNumber": 15,
+      "number": 285,
+      "startGlobalNumber": 2057
+    },
+    {
+      "endGlobalNumber": 2078,
+      "juzNumber": 15,
+      "number": 286,
+      "startGlobalNumber": 2068
+    },
+    {
+      "endGlobalNumber": 2087,
+      "juzNumber": 15,
+      "number": 287,
+      "startGlobalNumber": 2079
+    },
+    {
+      "endGlobalNumber": 2095,
+      "juzNumber": 15,
+      "number": 288,
+      "startGlobalNumber": 2088
+    },
+    {
+      "endGlobalNumber": 2104,
+      "juzNumber": 15,
+      "number": 289,
+      "startGlobalNumber": 2096
+    },
+    {
+      "endGlobalNumber": 2115,
+      "juzNumber": 15,
+      "number": 290,
+      "startGlobalNumber": 2105
+    },
+    {
+      "endGlobalNumber": 2125,
+      "juzNumber": 15,
+      "number": 291,
+      "startGlobalNumber": 2116
+    },
+    {
+      "endGlobalNumber": 2133,
+      "juzNumber": 15,
+      "number": 292,
+      "startGlobalNumber": 2126
+    },
+    {
+      "endGlobalNumber": 2144,
+      "juzNumber": 15,
+      "number": 293,
+      "startGlobalNumber": 2134
+    },
+    {
+      "endGlobalNumber": 2155,
+      "juzNumber": 15,
+      "number": 294,
+      "startGlobalNumber": 2145
+    },
+    {
+      "endGlobalNumber": 2160,
+      "juzNumber": 15,
+      "number": 295,
+      "startGlobalNumber": 2156
+    },
+    {
+      "endGlobalNumber": 2167,
+      "juzNumber": 15,
+      "number": 296,
+      "startGlobalNumber": 2161
+    },
+    {
+      "endGlobalNumber": 2174,
+      "juzNumber": 15,
+      "number": 297,
+      "startGlobalNumber": 2168
+    },
+    {
+      "endGlobalNumber": 2185,
+      "juzNumber": 15,
+      "number": 298,
+      "startGlobalNumber": 2175
+    },
+    {
+      "endGlobalNumber": 2193,
+      "juzNumber": 15,
+      "number": 299,
+      "startGlobalNumber": 2186
+    },
+    {
+      "endGlobalNumber": 2201,
+      "juzNumber": 15,
+      "number": 300,
+      "startGlobalNumber": 2194
+    },
+    {
+      "endGlobalNumber": 2214,
+      "juzNumber": 15,
+      "number": 301,
+      "startGlobalNumber": 2202
+    },
+    {
+      "endGlobalNumber": 2223,
+      "juzNumber": 16,
+      "number": 302,
+      "startGlobalNumber": 2215
+    },
+    {
+      "endGlobalNumber": 2237,
+      "juzNumber": 16,
+      "number": 303,
+      "startGlobalNumber": 2224
+    },
+    {
+      "endGlobalNumber": 2250,
+      "juzNumber": 16,
+      "number": 304,
+      "startGlobalNumber": 2238
+    },
+    {
+      "endGlobalNumber": 2261,
+      "juzNumber": 16,
+      "number": 305,
+      "startGlobalNumber": 2251
+    },
+    {
+      "endGlobalNumber": 2275,
+      "juzNumber": 16,
+      "number": 306,
+      "startGlobalNumber": 2262
+    },
+    {
+      "endGlobalNumber": 2288,
+      "juzNumber": 16,
+      "number": 307,
+      "startGlobalNumber": 2276
+    },
+    {
+      "endGlobalNumber": 2301,
+      "juzNumber": 16,
+      "number": 308,
+      "startGlobalNumber": 2289
+    },
+    {
+      "endGlobalNumber": 2314,
+      "juzNumber": 16,
+      "number": 309,
+      "startGlobalNumber": 2302
+    },
+    {
+      "endGlobalNumber": 2326,
+      "juzNumber": 16,
+      "number": 310,
+      "startGlobalNumber": 2315
+    },
+    {
+      "endGlobalNumber": 2345,
+      "juzNumber": 16,
+      "number": 311,
+      "startGlobalNumber": 2327
+    },
+    {
+      "endGlobalNumber": 2360,
+      "juzNumber": 16,
+      "number": 312,
+      "startGlobalNumber": 2346
+    },
+    {
+      "endGlobalNumber": 2385,
+      "juzNumber": 16,
+      "number": 313,
+      "startGlobalNumber": 2361
+    },
+    {
+      "endGlobalNumber": 2399,
+      "juzNumber": 16,
+      "number": 314,
+      "startGlobalNumber": 2386
+    },
+    {
+      "endGlobalNumber": 2412,
+      "juzNumber": 16,
+      "number": 315,
+      "startGlobalNumber": 2400
+    },
+    {
+      "endGlobalNumber": 2424,
+      "juzNumber": 16,
+      "number": 316,
+      "startGlobalNumber": 2413
+    },
+    {
+      "endGlobalNumber": 2435,
+      "juzNumber": 16,
+      "number": 317,
+      "startGlobalNumber": 2425
+    },
+    {
+      "endGlobalNumber": 2446,
+      "juzNumber": 16,
+      "number": 318,
+      "startGlobalNumber": 2436
+    },
+    {
+      "endGlobalNumber": 2461,
+      "juzNumber": 16,
+      "number": 319,
+      "startGlobalNumber": 2447
+    },
+    {
+      "endGlobalNumber": 2473,
+      "juzNumber": 16,
+      "number": 320,
+      "startGlobalNumber": 2462
+    },
+    {
+      "endGlobalNumber": 2483,
+      "juzNumber": 16,
+      "number": 321,
+      "startGlobalNumber": 2474
+    },
+    {
+      "endGlobalNumber": 2493,
+      "juzNumber": 17,
+      "number": 322,
+      "startGlobalNumber": 2484
+    },
+    {
+      "endGlobalNumber": 2507,
+      "juzNumber": 17,
+      "number": 323,
+      "startGlobalNumber": 2494
+    },
+    {
+      "endGlobalNumber": 2518,
+      "juzNumber": 17,
+      "number": 324,
+      "startGlobalNumber": 2508
+    },
+    {
+      "endGlobalNumber": 2527,
+      "juzNumber": 17,
+      "number": 325,
+      "startGlobalNumber": 2519
+    },
+    {
+      "endGlobalNumber": 2540,
+      "juzNumber": 17,
+      "number": 326,
+      "startGlobalNumber": 2528
+    },
+    {
+      "endGlobalNumber": 2555,
+      "juzNumber": 17,
+      "number": 327,
+      "startGlobalNumber": 2541
+    },
+    {
+      "endGlobalNumber": 2564,
+      "juzNumber": 17,
+      "number": 328,
+      "startGlobalNumber": 2556
+    },
+    {
+      "endGlobalNumber": 2573,
+      "juzNumber": 17,
+      "number": 329,
+      "startGlobalNumber": 2565
+    },
+    {
+      "endGlobalNumber": 2584,
+      "juzNumber": 17,
+      "number": 330,
+      "startGlobalNumber": 2574
+    },
+    {
+      "endGlobalNumber": 2595,
+      "juzNumber": 17,
+      "number": 331,
+      "startGlobalNumber": 2585
+    },
+    {
+      "endGlobalNumber": 2600,
+      "juzNumber": 17,
+      "number": 332,
+      "startGlobalNumber": 2596
+    },
+    {
+      "endGlobalNumber": 2610,
+      "juzNumber": 17,
+      "number": 333,
+      "startGlobalNumber": 2601
+    },
+    {
+      "endGlobalNumber": 2618,
+      "juzNumber": 17,
+      "number": 334,
+      "startGlobalNumber": 2611
+    },
+    {
+      "endGlobalNumber": 2625,
+      "juzNumber": 17,
+      "number": 335,
+      "startGlobalNumber": 2619
+    },
+    {
+      "endGlobalNumber": 2633,
+      "juzNumber": 17,
+      "number": 336,
+      "startGlobalNumber": 2626
+    },
+    {
+      "endGlobalNumber": 2641,
+      "juzNumber": 17,
+      "number": 337,
+      "startGlobalNumber": 2634
+    },
+    {
+      "endGlobalNumber": 2650,
+      "juzNumber": 17,
+      "number": 338,
+      "startGlobalNumber": 2642
+    },
+    {
+      "endGlobalNumber": 2659,
+      "juzNumber": 17,
+      "number": 339,
+      "startGlobalNumber": 2651
+    },
+    {
+      "endGlobalNumber": 2667,
+      "juzNumber": 17,
+      "number": 340,
+      "startGlobalNumber": 2660
+    },
+    {
+      "endGlobalNumber": 2673,
+      "juzNumber": 17,
+      "number": 341,
+      "startGlobalNumber": 2668
+    },
+    {
+      "endGlobalNumber": 2690,
+      "juzNumber": 18,
+      "number": 342,
+      "startGlobalNumber": 2674
+    },
+    {
+      "endGlobalNumber": 2700,
+      "juzNumber": 18,
+      "number": 343,
+      "startGlobalNumber": 2691
+    },
+    {
+      "endGlobalNumber": 2715,
+      "juzNumber": 18,
+      "number": 344,
+      "startGlobalNumber": 2701
+    },
+    {
+      "endGlobalNumber": 2732,
+      "juzNumber": 18,
+      "number": 345,
+      "startGlobalNumber": 2716
+    },
+    {
+      "endGlobalNumber": 2747,
+      "juzNumber": 18,
+      "number": 346,
+      "startGlobalNumber": 2733
+    },
+    {
+      "endGlobalNumber": 2762,
+      "juzNumber": 18,
+      "number": 347,
+      "startGlobalNumber": 2748
+    },
+    {
+      "endGlobalNumber": 2777,
+      "juzNumber": 18,
+      "number": 348,
+      "startGlobalNumber": 2763
+    },
+    {
+      "endGlobalNumber": 2791,
+      "juzNumber": 18,
+      "number": 349,
+      "startGlobalNumber": 2778
+    },
+    {
+      "endGlobalNumber": 2801,
+      "juzNumber": 18,
+      "number": 350,
+      "startGlobalNumber": 2792
+    },
+    {
+      "endGlobalNumber": 2811,
+      "juzNumber": 18,
+      "number": 351,
+      "startGlobalNumber": 2802
+    },
+    {
+      "endGlobalNumber": 2818,
+      "juzNumber": 18,
+      "number": 352,
+      "startGlobalNumber": 2812
+    },
+    {
+      "endGlobalNumber": 2822,
+      "juzNumber": 18,
+      "number": 353,
+      "startGlobalNumber": 2819
+    },
+    {
+      "endGlobalNumber": 2827,
+      "juzNumber": 18,
+      "number": 354,
+      "startGlobalNumber": 2823
+    },
+    {
+      "endGlobalNumber": 2834,
+      "juzNumber": 18,
+      "number": 355,
+      "startGlobalNumber": 2828
+    },
+    {
+      "endGlobalNumber": 2844,
+      "juzNumber": 18,
+      "number": 356,
+      "startGlobalNumber": 2835
+    },
+    {
+      "endGlobalNumber": 2849,
+      "juzNumber": 18,
+      "number": 357,
+      "startGlobalNumber": 2845
+    },
+    {
+      "endGlobalNumber": 2852,
+      "juzNumber": 18,
+      "number": 358,
+      "startGlobalNumber": 2850
+    },
+    {
+      "endGlobalNumber": 2857,
+      "juzNumber": 18,
+      "number": 359,
+      "startGlobalNumber": 2853
+    },
+    {
+      "endGlobalNumber": 2866,
+      "juzNumber": 18,
+      "number": 360,
+      "startGlobalNumber": 2858
+    },
+    {
+      "endGlobalNumber": 2875,
+      "juzNumber": 18,
+      "number": 361,
+      "startGlobalNumber": 2867
+    },
+    {
+      "endGlobalNumber": 2887,
+      "juzNumber": 19,
+      "number": 362,
+      "startGlobalNumber": 2876
+    },
+    {
+      "endGlobalNumber": 2898,
+      "juzNumber": 19,
+      "number": 363,
+      "startGlobalNumber": 2888
+    },
+    {
+      "endGlobalNumber": 2910,
+      "juzNumber": 19,
+      "number": 364,
+      "startGlobalNumber": 2899
+    },
+    {
+      "endGlobalNumber": 2922,
+      "juzNumber": 19,
+      "number": 365,
+      "startGlobalNumber": 2911
+    },
+    {
+      "endGlobalNumber": 2932,
+      "juzNumber": 19,
+      "number": 366,
+      "startGlobalNumber": 2923
+    },
+    {
+      "endGlobalNumber": 2951,
+      "juzNumber": 19,
+      "number": 367,
+      "startGlobalNumber": 2933
+    },
+    {
+      "endGlobalNumber": 2971,
+      "juzNumber": 19,
+      "number": 368,
+      "startGlobalNumber": 2952
+    },
+    {
+      "endGlobalNumber": 2992,
+      "juzNumber": 19,
+      "number": 369,
+      "startGlobalNumber": 2972
+    },
+    {
+      "endGlobalNumber": 3015,
+      "juzNumber": 19,
+      "number": 370,
+      "startGlobalNumber": 2993
+    },
+    {
+      "endGlobalNumber": 3043,
+      "juzNumber": 19,
+      "number": 371,
+      "startGlobalNumber": 3016
+    },
+    {
+      "endGlobalNumber": 3068,
+      "juzNumber": 19,
+      "number": 372,
+      "startGlobalNumber": 3044
+    },
+    {
+      "endGlobalNumber": 3091,
+      "juzNumber": 19,
+      "number": 373,
+      "startGlobalNumber": 3069
+    },
+    {
+      "endGlobalNumber": 3115,
+      "juzNumber": 19,
+      "number": 374,
+      "startGlobalNumber": 3092
+    },
+    {
+      "endGlobalNumber": 3138,
+      "juzNumber": 19,
+      "number": 375,
+      "startGlobalNumber": 3116
+    },
+    {
+      "endGlobalNumber": 3159,
+      "juzNumber": 19,
+      "number": 376,
+      "startGlobalNumber": 3139
+    },
+    {
+      "endGlobalNumber": 3172,
+      "juzNumber": 19,
+      "number": 377,
+      "startGlobalNumber": 3160
+    },
+    {
+      "endGlobalNumber": 3181,
+      "juzNumber": 19,
+      "number": 378,
+      "startGlobalNumber": 3173
+    },
+    {
+      "endGlobalNumber": 3194,
+      "juzNumber": 19,
+      "number": 379,
+      "startGlobalNumber": 3182
+    },
+    {
+      "endGlobalNumber": 3203,
+      "juzNumber": 19,
+      "number": 380,
+      "startGlobalNumber": 3195
+    },
+    {
+      "endGlobalNumber": 3214,
+      "juzNumber": 19,
+      "number": 381,
+      "startGlobalNumber": 3204
+    },
+    {
+      "endGlobalNumber": 3222,
+      "juzNumber": 20,
+      "number": 382,
+      "startGlobalNumber": 3215
+    },
+    {
+      "endGlobalNumber": 3235,
+      "juzNumber": 20,
+      "number": 383,
+      "startGlobalNumber": 3223
+    },
+    {
+      "endGlobalNumber": 3247,
+      "juzNumber": 20,
+      "number": 384,
+      "startGlobalNumber": 3236
+    },
+    {
+      "endGlobalNumber": 3257,
+      "juzNumber": 20,
+      "number": 385,
+      "startGlobalNumber": 3248
+    },
+    {
+      "endGlobalNumber": 3265,
+      "juzNumber": 20,
+      "number": 386,
+      "startGlobalNumber": 3258
+    },
+    {
+      "endGlobalNumber": 3273,
+      "juzNumber": 20,
+      "number": 387,
+      "startGlobalNumber": 3266
+    },
+    {
+      "endGlobalNumber": 3280,
+      "juzNumber": 20,
+      "number": 388,
+      "startGlobalNumber": 3274
+    },
+    {
+      "endGlobalNumber": 3287,
+      "juzNumber": 20,
+      "number": 389,
+      "startGlobalNumber": 3281
+    },
+    {
+      "endGlobalNumber": 3295,
+      "juzNumber": 20,
+      "number": 390,
+      "startGlobalNumber": 3288
+    },
+    {
+      "endGlobalNumber": 3302,
+      "juzNumber": 20,
+      "number": 391,
+      "startGlobalNumber": 3296
+    },
+    {
+      "endGlobalNumber": 3311,
+      "juzNumber": 20,
+      "number": 392,
+      "startGlobalNumber": 3303
+    },
+    {
+      "endGlobalNumber": 3322,
+      "juzNumber": 20,
+      "number": 393,
+      "startGlobalNumber": 3312
+    },
+    {
+      "endGlobalNumber": 3329,
+      "juzNumber": 20,
+      "number": 394,
+      "startGlobalNumber": 3323
+    },
+    {
+      "endGlobalNumber": 3336,
+      "juzNumber": 20,
+      "number": 395,
+      "startGlobalNumber": 3330
+    },
+    {
+      "endGlobalNumber": 3346,
+      "juzNumber": 20,
+      "number": 396,
+      "startGlobalNumber": 3337
+    },
+    {
+      "endGlobalNumber": 3354,
+      "juzNumber": 20,
+      "number": 397,
+      "startGlobalNumber": 3347
+    },
+    {
+      "endGlobalNumber": 3363,
+      "juzNumber": 20,
+      "number": 398,
+      "startGlobalNumber": 3355
+    },
+    {
+      "endGlobalNumber": 3370,
+      "juzNumber": 20,
+      "number": 399,
+      "startGlobalNumber": 3364
+    },
+    {
+      "endGlobalNumber": 3378,
+      "juzNumber": 20,
+      "number": 400,
+      "startGlobalNumber": 3371
+    },
+    {
+      "endGlobalNumber": 3385,
+      "juzNumber": 20,
+      "number": 401,
+      "startGlobalNumber": 3379
+    },
+    {
+      "endGlobalNumber": 3392,
+      "juzNumber": 21,
+      "number": 402,
+      "startGlobalNumber": 3386
+    },
+    {
+      "endGlobalNumber": 3403,
+      "juzNumber": 21,
+      "number": 403,
+      "startGlobalNumber": 3393
+    },
+    {
+      "endGlobalNumber": 3414,
+      "juzNumber": 21,
+      "number": 404,
+      "startGlobalNumber": 3404
+    },
+    {
+      "endGlobalNumber": 3424,
+      "juzNumber": 21,
+      "number": 405,
+      "startGlobalNumber": 3415
+    },
+    {
+      "endGlobalNumber": 3433,
+      "juzNumber": 21,
+      "number": 406,
+      "startGlobalNumber": 3425
+    },
+    {
+      "endGlobalNumber": 3441,
+      "juzNumber": 21,
+      "number": 407,
+      "startGlobalNumber": 3434
+    },
+    {
+      "endGlobalNumber": 3450,
+      "juzNumber": 21,
+      "number": 408,
+      "startGlobalNumber": 3442
+    },
+    {
+      "endGlobalNumber": 3459,
+      "juzNumber": 21,
+      "number": 409,
+      "startGlobalNumber": 3451
+    },
+    {
+      "endGlobalNumber": 3469,
+      "juzNumber": 21,
+      "number": 410,
+      "startGlobalNumber": 3460
+    },
+    {
+      "endGlobalNumber": 3480,
+      "juzNumber": 21,
+      "number": 411,
+      "startGlobalNumber": 3470
+    },
+    {
+      "endGlobalNumber": 3488,
+      "juzNumber": 21,
+      "number": 412,
+      "startGlobalNumber": 3481
+    },
+    {
+      "endGlobalNumber": 3497,
+      "juzNumber": 21,
+      "number": 413,
+      "startGlobalNumber": 3489
+    },
+    {
+      "endGlobalNumber": 3503,
+      "juzNumber": 21,
+      "number": 414,
+      "startGlobalNumber": 3498
+    },
+    {
+      "endGlobalNumber": 3514,
+      "juzNumber": 21,
+      "number": 415,
+      "startGlobalNumber": 3504
+    },
+    {
+      "endGlobalNumber": 3523,
+      "juzNumber": 21,
+      "number": 416,
+      "startGlobalNumber": 3515
+    },
+    {
+      "endGlobalNumber": 3533,
+      "juzNumber": 21,
+      "number": 417,
+      "startGlobalNumber": 3524
+    },
+    {
+      "endGlobalNumber": 3539,
+      "juzNumber": 21,
+      "number": 418,
+      "startGlobalNumber": 3534
+    },
+    {
+      "endGlobalNumber": 3548,
+      "juzNumber": 21,
+      "number": 419,
+      "startGlobalNumber": 3540
+    },
+    {
+      "endGlobalNumber": 3555,
+      "juzNumber": 21,
+      "number": 420,
+      "startGlobalNumber": 3549
+    },
+    {
+      "endGlobalNumber": 3563,
+      "juzNumber": 21,
+      "number": 421,
+      "startGlobalNumber": 3556
+    },
+    {
+      "endGlobalNumber": 3568,
+      "juzNumber": 22,
+      "number": 422,
+      "startGlobalNumber": 3564
+    },
+    {
+      "endGlobalNumber": 3576,
+      "juzNumber": 22,
+      "number": 423,
+      "startGlobalNumber": 3569
+    },
+    {
+      "endGlobalNumber": 3583,
+      "juzNumber": 22,
+      "number": 424,
+      "startGlobalNumber": 3577
+    },
+    {
+      "endGlobalNumber": 3587,
+      "juzNumber": 22,
+      "number": 425,
+      "startGlobalNumber": 3584
+    },
+    {
+      "endGlobalNumber": 3595,
+      "juzNumber": 22,
+      "number": 426,
+      "startGlobalNumber": 3588
+    },
+    {
+      "endGlobalNumber": 3606,
+      "juzNumber": 22,
+      "number": 427,
+      "startGlobalNumber": 3596
+    },
+    {
+      "endGlobalNumber": 3613,
+      "juzNumber": 22,
+      "number": 428,
+      "startGlobalNumber": 3607
+    },
+    {
+      "endGlobalNumber": 3620,
+      "juzNumber": 22,
+      "number": 429,
+      "startGlobalNumber": 3614
+    },
+    {
+      "endGlobalNumber": 3628,
+      "juzNumber": 22,
+      "number": 430,
+      "startGlobalNumber": 3621
+    },
+    {
+      "endGlobalNumber": 3637,
+      "juzNumber": 22,
+      "number": 431,
+      "startGlobalNumber": 3629
+    },
+    {
+      "endGlobalNumber": 3645,
+      "juzNumber": 22,
+      "number": 432,
+      "startGlobalNumber": 3638
+    },
+    {
+      "endGlobalNumber": 3654,
+      "juzNumber": 22,
+      "number": 433,
+      "startGlobalNumber": 3646
+    },
+    {
+      "endGlobalNumber": 3663,
+      "juzNumber": 22,
+      "number": 434,
+      "startGlobalNumber": 3655
+    },
+    {
+      "endGlobalNumber": 3671,
+      "juzNumber": 22,
+      "number": 435,
+      "startGlobalNumber": 3664
+    },
+    {
+      "endGlobalNumber": 3678,
+      "juzNumber": 22,
+      "number": 436,
+      "startGlobalNumber": 3672
+    },
+    {
+      "endGlobalNumber": 3690,
+      "juzNumber": 22,
+      "number": 437,
+      "startGlobalNumber": 3679
+    },
+    {
+      "endGlobalNumber": 3698,
+      "juzNumber": 22,
+      "number": 438,
+      "startGlobalNumber": 3691
+    },
+    {
+      "endGlobalNumber": 3704,
+      "juzNumber": 22,
+      "number": 439,
+      "startGlobalNumber": 3699
+    },
+    {
+      "endGlobalNumber": 3717,
+      "juzNumber": 22,
+      "number": 440,
+      "startGlobalNumber": 3705
+    },
+    {
+      "endGlobalNumber": 3732,
+      "juzNumber": 22,
+      "number": 441,
+      "startGlobalNumber": 3718
+    },
+    {
+      "endGlobalNumber": 3745,
+      "juzNumber": 23,
+      "number": 442,
+      "startGlobalNumber": 3733
+    },
+    {
+      "endGlobalNumber": 3759,
+      "juzNumber": 23,
+      "number": 443,
+      "startGlobalNumber": 3746
+    },
+    {
+      "endGlobalNumber": 3775,
+      "juzNumber": 23,
+      "number": 444,
+      "startGlobalNumber": 3760
+    },
+    {
+      "endGlobalNumber": 3788,
+      "juzNumber": 23,
+      "number": 445,
+      "startGlobalNumber": 3776
+    },
+    {
+      "endGlobalNumber": 3812,
+      "juzNumber": 23,
+      "number": 446,
+      "startGlobalNumber": 3789
+    },
+    {
+      "endGlobalNumber": 3839,
+      "juzNumber": 23,
+      "number": 447,
+      "startGlobalNumber": 3813
+    },
+    {
+      "endGlobalNumber": 3864,
+      "juzNumber": 23,
+      "number": 448,
+      "startGlobalNumber": 3840
+    },
+    {
+      "endGlobalNumber": 3890,
+      "juzNumber": 23,
+      "number": 449,
+      "startGlobalNumber": 3865
+    },
+    {
+      "endGlobalNumber": 3914,
+      "juzNumber": 23,
+      "number": 450,
+      "startGlobalNumber": 3891
+    },
+    {
+      "endGlobalNumber": 3941,
+      "juzNumber": 23,
+      "number": 451,
+      "startGlobalNumber": 3915
+    },
+    {
+      "endGlobalNumber": 3970,
+      "juzNumber": 23,
+      "number": 452,
+      "startGlobalNumber": 3942
+    },
+    {
+      "endGlobalNumber": 3986,
+      "juzNumber": 23,
+      "number": 453,
+      "startGlobalNumber": 3971
+    },
+    {
+      "endGlobalNumber": 3996,
+      "juzNumber": 23,
+      "number": 454,
+      "startGlobalNumber": 3987
+    },
+    {
+      "endGlobalNumber": 4012,
+      "juzNumber": 23,
+      "number": 455,
+      "startGlobalNumber": 3997
+    },
+    {
+      "endGlobalNumber": 4031,
+      "juzNumber": 23,
+      "number": 456,
+      "startGlobalNumber": 4013
+    },
+    {
+      "endGlobalNumber": 4053,
+      "juzNumber": 23,
+      "number": 457,
+      "startGlobalNumber": 4032
+    },
+    {
+      "endGlobalNumber": 4063,
+      "juzNumber": 23,
+      "number": 458,
+      "startGlobalNumber": 4054
+    },
+    {
+      "endGlobalNumber": 4068,
+      "juzNumber": 23,
+      "number": 459,
+      "startGlobalNumber": 4064
+    },
+    {
+      "endGlobalNumber": 4079,
+      "juzNumber": 23,
+      "number": 460,
+      "startGlobalNumber": 4069
+    },
+    {
+      "endGlobalNumber": 4089,
+      "juzNumber": 23,
+      "number": 461,
+      "startGlobalNumber": 4080
+    },
+    {
+      "endGlobalNumber": 4098,
+      "juzNumber": 24,
+      "number": 462,
+      "startGlobalNumber": 4090
+    },
+    {
+      "endGlobalNumber": 4105,
+      "juzNumber": 24,
+      "number": 463,
+      "startGlobalNumber": 4099
+    },
+    {
+      "endGlobalNumber": 4114,
+      "juzNumber": 24,
+      "number": 464,
+      "startGlobalNumber": 4106
+    },
+    {
+      "endGlobalNumber": 4125,
+      "juzNumber": 24,
+      "number": 465,
+      "startGlobalNumber": 4115
+    },
+    {
+      "endGlobalNumber": 4132,
+      "juzNumber": 24,
+      "number": 466,
+      "startGlobalNumber": 4126
+    },
+    {
+      "endGlobalNumber": 4140,
+      "juzNumber": 24,
+      "number": 467,
+      "startGlobalNumber": 4133
+    },
+    {
+      "endGlobalNumber": 4149,
+      "juzNumber": 24,
+      "number": 468,
+      "startGlobalNumber": 4141
+    },
+    {
+      "endGlobalNumber": 4158,
+      "juzNumber": 24,
+      "number": 469,
+      "startGlobalNumber": 4150
+    },
+    {
+      "endGlobalNumber": 4166,
+      "juzNumber": 24,
+      "number": 470,
+      "startGlobalNumber": 4159
+    },
+    {
+      "endGlobalNumber": 4173,
+      "juzNumber": 24,
+      "number": 471,
+      "startGlobalNumber": 4167
+    },
+    {
+      "endGlobalNumber": 4182,
+      "juzNumber": 24,
+      "number": 472,
+      "startGlobalNumber": 4174
+    },
+    {
+      "endGlobalNumber": 4191,
+      "juzNumber": 24,
+      "number": 473,
+      "startGlobalNumber": 4183
+    },
+    {
+      "endGlobalNumber": 4199,
+      "juzNumber": 24,
+      "number": 474,
+      "startGlobalNumber": 4192
+    },
+    {
+      "endGlobalNumber": 4210,
+      "juzNumber": 24,
+      "number": 475,
+      "startGlobalNumber": 4200
+    },
+    {
+      "endGlobalNumber": 4218,
+      "juzNumber": 24,
+      "number": 476,
+      "startGlobalNumber": 4211
+    },
+    {
+      "endGlobalNumber": 4229,
+      "juzNumber": 24,
+      "number": 477,
+      "startGlobalNumber": 4219
+    },
+    {
+      "endGlobalNumber": 4238,
+      "juzNumber": 24,
+      "number": 478,
+      "startGlobalNumber": 4230
+    },
+    {
+      "endGlobalNumber": 4247,
+      "juzNumber": 24,
+      "number": 479,
+      "startGlobalNumber": 4239
+    },
+    {
+      "endGlobalNumber": 4256,
+      "juzNumber": 24,
+      "number": 480,
+      "startGlobalNumber": 4248
+    },
+    {
+      "endGlobalNumber": 4264,
+      "juzNumber": 24,
+      "number": 481,
+      "startGlobalNumber": 4257
+    },
+    {
+      "endGlobalNumber": 4272,
+      "juzNumber": 25,
+      "number": 482,
+      "startGlobalNumber": 4265
+    },
+    {
+      "endGlobalNumber": 4282,
+      "juzNumber": 25,
+      "number": 483,
+      "startGlobalNumber": 4273
+    },
+    {
+      "endGlobalNumber": 4287,
+      "juzNumber": 25,
+      "number": 484,
+      "startGlobalNumber": 4283
+    },
+    {
+      "endGlobalNumber": 4294,
+      "juzNumber": 25,
+      "number": 485,
+      "startGlobalNumber": 4288
+    },
+    {
+      "endGlobalNumber": 4303,
+      "juzNumber": 25,
+      "number": 486,
+      "startGlobalNumber": 4295
+    },
+    {
+      "endGlobalNumber": 4316,
+      "juzNumber": 25,
+      "number": 487,
+      "startGlobalNumber": 4304
+    },
+    {
+      "endGlobalNumber": 4323,
+      "juzNumber": 25,
+      "number": 488,
+      "startGlobalNumber": 4317
+    },
+    {
+      "endGlobalNumber": 4335,
+      "juzNumber": 25,
+      "number": 489,
+      "startGlobalNumber": 4324
+    },
+    {
+      "endGlobalNumber": 4347,
+      "juzNumber": 25,
+      "number": 490,
+      "startGlobalNumber": 4336
+    },
+    {
+      "endGlobalNumber": 4358,
+      "juzNumber": 25,
+      "number": 491,
+      "startGlobalNumber": 4348
+    },
+    {
+      "endGlobalNumber": 4372,
+      "juzNumber": 25,
+      "number": 492,
+      "startGlobalNumber": 4359
+    },
+    {
+      "endGlobalNumber": 4385,
+      "juzNumber": 25,
+      "number": 493,
+      "startGlobalNumber": 4373
+    },
+    {
+      "endGlobalNumber": 4398,
+      "juzNumber": 25,
+      "number": 494,
+      "startGlobalNumber": 4386
+    },
+    {
+      "endGlobalNumber": 4414,
+      "juzNumber": 25,
+      "number": 495,
+      "startGlobalNumber": 4399
+    },
+    {
+      "endGlobalNumber": 4432,
+      "juzNumber": 25,
+      "number": 496,
+      "startGlobalNumber": 4415
+    },
+    {
+      "endGlobalNumber": 4453,
+      "juzNumber": 25,
+      "number": 497,
+      "startGlobalNumber": 4433
+    },
+    {
+      "endGlobalNumber": 4473,
+      "juzNumber": 25,
+      "number": 498,
+      "startGlobalNumber": 4454
+    },
+    {
+      "endGlobalNumber": 4486,
+      "juzNumber": 25,
+      "number": 499,
+      "startGlobalNumber": 4474
+    },
+    {
+      "endGlobalNumber": 4495,
+      "juzNumber": 25,
+      "number": 500,
+      "startGlobalNumber": 4487
+    },
+    {
+      "endGlobalNumber": 4505,
+      "juzNumber": 25,
+      "number": 501,
+      "startGlobalNumber": 4496
+    },
+    {
+      "endGlobalNumber": 4515,
+      "juzNumber": 25,
+      "number": 502,
+      "startGlobalNumber": 4506
+    },
+    {
+      "endGlobalNumber": 4524,
+      "juzNumber": 26,
+      "number": 503,
+      "startGlobalNumber": 4516
+    },
+    {
+      "endGlobalNumber": 4530,
+      "juzNumber": 26,
+      "number": 504,
+      "startGlobalNumber": 4525
+    },
+    {
+      "endGlobalNumber": 4538,
+      "juzNumber": 26,
+      "number": 505,
+      "startGlobalNumber": 4531
+    },
+    {
+      "endGlobalNumber": 4545,
+      "juzNumber": 26,
+      "number": 506,
+      "startGlobalNumber": 4539
+    },
+    {
+      "endGlobalNumber": 4556,
+      "juzNumber": 26,
+      "number": 507,
+      "startGlobalNumber": 4546
+    },
+    {
+      "endGlobalNumber": 4564,
+      "juzNumber": 26,
+      "number": 508,
+      "startGlobalNumber": 4557
+    },
+    {
+      "endGlobalNumber": 4574,
+      "juzNumber": 26,
+      "number": 509,
+      "startGlobalNumber": 4565
+    },
+    {
+      "endGlobalNumber": 4583,
+      "juzNumber": 26,
+      "number": 510,
+      "startGlobalNumber": 4575
+    },
+    {
+      "endGlobalNumber": 4592,
+      "juzNumber": 26,
+      "number": 511,
+      "startGlobalNumber": 4584
+    },
+    {
+      "endGlobalNumber": 4598,
+      "juzNumber": 26,
+      "number": 512,
+      "startGlobalNumber": 4593
+    },
+    {
+      "endGlobalNumber": 4606,
+      "juzNumber": 26,
+      "number": 513,
+      "startGlobalNumber": 4599
+    },
+    {
+      "endGlobalNumber": 4611,
+      "juzNumber": 26,
+      "number": 514,
+      "startGlobalNumber": 4607
+    },
+    {
+      "endGlobalNumber": 4616,
+      "juzNumber": 26,
+      "number": 515,
+      "startGlobalNumber": 4612
+    },
+    {
+      "endGlobalNumber": 4623,
+      "juzNumber": 26,
+      "number": 516,
+      "startGlobalNumber": 4617
+    },
+    {
+      "endGlobalNumber": 4630,
+      "juzNumber": 26,
+      "number": 517,
+      "startGlobalNumber": 4624
+    },
+    {
+      "endGlobalNumber": 4645,
+      "juzNumber": 26,
+      "number": 518,
+      "startGlobalNumber": 4631
+    },
+    {
+      "endGlobalNumber": 4665,
+      "juzNumber": 26,
+      "number": 519,
+      "startGlobalNumber": 4646
+    },
+    {
+      "endGlobalNumber": 4681,
+      "juzNumber": 26,
+      "number": 520,
+      "startGlobalNumber": 4666
+    },
+    {
+      "endGlobalNumber": 4705,
+      "juzNumber": 26,
+      "number": 521,
+      "startGlobalNumber": 4682
+    },
+    {
+      "endGlobalNumber": 4726,
+      "juzNumber": 27,
+      "number": 522,
+      "startGlobalNumber": 4706
+    },
+    {
+      "endGlobalNumber": 4749,
+      "juzNumber": 27,
+      "number": 523,
+      "startGlobalNumber": 4727
+    },
+    {
+      "endGlobalNumber": 4766,
+      "juzNumber": 27,
+      "number": 524,
+      "startGlobalNumber": 4750
+    },
+    {
+      "endGlobalNumber": 4784,
+      "juzNumber": 27,
+      "number": 525,
+      "startGlobalNumber": 4767
+    },
+    {
+      "endGlobalNumber": 4810,
+      "juzNumber": 27,
+      "number": 526,
+      "startGlobalNumber": 4785
+    },
+    {
+      "endGlobalNumber": 4828,
+      "juzNumber": 27,
+      "number": 527,
+      "startGlobalNumber": 4811
+    },
+    {
+      "endGlobalNumber": 4852,
+      "juzNumber": 27,
+      "number": 528,
+      "startGlobalNumber": 4829
+    },
+    {
+      "endGlobalNumber": 4873,
+      "juzNumber": 27,
+      "number": 529,
+      "startGlobalNumber": 4853
+    },
+    {
+      "endGlobalNumber": 4895,
+      "juzNumber": 27,
+      "number": 530,
+      "startGlobalNumber": 4874
+    },
+    {
+      "endGlobalNumber": 4917,
+      "juzNumber": 27,
+      "number": 531,
+      "startGlobalNumber": 4896
+    },
+    {
+      "endGlobalNumber": 4941,
+      "juzNumber": 27,
+      "number": 532,
+      "startGlobalNumber": 4918
+    },
+    {
+      "endGlobalNumber": 4968,
+      "juzNumber": 27,
+      "number": 533,
+      "startGlobalNumber": 4942
+    },
+    {
+      "endGlobalNumber": 4995,
+      "juzNumber": 27,
+      "number": 534,
+      "startGlobalNumber": 4969
+    },
+    {
+      "endGlobalNumber": 5029,
+      "juzNumber": 27,
+      "number": 535,
+      "startGlobalNumber": 4996
+    },
+    {
+      "endGlobalNumber": 5055,
+      "juzNumber": 27,
+      "number": 536,
+      "startGlobalNumber": 5030
+    },
+    {
+      "endGlobalNumber": 5078,
+      "juzNumber": 27,
+      "number": 537,
+      "startGlobalNumber": 5056
+    },
+    {
+      "endGlobalNumber": 5086,
+      "juzNumber": 27,
+      "number": 538,
+      "startGlobalNumber": 5079
+    },
+    {
+      "endGlobalNumber": 5093,
+      "juzNumber": 27,
+      "number": 539,
+      "startGlobalNumber": 5087
+    },
+    {
+      "endGlobalNumber": 5099,
+      "juzNumber": 27,
+      "number": 540,
+      "startGlobalNumber": 5094
+    },
+    {
+      "endGlobalNumber": 5104,
+      "juzNumber": 27,
+      "number": 541,
+      "startGlobalNumber": 5100
+    },
+    {
+      "endGlobalNumber": 5110,
+      "juzNumber": 28,
+      "number": 542,
+      "startGlobalNumber": 5105
+    },
+    {
+      "endGlobalNumber": 5115,
+      "juzNumber": 28,
+      "number": 543,
+      "startGlobalNumber": 5111
+    },
+    {
+      "endGlobalNumber": 5125,
+      "juzNumber": 28,
+      "number": 544,
+      "startGlobalNumber": 5116
+    },
+    {
+      "endGlobalNumber": 5129,
+      "juzNumber": 28,
+      "number": 545,
+      "startGlobalNumber": 5126
+    },
+    {
+      "endGlobalNumber": 5135,
+      "juzNumber": 28,
+      "number": 546,
+      "startGlobalNumber": 5130
+    },
+    {
+      "endGlobalNumber": 5142,
+      "juzNumber": 28,
+      "number": 547,
+      "startGlobalNumber": 5136
+    },
+    {
+      "endGlobalNumber": 5150,
+      "juzNumber": 28,
+      "number": 548,
+      "startGlobalNumber": 5143
+    },
+    {
+      "endGlobalNumber": 5155,
+      "juzNumber": 28,
+      "number": 549,
+      "startGlobalNumber": 5151
+    },
+    {
+      "endGlobalNumber": 5161,
+      "juzNumber": 28,
+      "number": 550,
+      "startGlobalNumber": 5156
+    },
+    {
+      "endGlobalNumber": 5168,
+      "juzNumber": 28,
+      "number": 551,
+      "startGlobalNumber": 5162
+    },
+    {
+      "endGlobalNumber": 5177,
+      "juzNumber": 28,
+      "number": 552,
+      "startGlobalNumber": 5169
+    },
+    {
+      "endGlobalNumber": 5185,
+      "juzNumber": 28,
+      "number": 553,
+      "startGlobalNumber": 5178
+    },
+    {
+      "endGlobalNumber": 5192,
+      "juzNumber": 28,
+      "number": 554,
+      "startGlobalNumber": 5186
+    },
+    {
+      "endGlobalNumber": 5199,
+      "juzNumber": 28,
+      "number": 555,
+      "startGlobalNumber": 5193
+    },
+    {
+      "endGlobalNumber": 5208,
+      "juzNumber": 28,
+      "number": 556,
+      "startGlobalNumber": 5200
+    },
+    {
+      "endGlobalNumber": 5217,
+      "juzNumber": 28,
+      "number": 557,
+      "startGlobalNumber": 5209
+    },
+    {
+      "endGlobalNumber": 5222,
+      "juzNumber": 28,
+      "number": 558,
+      "startGlobalNumber": 5218
+    },
+    {
+      "endGlobalNumber": 5229,
+      "juzNumber": 28,
+      "number": 559,
+      "startGlobalNumber": 5223
+    },
+    {
+      "endGlobalNumber": 5236,
+      "juzNumber": 28,
+      "number": 560,
+      "startGlobalNumber": 5230
+    },
+    {
+      "endGlobalNumber": 5241,
+      "juzNumber": 28,
+      "number": 561,
+      "startGlobalNumber": 5237
+    },
+    {
+      "endGlobalNumber": 5253,
+      "juzNumber": 29,
+      "number": 562,
+      "startGlobalNumber": 5242
+    },
+    {
+      "endGlobalNumber": 5267,
+      "juzNumber": 29,
+      "number": 563,
+      "startGlobalNumber": 5254
+    },
+    {
+      "endGlobalNumber": 5286,
+      "juzNumber": 29,
+      "number": 564,
+      "startGlobalNumber": 5268
+    },
+    {
+      "endGlobalNumber": 5313,
+      "juzNumber": 29,
+      "number": 565,
+      "startGlobalNumber": 5287
+    },
+    {
+      "endGlobalNumber": 5331,
+      "juzNumber": 29,
+      "number": 566,
+      "startGlobalNumber": 5314
+    },
+    {
+      "endGlobalNumber": 5357,
+      "juzNumber": 29,
+      "number": 567,
+      "startGlobalNumber": 5332
+    },
+    {
+      "endGlobalNumber": 5385,
+      "juzNumber": 29,
+      "number": 568,
+      "startGlobalNumber": 5358
+    },
+    {
+      "endGlobalNumber": 5414,
+      "juzNumber": 29,
+      "number": 569,
+      "startGlobalNumber": 5386
+    },
+    {
+      "endGlobalNumber": 5429,
+      "juzNumber": 29,
+      "number": 570,
+      "startGlobalNumber": 5415
+    },
+    {
+      "endGlobalNumber": 5447,
+      "juzNumber": 29,
+      "number": 571,
+      "startGlobalNumber": 5430
+    },
+    {
+      "endGlobalNumber": 5460,
+      "juzNumber": 29,
+      "number": 572,
+      "startGlobalNumber": 5448
+    },
+    {
+      "endGlobalNumber": 5475,
+      "juzNumber": 29,
+      "number": 573,
+      "startGlobalNumber": 5461
+    },
+    {
+      "endGlobalNumber": 5494,
+      "juzNumber": 29,
+      "number": 574,
+      "startGlobalNumber": 5476
+    },
+    {
+      "endGlobalNumber": 5512,
+      "juzNumber": 29,
+      "number": 575,
+      "startGlobalNumber": 5495
+    },
+    {
+      "endGlobalNumber": 5542,
+      "juzNumber": 29,
+      "number": 576,
+      "startGlobalNumber": 5513
+    },
+    {
+      "endGlobalNumber": 5570,
+      "juzNumber": 29,
+      "number": 577,
+      "startGlobalNumber": 5543
+    },
+    {
+      "endGlobalNumber": 5596,
+      "juzNumber": 29,
+      "number": 578,
+      "startGlobalNumber": 5571
+    },
+    {
+      "endGlobalNumber": 5616,
+      "juzNumber": 29,
+      "number": 579,
+      "startGlobalNumber": 5597
+    },
+    {
+      "endGlobalNumber": 5641,
+      "juzNumber": 29,
+      "number": 580,
+      "startGlobalNumber": 5617
+    },
+    {
+      "endGlobalNumber": 5672,
+      "juzNumber": 29,
+      "number": 581,
+      "startGlobalNumber": 5642
+    },
+    {
+      "endGlobalNumber": 5702,
+      "juzNumber": 30,
+      "number": 582,
+      "startGlobalNumber": 5673
+    },
+    {
+      "endGlobalNumber": 5727,
+      "juzNumber": 30,
+      "number": 583,
+      "startGlobalNumber": 5703
+    },
+    {
+      "endGlobalNumber": 5758,
+      "juzNumber": 30,
+      "number": 584,
+      "startGlobalNumber": 5728
+    },
+    {
+      "endGlobalNumber": 5800,
+      "juzNumber": 30,
+      "number": 585,
+      "startGlobalNumber": 5759
+    },
+    {
+      "endGlobalNumber": 5829,
+      "juzNumber": 30,
+      "number": 586,
+      "startGlobalNumber": 5801
+    },
+    {
+      "endGlobalNumber": 5854,
+      "juzNumber": 30,
+      "number": 587,
+      "startGlobalNumber": 5830
+    },
+    {
+      "endGlobalNumber": 5882,
+      "juzNumber": 30,
+      "number": 588,
+      "startGlobalNumber": 5855
+    },
+    {
+      "endGlobalNumber": 5909,
+      "juzNumber": 30,
+      "number": 589,
+      "startGlobalNumber": 5883
+    },
+    {
+      "endGlobalNumber": 5931,
+      "juzNumber": 30,
+      "number": 590,
+      "startGlobalNumber": 5910
+    },
+    {
+      "endGlobalNumber": 5963,
+      "juzNumber": 30,
+      "number": 591,
+      "startGlobalNumber": 5932
+    },
+    {
+      "endGlobalNumber": 5993,
+      "juzNumber": 30,
+      "number": 592,
+      "startGlobalNumber": 5964
+    },
+    {
+      "endGlobalNumber": 6016,
+      "juzNumber": 30,
+      "number": 593,
+      "startGlobalNumber": 5994
+    },
+    {
+      "endGlobalNumber": 6043,
+      "juzNumber": 30,
+      "number": 594,
+      "startGlobalNumber": 6017
+    },
+    {
+      "endGlobalNumber": 6072,
+      "juzNumber": 30,
+      "number": 595,
+      "startGlobalNumber": 6044
+    },
+    {
+      "endGlobalNumber": 6098,
+      "juzNumber": 30,
+      "number": 596,
+      "startGlobalNumber": 6073
+    },
+    {
+      "endGlobalNumber": 6125,
+      "juzNumber": 30,
+      "number": 597,
+      "startGlobalNumber": 6099
+    },
+    {
+      "endGlobalNumber": 6137,
+      "juzNumber": 30,
+      "number": 598,
+      "startGlobalNumber": 6126
+    },
+    {
+      "endGlobalNumber": 6155,
+      "juzNumber": 30,
+      "number": 599,
+      "startGlobalNumber": 6138
+    },
+    {
+      "endGlobalNumber": 6176,
+      "juzNumber": 30,
+      "number": 600,
+      "startGlobalNumber": 6156
+    },
+    {
+      "endGlobalNumber": 6193,
+      "juzNumber": 30,
+      "number": 601,
+      "startGlobalNumber": 6177
+    },
+    {
+      "endGlobalNumber": 6207,
+      "juzNumber": 30,
+      "number": 602,
+      "startGlobalNumber": 6194
+    },
+    {
+      "endGlobalNumber": 6221,
+      "juzNumber": 30,
+      "number": 603,
+      "startGlobalNumber": 6208
+    },
+    {
+      "endGlobalNumber": 6236,
+      "juzNumber": 30,
+      "number": 604,
+      "startGlobalNumber": 6222
+    }
+  ],
+  "sourceUrl": "https://api.alquran.cloud/v1/quran/quran-uthmani"
+}
