@@ -83,13 +83,15 @@ if app_gradle_kts.exists():
             1,
         )
     if "coreLibraryDesugaring(" not in gradle:
-        if "dependencies {" not in gradle:
-            raise SystemExit("Could not find Kotlin dependencies block.")
-        gradle = gradle.replace(
-            "dependencies {",
-            'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
-            1,
-        )
+        dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+        if "dependencies {" in gradle:
+            gradle = gradle.replace(
+                "dependencies {",
+                f"dependencies {{\n    {dependency}",
+                1,
+            )
+        else:
+            gradle = gradle.rstrip() + f"\n\ndependencies {{\n    {dependency}\n}}\n"
 else:
     if not app_gradle.exists():
         raise SystemExit("Could not find the Android app Gradle file.")
