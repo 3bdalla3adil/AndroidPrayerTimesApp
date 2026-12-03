@@ -18,6 +18,7 @@ class AthanReminderService {
 
   Future<void> sync({bool refreshLocation = false}) async {
     if (!await _storage.loadAthanRemindersEnabled()) return;
+    await NotificationService.initialize();
     await _schedule(refreshLocation: refreshLocation);
   }
 
