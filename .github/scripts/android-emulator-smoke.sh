@@ -56,14 +56,14 @@ fi
 # On software-emulated GitHub runners those unrelated processes can report ANRs.
 # Only treat diagnostics belonging to this app as a failure.
 app_log="$(adb logcat -d -t 6000 --pid="$app_pid" 2>/dev/null || true)"
-app_fatal_log="$(printf '%s\\n' "$app_log" | grep -E 'FATAL EXCEPTION|Fatal signal|ANR in ' || true)"
+app_fatal_log="$(printf '%s\n' "$app_log" | grep -E 'FATAL EXCEPTION|Fatal signal|ANR in ' || true)"
 package_anr_log="$(adb logcat -d -t 6000 | grep -F "ANR in $PACKAGE" || true)"
 
 if [[ -n "$app_fatal_log" || -n "$package_anr_log" ]]; then
   echo "ERROR: Salawat reported a fatal crash or ANR."
-  [[ -z "$app_fatal_log" ]] || printf '%s\\n' "$app_fatal_log"
-  [[ -z "$package_anr_log" ]] || printf '%s\\n' "$package_anr_log"
-  printf '%s\\n' "$app_log"
+  [[ -z "$app_fatal_log" ]] || printf '%s\n' "$app_fatal_log"
+  [[ -z "$package_anr_log" ]] || printf '%s\n' "$package_anr_log"
+  printf '%s\n' "$app_log"
   exit 1
 fi
 
