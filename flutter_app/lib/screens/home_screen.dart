@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' as material;
 import 'package:flutter/material.dart' show LinearProgressIndicator;
+import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:quran/quran.dart' as quran;
@@ -132,11 +133,17 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadWirdPlan();
   }
 
-  void _dialog(String title, String message) => showCupertinoDialog<void>(
+  void _dialog(String title, String message) => showAdaptiveDialog<void>(
     context: context,
-    builder: (_) => CupertinoAlertDialog(
-      title: Text(title), content: Text(message),
-      actions: [CupertinoDialogAction(child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'), onPressed: () => Navigator.pop(context))],
+    builder: (dialogContext) => AdaptiveAlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        AdaptiveDialogAction(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'),
+        ),
+      ],
     ),
   );
 
@@ -634,7 +641,7 @@ class _DailyWirdCard extends StatelessWidget {
           style: TextStyle(color: CupertinoColors.white.withValues(alpha: .8), fontSize: 12)),
         if (!plan.completed && plan.fraction >= 1) ...[
           const SizedBox(height: 8),
-          Align(alignment: AlignmentDirectional.centerEnd, child: CupertinoButton(
+          Align(alignment: AlignmentDirectional.centerEnd, child: AdaptiveButton(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             minimumSize: Size.zero,
             onPressed: onConfirm,
