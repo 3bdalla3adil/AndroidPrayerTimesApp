@@ -5,7 +5,10 @@ import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 
 class AdhkarScreen extends StatefulWidget {
-  const AdhkarScreen({super.key});
+  const AdhkarScreen({super.key, this.now});
+
+  /// Injectable local clock for deterministic day-boundary tests.
+  final DateTime Function()? now;
 
   @override
   State<AdhkarScreen> createState() => _AdhkarScreenState();
@@ -25,6 +28,16 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   Map<String, int> _progress = {};
   bool _loading = true;
   bool _saving = false;
+  DateTime? _progressDate;
+
+  DateTime get _today {
+    final now = widget.now?.call() ?? DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  bool _isSameDay(DateTime? first, DateTime second) =>
+      first != null && first.year == second.year &&
+      first.month == second.month && first.day == second.day;
 
   @override
   void initState() {
@@ -33,16 +46,27 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   }
 
   Future<void> _loadProgress() async {
-    final progress = await _storage.loadAdhkarProgress();
+    final date = _today;
+    final progress = await _storage.loadAdhkarProgress(date: date);
     if (!mounted) return;
     setState(() {
       _progress = progress;
+      _progressDate = date;
       _loading = false;
     });
   }
 
   Future<void> _changeCount(int index, int delta) async {
     if (_saving) return;
+    final today = _today;
+    if (!_isSameDay(_progressDate, today)) {
+      final freshProgress = await _storage.loadAdhkarProgress(date: today);
+      if (!mounted) return;
+      setState(() {
+        _progress = freshProgress;
+        _progressDate = today;
+      });
+    }
     final id = index.toString();
     final current = _progress[id] ?? 0;
     final next = (current + delta).clamp(0, _items[index].$3).toInt();
@@ -59,14 +83,24 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       _saving = true;
     });
     try {
-      await _storage.saveAdhkarProgress(updated);
+      await _storage.saveAdhkarProgress(updated, date: _progressDate ?? today);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   Future<void> _resetToday() async {
-    if (_saving || _progress.isEmpty) return;
+    if (_saving) return;
+    final today = _today;
+    if (!_isSameDay(_progressDate, today)) {
+      final freshProgress = await _storage.loadAdhkarProgress(date: today);
+      if (!mounted) return;
+      setState(() {
+        _progress = freshProgress;
+        _progressDate = today;
+      });
+    }
+    if (_progress.isEmpty) return;
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
@@ -91,7 +125,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       _saving = true;
     });
     try {
-      await _storage.saveAdhkarProgress(const {});
+      await _storage.saveAdhkarProgress(const {}, date: today);
+      if (mounted) setState(() => _progressDate = today);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
