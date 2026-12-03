@@ -52,12 +52,20 @@ if [[ "$launched" != true ]]; then
   exit 1
 fi
 
-crash_log="$(adb logcat -d -t 6000 | grep -E 'FATAL EXCEPTION|Fatal signal|ANR in ' || true)"
-if [[ -n "$crash_log" ]]; then
-  printf '%s\n' "$crash_log"
-  echo "ERROR: Android reported a fatal app crash or ANR."
-  adb logcat -d -t 6000
+# The Google APIs emulator image runs Play Services and other background apps.
+# On software-emulated GitHub runners those unrelated processes can report ANRs.
+# Only treat diagnostics belonging to this app as a failure.
+app_log="$(adb logcat -d -t 6000 --pid="$app_pid" 2>/dev/null || true)"
+app_fatal_log="$(printf '%s\\n' "$app_log" | grep -E 'FATAL EXCEPTION|Fatal signal|ANR in ' || true)"
+package_anr_log="$(adb logcat -d -t 6000 | grep -F "ANR in $PACKAGE" || true)"
+
+if [[ -n "$app_fatal_log" || -n "$package_anr_log" ]]; then
+  echo "ERROR: Salawat reported a fatal crash or ANR."
+  [[ -z "$app_fatal_log" ]] || printf '%s\\n' "$app_fatal_log"
+  [[ -z "$package_anr_log" ]] || printf '%s\\n' "$package_anr_log"
+  printf '%s\\n' "$app_log"
   exit 1
 fi
 
 echo "PASS: Release APK installed, app process stayed alive, and launcher activity opened on Android 13 (API 33)."
+echo "PASS: No fatal exception, signal, or ANR was reported for $PACKAGE."
