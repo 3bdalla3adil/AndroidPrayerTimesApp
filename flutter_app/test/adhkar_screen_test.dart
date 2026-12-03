@@ -48,7 +48,9 @@ void main() {
   });
 
   testWidgets('adhkar screen shows counters and saves a repetition', (tester) async {
-    await tester.pumpWidget(MaterialApp(home: AdhkarScreen(now: () => DateTime(2026, 11, 7))));
+    await tester.pumpWidget(
+      MaterialApp(home: AdhkarScreen(now: () => DateTime(2026, 11, 7))),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('TODAY’S PROGRESS'), findsOneWidget);
@@ -83,22 +85,4 @@ void main() {
     expect(await storage.loadAdhkarProgress(date: DateTime(2026, 11, 7)), {'0': 2});
     expect(await storage.loadAdhkarProgress(date: DateTime(2026, 11, 8)), {'0': 1});
   });
-
 }
-, (tester) async {
-    var now = DateTime(2026, 11, 7, 23, 59);
-    final storage = StorageService();
-    await storage.saveAdhkarProgress({'0': 2}, date: DateTime(2026, 11, 7));
-
-    await tester.pumpWidget(MaterialApp(home: AdhkarScreen(now: () => now)));
-    await tester.pumpAndSettle();
-    expect(find.text('2 / 73 repetitions'), findsOneWidget);
-
-    now = DateTime(2026, 11, 8, 0, 1);
-    await tester.tap(find.widgetWithText(FilledButton, 'Count').first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('1 / 73 repetitions'), findsOneWidget);
-    expect(await storage.loadAdhkarProgress(date: DateTime(2026, 11, 7)), {'0': 2});
-    expect(await storage.loadAdhkarProgress(date: DateTime(2026, 11, 8)), {'0': 1});
-  });
