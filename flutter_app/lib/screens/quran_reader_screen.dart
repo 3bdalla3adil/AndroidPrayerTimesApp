@@ -503,7 +503,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       _lastKnownReaderPage = requestedReaderPage;
       final markedSurah = lastMarkedAyah.$1;
       final markedAyah = lastMarkedAyah.$2;
-      final markedPage = lastMarkedAyah.$3;
       if (markedSurah != null && markedAyah != null) {
         _selectedAyahKey = '$markedSurah:$markedAyah';
       }
