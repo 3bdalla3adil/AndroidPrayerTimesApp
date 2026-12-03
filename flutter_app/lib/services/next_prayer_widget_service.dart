@@ -9,7 +9,7 @@ import 'locale_controller.dart';
 import 'prayer_service.dart';
 import 'storage_service.dart';
 
-/// Synchronizes the next two days of prayer times with the native widgets.
+/// Synchronizes a rolling 30-day prayer schedule with the native widgets.
 /// iOS renders a true Lock Screen Widget (WidgetKit); Android exposes the
 /// equivalent as a home-screen App Widget because Android no longer supports
 /// third-party lock-screen widgets on current Android versions.
@@ -73,7 +73,11 @@ class NextPrayerWidgetService {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final entries = <Map<String, Object>>[];
-      for (var day = 0; day < 2; day++) {
+      // Keep a generous offline horizon so native widgets continue showing
+      // accurate upcoming prayers even when the user does not open the app
+      // for several days. OS background refresh is opportunistic, so the
+      // schedule must not depend on a daily Flutter launch.
+      for (var day = 0; day < 30; day++) {
         final prayers = await _prayerService.forDate(today.add(Duration(days: day)));
         for (final prayer in prayers) {
           entries.add({
