@@ -6,7 +6,10 @@ import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 
 class AdhkarScreen extends StatefulWidget {
-  const AdhkarScreen({super.key});
+  const AdhkarScreen({super.key, this.now});
+
+  /// Injectable local clock for deterministic date-boundary tests.
+  final DateTime Function()? now;
 
   @override
   State<AdhkarScreen> createState() => _AdhkarScreenState();
