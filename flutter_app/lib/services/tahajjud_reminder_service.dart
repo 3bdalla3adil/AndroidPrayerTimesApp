@@ -27,6 +27,7 @@ class TahajjudReminderService {
 
   Future<void> sync() async {
     if (!await _storage.loadTahajjudRemindersEnabled()) return;
+    await NotificationService.initialize();
     await _schedule();
   }
 
