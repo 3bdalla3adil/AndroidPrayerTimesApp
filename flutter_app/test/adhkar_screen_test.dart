@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -82,7 +81,12 @@ void main() {
     expect(find.text('2 / 73 repetitions'), findsOneWidget);
 
     now = DateTime(2026, 11, 8, 0, 1);
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Count').first);
+    await tester.tap(
+      find.ancestor(
+        of: find.text('Count'),
+        matching: find.byType(AdaptiveButton),
+      ).first,
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('1 / 73 repetitions'), findsOneWidget);
