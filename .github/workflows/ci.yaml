@@ -1,4 +1,5 @@
 name: Flutter CI
+# Re-run full validation after the Adhkar midnight regression test fix.
 
 on:
   # PRs run CI for feature branches; push runs are reserved for main to avoid
