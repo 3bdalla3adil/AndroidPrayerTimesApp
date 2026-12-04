@@ -1,7 +1,12 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' as material;
+import 'package:flutter/material.dart' show LinearProgressIndicator;
+import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:quran/quran.dart' as quran;
 import '../models/prayer_entry.dart';
 import '../services/athan_reminder_service.dart';
 import '../services/tahajjud_reminder_service.dart';
@@ -10,7 +15,7 @@ import '../services/storage_service.dart';
 import '../services/app_routes.dart';
 import '../theme/app_theme.dart';
 import '../services/locale_controller.dart';
-import '../services/root_tab_navigation.dart';
+import '../services/daily_wird_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _reminders = false;
   bool _tahajjudReminders = false;
   bool _tahajjudLoading = false;
+  DailyWirdPlan? _wirdPlan;
   Timer? _timer;
 
   @override void initState() {
@@ -34,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _athan = AthanReminderService(_service, StorageService());
     _tahajjud = TahajjudReminderService(_service, StorageService());
     _load();
+    _loadWirdPlan();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
     });
@@ -56,6 +63,16 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Bad state: ', ''));
     }
+  }
+
+  Future<void> _loadWirdPlan() async {
+    final plan = await DailyWirdService().loadToday();
+    if (mounted) setState(() => _wirdPlan = plan);
+  }
+
+  Future<void> _confirmWirdCompletion() async {
+    await DailyWirdService().confirmCompletion();
+    await _loadWirdPlan();
   }
 
   PrayerEntry? get _next {
@@ -99,37 +116,252 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _continueQuran() async {
     final storage = StorageService();
     final lastPage = await storage.loadLastQuranPage();
+    final lastRead = await storage.loadLastReadAyah();
     final markedAyah = await storage.loadLastMarkedAyah();
     if (!mounted) return;
-
-    final surah = markedAyah.$1 ?? 1;
-    final ayah = markedAyah.$2 ?? 1;
+    final surah = lastRead.$1 ?? markedAyah.$1 ?? 1;
+    final ayah = lastRead.$2 ?? markedAyah.$2 ?? 1;
+    final page = lastRead.$3 ?? markedAyah.$3 ?? lastPage;
     await Navigator.of(context).pushNamed(
       AppRoutes.quranReader,
       arguments: QuranReaderRouteArgs(
         surahNumber: surah,
         startingAyah: ayah,
-        startingPage: lastPage,
+        startingPage: page,
+      ),
+    );
+    await _loadWirdPlan();
+  }
+
+  void _dialog(String title, String message) => showAdaptiveDialog<void>(
+    context: context,
+    builder: (dialogContext) => AdaptiveAlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        AdaptiveDialogAction(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'),
+        ),
+      ],
+    ),
+  );
+
+  Widget _buildMaterialHome(BuildContext context) {
+    final next = _next;
+    final arabic = LocaleController.isArabic;
+    final colorScheme = material.Theme.of(context).colorScheme;
+
+    Widget feature({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+    }) {
+      return material.Card(
+        clipBehavior: Clip.antiAlias,
+        child: material.InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: colorScheme.primary, size: 27),
+                const Spacer(),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: material.Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return AdaptivePageScaffold(
+      navigationBar: material.AppBar(
+        title: const Text('Salawat'),
+        actions: [
+          material.IconButton(
+            key: const ValueKey('open-more'),
+            tooltip: arabic ? 'المزيد' : 'More',
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.more),
+            icon: const Icon(material.Icons.more_horiz),
+          ),
+          material.IconButton(
+            key: const ValueKey('refresh-home'),
+            tooltip: arabic ? 'تحديث' : 'Refresh',
+            onPressed: () => _load(refresh: true),
+            icon: const Icon(material.Icons.refresh),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        child: material.RefreshIndicator(
+          onRefresh: () => _load(refresh: true),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+            children: [
+              Text('السلام عليكم',
+                textDirection: TextDirection.rtl,
+                style: material.Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(DateFormat('EEEE, d MMMM y').format(_now)),
+              Text(_location, style: material.Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 18),
+              if (_error != null)
+                material.Card(
+                  child: material.ListTile(
+                    leading: const Icon(material.Icons.warning_amber_rounded),
+                    title: Text(arabic ? 'مواقيت الصلاة غير متاحة' : 'Prayer times unavailable'),
+                    subtitle: Text(_error!),
+                  ),
+                ),
+              if (next != null) _NextPrayer(prayer: next, now: _now),
+              if (_wirdPlan != null) ...[
+                const SizedBox(height: 16),
+                _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
+              ],
+              const SizedBox(height: 24),
+              Text(arabic ? 'استكشف التطبيق' : 'Explore',
+                style: material.Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 12),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.28,
+                children: [
+                  feature(icon: material.Icons.menu_book_rounded, title: arabic ? 'القرآن الكريم' : 'Quran',
+                    subtitle: arabic ? 'قراءة المصحف' : 'Read Quran', onTap: _continueQuran),
+                  feature(icon: material.Icons.access_time_rounded, title: arabic ? 'مواقيت الصلاة' : 'Prayer times',
+                    subtitle: arabic ? 'مواعيد اليوم' : 'Today’s schedule',
+                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.prayer)),
+                  feature(icon: material.Icons.explore_rounded, title: arabic ? 'اتجاه القبلة' : 'Qibla',
+                    subtitle: arabic ? 'اتجاه مكة' : 'Direction to Makkah',
+                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.qibla)),
+                  feature(icon: material.Icons.calendar_month_rounded, title: arabic ? 'التقويم الهجري' : 'Hijri calendar',
+                    subtitle: arabic ? 'التاريخ والمناسبات' : 'Dates & occasions',
+                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.calendar)),
+                  feature(icon: material.Icons.auto_awesome_rounded, title: arabic ? 'التسبيح' : 'Tasbih',
+                    subtitle: arabic ? 'الذكر اليومي' : 'Daily dhikr',
+                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.tasbih)),
+                  feature(icon: material.Icons.favorite_rounded, title: arabic ? 'الأذكار والأدعية' : 'Duas & Adhkar',
+                    subtitle: arabic ? 'أذكار يومية' : 'Daily remembrance',
+                    onTap: () => Navigator.of(context).pushNamed(AppRoutes.adhkar)),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text(arabic ? 'مواقيت الصلاة' : 'Prayer schedule',
+                style: material.Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              material.Card(
+                child: Column(
+                  children: [
+                    if (_prayers.isEmpty)
+                      material.ListTile(
+                        leading: const Icon(material.Icons.schedule_rounded),
+                        title: Text(arabic ? 'مواقيت الصلاة' : 'Prayer times'),
+                        subtitle: Text(arabic ? 'يرجى تحميل موقعك لحساب المواقيت' : 'Load your location to calculate today’s prayers.'),
+                      )
+                    else
+                      for (var i = 0; i < _prayers.length; i++) ...[
+                        if (i > 0) const material.Divider(height: 1),
+                        material.ListTile(
+                          leading: const Icon(material.Icons.access_time_rounded),
+                          title: Text(_prayers[i].name),
+                          subtitle: Text(_prayers[i].arabicName, textDirection: TextDirection.rtl),
+                          trailing: Text(DateFormat('h:mm a').format(_prayers[i].time),
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              material.Card(
+                child: Column(
+                  children: [
+                    material.ListTile(
+                      leading: const Icon(material.Icons.menu_book_rounded),
+                      title: Text(arabic ? 'متابعة القراءة' : 'Continue Quran'),
+                      subtitle: Text(arabic ? 'المصحف دون إنترنت' : 'Offline Mushaf'),
+                      trailing: const Icon(material.Icons.chevron_right_rounded),
+                      onTap: _continueQuran,
+                    ),
+                    const material.Divider(height: 1),
+                    material.SwitchListTile(
+                      secondary: const Icon(material.Icons.notifications_active_outlined),
+                      title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
+                      subtitle: Text(arabic ? 'تشغيل الأذان عند دخول وقت الصلاة' : 'Play Athan at each prayer time'),
+                      value: _reminders,
+                      onChanged: _toggle,
+                    ),
+                    const material.Divider(height: 1),
+                    material.SwitchListTile(
+                      secondary: const Icon(material.Icons.nights_stay_outlined),
+                      title: Text(arabic ? 'تذكير التهجّد' : 'Tahajjud reminder'),
+                      subtitle: Text(arabic ? 'تنبيه عند بداية الثلث الأخير من الليل' : 'A quiet alert at the last third of the night'),
+                      value: _tahajjudReminders,
+                      onChanged: _tahajjudLoading ? null : _toggleTahajjud,
+                    ),
+                    if (_tahajjudLoading)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: material.LinearProgressIndicator(),
+                      ),
+                    material.ListTile(
+                      leading: const Icon(material.Icons.headphones_rounded),
+                      title: Text(arabic ? 'القرّاء المتاحون' : 'Available Quran reciters'),
+                      subtitle: const Text('Mishary Alafasy • Abdul Basit • Mahmoud Khalil Al-Husary'),
+                      trailing: const Icon(material.Icons.chevron_right_rounded),
+                      onTap: _continueQuran,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  void _dialog(String title, String message) => showCupertinoDialog<void>(
-    context: context,
-    builder: (_) => CupertinoAlertDialog(
-      title: Text(title), content: Text(message),
-      actions: [CupertinoDialogAction(child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'), onPressed: () => Navigator.pop(context))],
-    ),
-  );
 
   @override Widget build(BuildContext context) {
+    if (defaultTargetPlatform != TargetPlatform.iOS) {
+      return _buildMaterialHome(context);
+    }
     final next = _next;
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Salawat'),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero, onPressed: () => _load(refresh: true),
-          child: const Icon(CupertinoIcons.refresh),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CupertinoButton(
+              key: const ValueKey('open-more'),
+              padding: EdgeInsets.zero,
+              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.more),
+              child: const Icon(CupertinoIcons.ellipsis_circle),
+            ),
+            const SizedBox(width: 8),
+            CupertinoButton(
+              key: const ValueKey('refresh-home'),
+              padding: EdgeInsets.zero,
+              onPressed: () => _load(refresh: true),
+              child: const Icon(CupertinoIcons.refresh),
+            ),
+          ],
         ),
       ),
       child: SafeArea(
@@ -137,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
           slivers: [
             CupertinoSliverRefreshControl(onRefresh: () => _load(refresh: true)),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
               sliver: SliverList(delegate: SliverChildListDelegate([
                 const Text('السلام عليكم', textDirection: TextDirection.rtl,
                   style: TextStyle(fontSize: 29, fontWeight: FontWeight.w700)),
@@ -149,7 +381,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     title: Text(LocaleController.isArabic ? 'مواقيت الصلاة غير متاحة' : 'Prayer times unavailable'), subtitle: Text(_error!)),
                 ]),
                 if (next != null) _NextPrayer(prayer: next, now: _now),
-                const SizedBox(height: 22),
+                if (_wirdPlan != null) ...[
+                  _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
+                  const SizedBox(height: 22),
+                ],
                 Text(
                   LocaleController.isArabic ? 'استكشف التطبيق' : 'Explore',
                   style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
@@ -157,10 +392,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 12),
                 _HomeFeatureGrid(
                   onQuran: _continueQuran,
-                  onPrayer: () => RootTabNavigation.maybeOf(context)?.selectTab(2),
+                  onPrayer: () => Navigator.of(context).pushNamed(AppRoutes.prayer),
                   onTasbih: () => Navigator.of(context).pushNamed(AppRoutes.tasbih),
                   onDuaa: () => Navigator.of(context).pushNamed(AppRoutes.adhkar),
-                  onQibla: () => RootTabNavigation.maybeOf(context)?.selectTab(3),
+                  onQibla: () => Navigator.of(context).pushNamed(AppRoutes.qibla),
                   onCalendar: () => Navigator.of(context).pushNamed(AppRoutes.calendar),
                   onAthan: () => _toggle(!_reminders),
                   onSettings: () => Navigator.of(context).pushNamed(AppRoutes.settings),
@@ -369,6 +604,52 @@ class _HomeFeatureGrid extends StatelessWidget {
         row(arabic ? 'الصلاة والقبلة' : 'Prayer & direction', prayer),
         row(arabic ? 'التنبيهات والتخصيص' : 'Alerts & preferences', tools),
       ],
+    );
+  }
+}
+
+
+class _DailyWirdCard extends StatelessWidget {
+  const _DailyWirdCard({required this.plan, required this.onConfirm});
+  final DailyWirdPlan plan;
+  final VoidCallback onConfirm;
+  @override
+  Widget build(BuildContext context) {
+    final arabic = LocaleController.isArabic;
+    final percent = (plan.fraction * 100).round();
+    final unit = switch (plan.unit) {
+      WirdUnit.juz => arabic ? 'جزء' : 'Juz',
+      WirdUnit.hizb => arabic ? 'حزب' : 'Hizb',
+      WirdUnit.ayah => arabic ? 'آية' : 'Ayahs',
+    };
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: AppTheme.deepEmerald, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppTheme.antiqueGold.withValues(alpha: .55))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [const Icon(CupertinoIcons.book_fill, color: AppTheme.antiqueGold), const SizedBox(width: 9),
+          Expanded(child: Text(arabic ? 'وِردك اليومي' : 'Your daily Quran goal', style: const TextStyle(color: CupertinoColors.white, fontSize: 17, fontWeight: FontWeight.w700))),
+          Text(plan.completed ? (arabic ? 'مكتمل' : 'Completed') : '${percent}%', style: const TextStyle(color: AppTheme.antiqueGold, fontWeight: FontWeight.w700)),
+        ]),
+        const SizedBox(height: 12),
+        ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: plan.fraction.clamp(0.0, 1.0), minHeight: 8, backgroundColor: CupertinoColors.white.withValues(alpha: .18), valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.antiqueGold))),
+        const SizedBox(height: 9),
+        Text('$unit ${plan.amount}  •  ${plan.start.surah}:${plan.start.ayah} – ${plan.end.surah}:${plan.end.ayah}', style: const TextStyle(color: CupertinoColors.white, fontSize: 12)),
+        const SizedBox(height: 5),
+        Text(!plan.hasProgress
+          ? (arabic ? 'اضغط على آخر آية قرأتها لحفظ موضعك' : 'Tap the last ayah you read to save your place')
+          : (arabic ? 'آخر موضع محفوظ: ${quran.getSurahNameArabic(plan.progress.surah)} • ${plan.progress.surah}:${plan.progress.ayah}' : 'Saved at ${quran.getSurahName(plan.progress.surah)} ${plan.progress.surah}:${plan.progress.ayah}'),
+          style: TextStyle(color: CupertinoColors.white.withValues(alpha: .8), fontSize: 12)),
+        if (!plan.completed && plan.fraction >= 1) ...[
+          const SizedBox(height: 8),
+          Align(alignment: AlignmentDirectional.centerEnd, child: AdaptiveButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            minimumSize: Size.zero,
+            onPressed: onConfirm,
+            child: Text(arabic ? 'تأكيد إكمال الورد' : 'Complete today’s goal',
+              style: const TextStyle(color: AppTheme.antiqueGold, fontWeight: FontWeight.w700)),
+          )),
+        ],
+      ]),
     );
   }
 }

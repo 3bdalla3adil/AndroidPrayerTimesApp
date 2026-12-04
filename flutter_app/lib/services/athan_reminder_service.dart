@@ -18,11 +18,13 @@ class AthanReminderService {
 
   Future<void> sync({bool refreshLocation = false}) async {
     if (!await _storage.loadAthanRemindersEnabled()) return;
+    await NotificationService.initialize();
     await _schedule(refreshLocation: refreshLocation);
   }
 
   Future<int> enable() async {
     await NotificationService.initialize();
+    await NotificationService.requestPermissions();
     final count = await _schedule();
     await _storage.saveAthanRemindersEnabled(true);
     return count;

@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Material;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 import 'package:flutter/services.dart';
 import 'package:quran/quran.dart' as quran;
@@ -21,6 +21,7 @@ import '../services/bookmark_service.dart';
 import '../services/settings_service.dart';
 import '../providers/reader_provider.dart';
 import '../services/locale_controller.dart';
+import '../services/daily_wird_service.dart';
 
 const kQuranFont = 'KFGQPC HAFS Uthmanic Script';
 
@@ -84,6 +85,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   int _navigationGeneration = 0;
   final _storage = StorageService();
   late final _bookmarkService = BookmarkService(_storage);
+  late final _dailyWirdService = DailyWirdService();
   late final _settingsService = SettingsService(_storage);
   late final QuranRepository _repository;
   final LinkedHashMap<int, Future<QuranPage>> _pageFutures = LinkedHashMap();
@@ -163,6 +165,30 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     'Saood_ash-Shuraym_64kbps': 'Saud Al-Shuraim',
     'ahmed_ibn_ali_al_ajamy_128kbps': 'Ahmed Al-Ajmy',
     'Fares_Abbad_64kbps': 'Fares Abbad',
+
+    // Additional complete Hafs recitations with EveryAyah per-ayah files.
+    'Abdullah_Basfar_192kbps': 'Abdullah Basfar',
+    'Abdullah_Matroud_128kbps': 'Abdullah Al-Matroud',
+    'Abdullaah_3awwaad_Al-Juhaynee_128kbps': 'Abdullah Awad Al-Juhani',
+    'Hudhaify_128kbps': 'Ali Al-Hudhaify',
+    'Ali_Jaber_64kbps': 'Ali Jaber',
+    'Ibrahim_Akhdar_32kbps': 'Ibrahim Al-Akhdar',
+    'Khaalid_Abdullaah_al-Qahtaanee_192kbps': 'Khalid Al-Qahtani',
+    'khalefa_al_tunaiji_64kbps': 'Khalifa Al-Tunaiji',
+    'mahmoud_ali_al_banna_32kbps': 'Mahmoud Ali Al-Banna',
+    'Mohammad_al_Tablaway_128kbps': 'Mohammad Al-Tablaway',
+    'Muhammad_Ayyoub_128kbps': 'Muhammad Ayyoub',
+    'Muhammad_Jibreel_128kbps': 'Muhammad Jibreel',
+    'Salah_Al_Budair_128kbps': 'Salah Al-Budair',
+    'Salaah_AbdulRahman_Bukhatir_128kbps': 'Salah Bukhatir',
+    'Sahl_Yassin_128kbps': 'Sahl Yassin',
+    'Mustafa_Ismail_48kbps': 'Mustafa Ismail',
+    'Ayman_Sowaid_64kbps': 'Ayman Sowaid',
+    'Karim_Mansoori_40kbps': 'Karim Mansoori',
+    'Ahmed_Neana_128kbps': 'Ahmed Neana',
+    'Akram_AlAlaqimy_128kbps': 'Akram Al-Alaqimy',
+    'Muhsin_Al_Qasim_192kbps': 'Muhsin Al-Qasim',
+    'Yaser_Salamah_128kbps': 'Yaser Salamah',
   };
 
   bool get _darkPage => ref.read(readerProvider).darkMode;
@@ -223,19 +249,23 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       if (!mounted || generation != _recitationGeneration) return;
       _recitationPage = _readerPage;
       _recitationQueue = data.verses;
-      _recitationIndex = 0;
+      final lastReadAyah = await _storage.loadLastReadAyah();
+      final savedIndex = _recitationQueue.indexWhere((verse) =>
+          verse.surahNumber == lastReadAyah.$1 &&
+          verse.ayahNumber == lastReadAyah.$2);
+      _recitationIndex = savedIndex < 0 ? 0 : savedIndex;
       if (_recitationQueue.isEmpty) return;
       await _playRecitationVerse(generation);
     } catch (_) {
       if (mounted) {
-        await showCupertinoDialog<void>(
+        await showAdaptiveDialog<void>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
+          builder: (dialogContext) => AdaptiveAlertDialog(
             title: Text(LocaleController.isArabic ? 'تعذّر تشغيل التلاوة' : 'Unable to play recitation'),
             content: Text(LocaleController.isArabic
                 ? 'تحقّق من اتصال الإنترنت ثم حاول مرة أخرى.'
                 : 'Check your internet connection and try again.'),
-            actions: [CupertinoDialogAction(
+            actions: [AdaptiveDialogAction(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'),
             )],
@@ -260,6 +290,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   Future<void> _playNextRecitationVerse() async {
     if (!mounted || _recitationQueue.isEmpty) return;
+    _saveReadingPosition(_recitationQueue[_recitationIndex]);
     final generation = _recitationGeneration;
     if (_recitationIndex + 1 >= _recitationQueue.length) {
       // Continue with the next Mushaf page instead of stopping at the end of
@@ -309,6 +340,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       _recitationPage = nextPage;
       _recitationQueue = pageData.verses;
       _recitationIndex = 0;
+
+      // Keep the Mushaf view in sync with the audio: when one page finishes,
+      // automatically move the reader to the next page before its first ayah
+      // starts. This is independent of the optional timed auto-scroll feature.
+      await _scrollToPage(nextPage);
+      if (!mounted || generation != _recitationGeneration) return;
       await _playRecitationVerse(generation);
     } catch (error) {
       if (!mounted || generation != _recitationGeneration) return;
@@ -317,9 +354,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         _recitationQueue = const <Verse>[];
         _recitationIndex = 0;
       });
-      await showCupertinoDialog<void>(
+      await showAdaptiveDialog<void>(
         context: context,
-        builder: (dialogContext) => CupertinoAlertDialog(
+        builder: (dialogContext) => AdaptiveAlertDialog(
           title: Text(LocaleController.isArabic
               ? 'توقفت التلاوة'
               : 'Recitation stopped'),
@@ -327,7 +364,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
               ? 'تعذّر تحميل الصفحة التالية من المصحف. تحقّق من الاتصال ثم أعد التشغيل.'
               : 'The next Quran page could not be loaded. Check your connection and restart recitation.'),
           actions: [
-            CupertinoDialogAction(
+            AdaptiveDialogAction(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'),
             ),
@@ -342,13 +379,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   Future<void> _chooseReciter() async {
-    await showCupertinoModalPopup<void>(
+    await showAdaptiveModalPopup<void>(
       context: context,
-      builder: (popupContext) => CupertinoActionSheet(
+      builder: (popupContext) => AdaptiveActionSheet(
         title: Text(LocaleController.isArabic ? 'اختر القارئ' : 'Choose reciter'),
         actions: [
           for (final entry in _reciters.entries)
-            CupertinoActionSheetAction(
+            AdaptiveActionSheetAction(
               isDefaultAction: entry.key == _selectedReciter,
               onPressed: () async {
                 Navigator.pop(popupContext);
@@ -366,7 +403,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
               child: Text(entry.value),
             ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(popupContext),
           child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
         ),
@@ -420,6 +457,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       final memorizedAyahs = await _storage.loadMemorizedAyahs();
       final reviewAyahs = await _storage.loadMemorizationReviewAyahs();
       final lastMarkedAyah = await _storage.loadLastMarkedAyah();
+      final lastReadAyah = await _storage.loadLastReadAyah();
       final shouldRestoreLastPage = widget.startingPage == null &&
           widget.surahNumber == 1 && widget.startingAyah == 1;
       final lastOpenedPage = shouldRestoreLastPage
@@ -469,10 +507,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       _autoScrollSecondsPerPage = settings.autoScrollSecondsPerPage;
       _ayahToolbarEnabled = settings.ayahToolbarEnabled;
       _lastKnownReaderPage = requestedReaderPage;
+      final readSurah = lastReadAyah.$1;
+      final readAyah = lastReadAyah.$2;
       final markedSurah = lastMarkedAyah.$1;
       final markedAyah = lastMarkedAyah.$2;
-      final markedPage = lastMarkedAyah.$3;
-      if (markedSurah != null && markedAyah != null) {
+      if (readSurah != null && readAyah != null) {
+        _selectedAyahKey = '$readSurah:$readAyah';
+      } else if (markedSurah != null && markedAyah != null) {
         _selectedAyahKey = '$markedSurah:$markedAyah';
       }
       // Prime both sides of the opening page before the full background warmup.
@@ -639,13 +680,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       await _bookmarkService.loadAll(),
     );
     if (!mounted) return;
-    await showCupertinoDialog<void>(
+    await showAdaptiveDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AdaptiveAlertDialog(
         title: Text(added ? 'Ayah bookmarked' : 'Bookmark removed'),
         content: Text('${quran.getSurahName(surah)} • Ayah $ayah'),
         actions: [
-          CupertinoDialogAction(
+          AdaptiveDialogAction(
             child: const Text('OK'),
             onPressed: () => Navigator.pop(dialogContext),
           ),
@@ -661,13 +702,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     required int max,
   }) async {
     final input = TextEditingController();
-    final value = await showCupertinoDialog<int>(
+    final value = await showAdaptiveDialog<int>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AdaptiveAlertDialog(
         title: Text(title),
         content: Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: CupertinoTextField(
+          child: AdaptiveTextField(
             controller: input,
             keyboardType: TextInputType.number,
             textAlign: TextAlign.center,
@@ -675,11 +716,11 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          AdaptiveDialogAction(
             onPressed: () => Navigator.pop(dialogContext),
             child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
           ),
-          CupertinoDialogAction(
+          AdaptiveDialogAction(
             isDefaultAction: true,
             onPressed: () {
               final number = int.tryParse(input.text.trim());
@@ -697,15 +738,15 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   Future<void> _openNavigator() async {
-    await showCupertinoModalPopup<void>(
+    await showAdaptiveModalPopup<void>(
       context: context,
-      builder: (popupContext) => CupertinoActionSheet(
+      builder: (popupContext) => AdaptiveActionSheet(
         title: Text(LocaleController.isArabic ? 'التنقّل في القرآن' : 'Browse Quran'),
         message: Text(LocaleController.isArabic
             ? 'انتقل حسب السورة أو الآية أو الصفحة أو الجزء'
             : 'Jump to a surah, ayah, page, or juz'),
         actions: [
-          CupertinoActionSheetAction(
+          AdaptiveActionSheetAction(
             onPressed: () {
               Navigator.pop(popupContext);
               _askNumber(
@@ -721,14 +762,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             },
             child: Text(LocaleController.isArabic ? 'حسب السورة' : 'Go to surah'),
           ),
-          CupertinoActionSheetAction(
+          AdaptiveActionSheetAction(
             onPressed: () {
               Navigator.pop(popupContext);
               _navigateByAyah();
             },
             child: Text(LocaleController.isArabic ? 'حسب السورة والآية' : 'Go to surah and ayah'),
           ),
-          CupertinoActionSheetAction(
+          AdaptiveActionSheetAction(
             onPressed: () {
               Navigator.pop(popupContext);
               _askNumber(
@@ -742,7 +783,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             },
             child: Text(LocaleController.isArabic ? 'حسب الصفحة' : 'Go to page'),
           ),
-          CupertinoActionSheetAction(
+          AdaptiveActionSheetAction(
             onPressed: () {
               Navigator.pop(popupContext);
               _askNumber(
@@ -762,7 +803,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             },
             child: Text(LocaleController.isArabic ? 'حسب الجزء' : 'Go to juz'),
           ),
-          CupertinoActionSheetAction(
+          AdaptiveActionSheetAction(
             onPressed: () {
               Navigator.pop(popupContext);
               _searchQuran();
@@ -770,7 +811,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             child: Text(LocaleController.isArabic ? 'البحث في القرآن' : 'Search Quran'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(popupContext),
           child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
         ),
@@ -799,13 +840,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   Future<void> _searchQuran() async {
     final input = TextEditingController();
-    final query = await showCupertinoDialog<String>(
+    final query = await showAdaptiveDialog<String>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
+      builder: (dialogContext) => AdaptiveAlertDialog(
         title: Text(LocaleController.isArabic ? 'البحث في القرآن' : 'Search Quran'),
         content: Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: CupertinoTextField(
+          child: AdaptiveTextField(
             controller: input,
             autofocus: true,
             placeholder: LocaleController.isArabic
@@ -814,11 +855,11 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          AdaptiveDialogAction(
             onPressed: () => Navigator.pop(dialogContext),
             child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
           ),
-          CupertinoDialogAction(
+          AdaptiveDialogAction(
             isDefaultAction: true,
             onPressed: () {
               final value = input.text.trim();
@@ -840,9 +881,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     final totalMatches = searchResponse.totalMatches;
 
     if (!mounted) return;
-    await showCupertinoModalPopup<void>(
+    await showAdaptiveModalPopup<void>(
       context: context,
-      builder: (popupContext) => CupertinoActionSheet(
+      builder: (popupContext) => AdaptiveActionSheet(
         title: Text(LocaleController.isArabic
             ? 'نتائج البحث: $totalMatches'
             : 'Search results: $totalMatches'),
@@ -855,7 +896,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                 : null),
         actions: [
           for (final match in matches)
-            CupertinoActionSheetAction(
+            AdaptiveActionSheetAction(
               onPressed: () {
                 Navigator.pop(popupContext);
                 _scrollToPage(match.page);
@@ -879,7 +920,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
               ),
             ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(popupContext),
           child: Text(LocaleController.isArabic ? 'إغلاق' : 'Close'),
         ),
@@ -887,7 +928,22 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     );
   }
 
+  void _saveReadingPosition(Verse verse) {
+    final page = quran.getPageNumber(verse.surahNumber, verse.ayahNumber);
+    unawaited(_storage.saveLastReadAyah(
+      surah: verse.surahNumber,
+      ayah: verse.ayahNumber,
+      page: page,
+    ));
+    unawaited(_storage.saveLastQuranPage(page));
+    unawaited(_dailyWirdService.recordReadThrough(
+      verse.surahNumber,
+      verse.ayahNumber,
+    ));
+  }
+
   void _handleAyahTap(Verse verse) {
+    _saveReadingPosition(verse);
     // A normal tap never changes the ayah color or opens the toolbar.
     // It pauses auto-scroll so the reader can resume from the current position.
     if (_autoScrollEnabled) _stopAutoScroll(interruptAnimation: true);
@@ -903,19 +959,20 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       ayah: verse.ayahNumber,
       page: quran.getPageNumber(verse.surahNumber, verse.ayahNumber),
     ));
+    _saveReadingPosition(verse);
     _removeAyahToolbar();
     if (_ayahToolbarEnabled) _showAyahToolbar(verse, globalPosition);
   }
 
   Future<void> _openSurahNavigator() async {
-    await showCupertinoModalPopup<void>(
+    await showAdaptiveModalPopup<void>(
       context: context,
-      builder: (popupContext) => CupertinoActionSheet(
+      builder: (popupContext) => AdaptiveActionSheet(
         title: Text(LocaleController.isArabic ? 'انتقال إلى سورة' : 'Navigate to surah'),
         message: Text(LocaleController.isArabic ? 'اختر سورة للانتقال إلى بدايتها' : 'Choose a surah to open its beginning'),
         actions: [
           for (var surah = 1; surah <= 114; surah++)
-            CupertinoActionSheetAction(
+            AdaptiveActionSheetAction(
               isDefaultAction: surah == _currentPageSurah,
               onPressed: () {
                 Navigator.pop(popupContext);
@@ -929,7 +986,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
               ),
             ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(popupContext),
           child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
         ),
@@ -949,12 +1006,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       await _playRecitationVerse(generation);
     } catch (_) {
       if (mounted) {
-        showCupertinoDialog<void>(
+        showAdaptiveDialog<void>(
           context: context,
-          builder: (dialogContext) => CupertinoAlertDialog(
+          builder: (dialogContext) => AdaptiveAlertDialog(
             title: Text(LocaleController.isArabic ? 'تعذّر تشغيل التلاوة' : 'Unable to play recitation'),
             content: Text(LocaleController.isArabic ? 'تحقّق من اتصال الإنترنت ثم حاول مرة أخرى.' : 'Check your internet connection and try again.'),
-            actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(dialogContext), child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'))],
+            actions: [AdaptiveDialogAction(onPressed: () => Navigator.pop(dialogContext), child: Text(LocaleController.isArabic ? 'حسنًا' : 'OK'))],
           ),
         );
       }
@@ -1054,7 +1111,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     const height = 62.0;
     final left = (local.dx - width / 2).clamp(8.0, screen.width - width - 8.0).toDouble();
     final top = (local.dy - height - 18).clamp(90.0, screen.height - height - 95.0).toDouble();
-    _ayahActionOverlay = OverlayEntry(builder: (overlayContext) => Positioned(left: left, top: top, width: width, child: Material(color: const Color(0x00000000), child: DecoratedBox(decoration: BoxDecoration(color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(overlayContext), borderRadius: BorderRadius.circular(22), border: Border.all(color: CupertinoColors.separator.resolveFrom(overlayContext).withValues(alpha: .45)), boxShadow: [BoxShadow(color: CupertinoColors.black.withValues(alpha: .18), blurRadius: 22, offset: const Offset(0, 8))]), child: SizedBox(height: height, child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+    _ayahActionOverlay = OverlayEntry(builder: (overlayContext) => Positioned(left: left, top: top, width: width, child: ColoredBox(color: const Color(0x00000000), child: DecoratedBox(decoration: BoxDecoration(color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(overlayContext), borderRadius: BorderRadius.circular(22), border: Border.all(color: CupertinoColors.separator.resolveFrom(overlayContext).withValues(alpha: .45)), boxShadow: [BoxShadow(color: CupertinoColors.black.withValues(alpha: .18), blurRadius: 22, offset: const Offset(0, 8))]), child: SizedBox(height: height, child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       _AyahActionButton(icon: CupertinoIcons.text_quote, active: _showTranslation, label: LocaleController.isArabic ? 'ترجمة' : 'Translation', onPressed: () { setState(() => _showTranslation = !_showTranslation); _settingsService.saveTranslation(_showTranslation); _removeAyahToolbar(); }),
       _AyahActionButton(icon: _darkPage ? CupertinoIcons.moon_fill : CupertinoIcons.sun_max, active: _darkPage, label: LocaleController.isArabic ? 'المظهر' : 'Theme', onPressed: () { setState(() => _darkPage = !_darkPage); _settingsService.saveDarkPage(_darkPage); _removeAyahToolbar(); }),
       _AyahActionButton(icon: CupertinoIcons.book, active: _tajweedMode, label: _tajweedMode ? (LocaleController.isArabic ? 'تجويد' : 'Tajweed') : (LocaleController.isArabic ? 'المدينة' : 'Madinah'), onPressed: () { setState(() => _tajweedMode = !_tajweedMode); _removeAyahToolbar(); }),
@@ -1182,7 +1239,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   void _openReaderSettings() {
-    showCupertinoModalPopup<void>(
+    showAdaptiveModalPopup<void>(
       context: context,
       builder: (popupContext) => StatefulBuilder(
         builder: (popupContext, sheetSetState) {
@@ -1210,33 +1267,33 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             unawaited(_settingsService.saveAutoScrollSecondsPerPage(value));
           }
 
-          return CupertinoActionSheet(
+          return AdaptiveActionSheet(
             title: Text(LocaleController.isArabic ? 'إعدادات المصحف' : 'Mushaf settings'),
             message: Column(
               children: [
                 const SizedBox(height: 8),
                 Text(LocaleController.isArabic ? 'تباعد السطور: ${_lineHeight.toStringAsFixed(2)}' : 'Line spacing: ${_lineHeight.toStringAsFixed(2)}'),
-                CupertinoSlider(
+                AdaptiveSlider(
                   min: 1.35,
                   max: 2.15,
                   value: _lineHeight,
                   onChanged: updateLineHeight,
                 ),
-                CupertinoListTile(
+                AdaptiveListTile(
                   title: Text(LocaleController.isArabic ? 'الترجمة الإنجليزية' : 'English translation'),
-                  trailing: CupertinoSwitch(
+                  trailing: AdaptiveSwitch(
                     value: _showTranslation,
                     onChanged: updateTranslation,
                   ),
                 ),
-                CupertinoListTile(
+                AdaptiveListTile(
                   title: Text(LocaleController.isArabic ? 'صفحة داكنة' : 'Dark page'),
-                  trailing: CupertinoSwitch(
+                  trailing: AdaptiveSwitch(
                     value: _darkPage,
                     onChanged: updateDarkPage,
                   ),
                 ),
-                CupertinoListTile(
+                AdaptiveListTile(
                   title: Text(
                     LocaleController.isArabic
                         ? 'أدوات الآية عند الضغط المطوّل'
@@ -1247,7 +1304,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                         ? 'إظهار أدوات الترجمة والتلاوة والحفظ عند الضغط المطوّل على آية'
                         : 'Show translation, recitation and memorization actions when an ayah is long-pressed.',
                   ),
-                  trailing: CupertinoSwitch(
+                  trailing: AdaptiveSwitch(
                     value: _ayahToolbarEnabled,
                     onChanged: (value) {
                       sheetSetState(() {});
@@ -1263,7 +1320,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                       ? 'سرعة التمرير التلقائي: ${_autoScrollSecondsPerPage.round()} ثانية لكل صفحة'
                       : 'Auto-scroll speed: ${_autoScrollSecondsPerPage.round()} seconds per page',
                 ),
-                CupertinoSlider(
+                AdaptiveSlider(
                   min: 10,
                   max: 60,
                   divisions: 10,
@@ -1282,7 +1339,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                 ),
               ],
             ),
-            cancelButton: CupertinoActionSheetAction(
+            cancelButton: AdaptiveActionSheetAction(
               onPressed: () => Navigator.pop(popupContext),
               child: Text(LocaleController.isArabic ? 'إغلاق' : 'Close'),
             ),
@@ -1310,7 +1367,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       navigationBar: _readerChromeVisible ? CupertinoNavigationBar(
         key: const ValueKey('quran-reader-app-bar'),
         middle: Text(LocaleController.isArabic ? 'القرآن الكريم' : 'The Holy Quran', style: const TextStyle(fontWeight: FontWeight.w700)),
-        trailing: CupertinoButton(
+        trailing: AdaptiveButton(
           padding: EdgeInsets.zero,
           onPressed: () => setState(() => _bottomBarVisible = !_bottomBarVisible),
           child: Icon(_bottomBarVisible ? CupertinoIcons.chevron_down : CupertinoIcons.chevron_up),
@@ -1475,7 +1532,7 @@ class _MemorizationBottomBar extends StatelessWidget {
             textAlign: ar ? TextAlign.right : TextAlign.left,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           )),
-          CupertinoButton(padding: const EdgeInsets.all(4), minimumSize: const Size(36, 36), onPressed: onClose, child: const Icon(CupertinoIcons.xmark_circle, size: 19)),
+          AdaptiveButton(padding: const EdgeInsets.all(4), minimumSize: const Size(36, 36), onPressed: onClose, child: const Icon(CupertinoIcons.xmark_circle, size: 19)),
         ]),
         Row(children: [
           Expanded(child: _control(context, CupertinoIcons.chevron_left, ar ? 'السابق' : 'Previous', onPrevious)),
@@ -1489,7 +1546,7 @@ class _MemorizationBottomBar extends StatelessWidget {
 
   Widget _control(BuildContext context, IconData icon, String label, VoidCallback action, {bool active = false, bool enabled = true}) {
     final foreground = active ? const Color(0xFF176B52) : CupertinoColors.label.resolveFrom(context);
-    return CupertinoButton(
+    return AdaptiveButton(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
       minimumSize: const Size(44, 44),
       onPressed: enabled ? action : null,
@@ -1505,7 +1562,7 @@ class _MemorizationBottomBar extends StatelessWidget {
 class _AyahActionButton extends StatelessWidget {
   const _AyahActionButton({required this.icon, required this.active, required this.label, required this.onPressed});
   final IconData icon; final bool active; final String label; final VoidCallback onPressed;
-  @override Widget build(BuildContext context) => CupertinoButton(
+  @override Widget build(BuildContext context) => AdaptiveButton(
     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5), minimumSize: const Size(42, 48),
     onPressed: onPressed,
     child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
@@ -1528,7 +1585,7 @@ class _ReaderBottomBar extends StatelessWidget {
     child: Row(children: [
       _item(context, CupertinoIcons.chevron_up, ar ? 'السابق' : 'Previous', onPrevious),
       _item(context, CupertinoIcons.chevron_down, ar ? 'التالي' : 'Next', onNext),
-      CupertinoButton(padding: const EdgeInsets.symmetric(horizontal: 5), minimumSize: const Size(35, 45), onPressed: onJump, child: const Icon(CupertinoIcons.list_number, size: 18)),
+      AdaptiveButton(padding: const EdgeInsets.symmetric(horizontal: 5), minimumSize: const Size(35, 45), onPressed: onJump, child: const Icon(CupertinoIcons.list_number, size: 18)),
       _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.speedometer, ar ? 'تلقائي' : 'Auto', onAutoScroll, active: autoScrollEnabled),
       _item(context, isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, ar ? 'استمع' : 'Listen', onPlayPause, active: isPlaying),
       _item(context, CupertinoIcons.person_crop_circle, ar ? 'القارئ' : 'Reciter', onChooseReciter),
@@ -1538,7 +1595,7 @@ class _ReaderBottomBar extends StatelessWidget {
     ]),
   );
   }
-  Widget _item(BuildContext context, IconData icon, String label, VoidCallback action, {bool active = false}) => Expanded(child: CupertinoButton(padding: EdgeInsets.zero, minimumSize: const Size(0, 44), onPressed: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 17, color: active ? const Color(0xFF176B52) : CupertinoColors.label.resolveFrom(context)), Text(label, maxLines: 1, style: TextStyle(fontSize: 8, color: active ? const Color(0xFF176B52) : CupertinoColors.secondaryLabel.resolveFrom(context)))])));
+  Widget _item(BuildContext context, IconData icon, String label, VoidCallback action, {bool active = false}) => Expanded(child: AdaptiveButton(padding: EdgeInsets.zero, minimumSize: const Size(0, 44), onPressed: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 17, color: active ? const Color(0xFF176B52) : CupertinoColors.label.resolveFrom(context)), Text(label, maxLines: 1, style: TextStyle(fontSize: 8, color: active ? const Color(0xFF176B52) : CupertinoColors.secondaryLabel.resolveFrom(context)))])));
 }
 
 class _MushafPage extends StatefulWidget {
@@ -1889,7 +1946,7 @@ class _MushafNavigationStrip extends StatelessWidget {
     final arabic = LocaleController.isArabic;
     return Row(
       children: [
-        CupertinoButton(
+        AdaptiveButton(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           minimumSize: const Size(32, 40),
           onPressed: onPrevious,
@@ -1901,7 +1958,7 @@ class _MushafNavigationStrip extends StatelessWidget {
           child: Text(_arabicNumber(page), style: TextStyle(fontSize: 19, color: foreground)),
         ),
         Expanded(
-          child: CupertinoButton(
+          child: AdaptiveButton(
             padding: EdgeInsets.zero,
             minimumSize: const Size(44, 40),
             onPressed: onChooseSurah,
@@ -1930,7 +1987,7 @@ class _MushafNavigationStrip extends StatelessWidget {
             ),
           ),
         ),
-        CupertinoButton(
+        AdaptiveButton(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           minimumSize: const Size(32, 40),
           onPressed: onNext,
@@ -2012,7 +2069,7 @@ class _ErrorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: CupertinoButton.filled(
+      child: AdaptiveButton.filled(
         onPressed: onRetry,
         child: Text(LocaleController.isArabic ? 'إعادة تحميل الصفحة $page' : 'Retry loading page $page'),
       ),

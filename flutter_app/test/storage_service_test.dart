@@ -33,6 +33,12 @@ void main() {
     expect(await storage.loadPrePrayerReminderMinutes(), 15);
   });
 
+  test('persists the exact last-read ayah and its Mushaf page', () async {
+    await storage.saveLastReadAyah(surah: 2, ayah: 255, page: 42);
+
+    expect(await storage.loadLastReadAyah(), (2, 255, 42));
+  });
+
   test('persists Quran display settings', () async {
     await storage.saveQuranFontSize(34);
     await storage.saveQuranLineHeight(1.9);
