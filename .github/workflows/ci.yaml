@@ -190,6 +190,29 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
+      - name: Validate embedded iOS app-extension metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          if [ ! -d "$APP_PATH" ]; then
+            APP_PATH="$(find build/ios -type d -path '*/Build/Products/Release-iphoneos/Runner.app' -print -quit)"
+          fi
+          test -n "$APP_PATH"
+          test -d "$APP_PATH"
+          EXTENSION_COUNT=0
+          while IFS= read -r -d '' EXTENSION_PATH; do
+            EXTENSION_COUNT=$((EXTENSION_COUNT + 1))
+            INFO_PLIST="$EXTENSION_PATH/Info.plist"
+            test -s "$INFO_PLIST"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$INFO_PLIST"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO_PLIST"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$INFO_PLIST"
+            /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$INFO_PLIST"
+          done < <(find "$APP_PATH" -type d -name '*.appex' -print0)
+          test "$EXTENSION_COUNT" -gt 0
+          echo "Validated metadata for $EXTENSION_COUNT embedded app extension(s)."
+
       - name: Ensure iOS notification sounds are in the app bundle
         run: |
           set -euo pipefail
