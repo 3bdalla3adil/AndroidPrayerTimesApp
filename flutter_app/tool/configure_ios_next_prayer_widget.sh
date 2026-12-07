@@ -128,7 +128,7 @@ private struct NextPrayerWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        VStack(alignment: .leading, spacing: family == .accessoryRectangular ? 3 : 7) {
+        let content = VStack(alignment: .leading, spacing: family == .accessoryRectangular ? 3 : 7) {
             Text(entry.hijriDate)
                 .font(family == .accessoryRectangular ? .caption2 : .caption)
                 .lineLimit(1)
@@ -162,8 +162,25 @@ private struct NextPrayerWidgetView: View {
         .foregroundStyle(family == .accessoryRectangular ? .white : Color.primary)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(family == .accessoryRectangular ? 2 : 12)
-        .background(family == .accessoryRectangular ? Color.clear : Color(red: 0.04, green: 0.16, blue: 0.13))
-        .widgetURL(URL(string: "salawatquran://prayer"))
+
+        if #available(iOSApplicationExtension 17.0, *) {
+            content.containerBackground(for: .widget) {
+                widgetContainerBackground
+            }
+        } else {
+            content.background(widgetContainerBackground)
+        }
+    }
+
+    private var widgetContainerBackground: some View {
+        Group {
+            if family == .accessoryRectangular {
+                Color.clear
+            } else {
+                Color(red: 0.04, green: 0.16, blue: 0.13)
+            }
+        }
+    }
     }
 }
 
