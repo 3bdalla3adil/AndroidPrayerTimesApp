@@ -123,6 +123,7 @@ private struct NextPrayerWidgetView: View {
         .foregroundStyle(family == .accessoryRectangular ? .white : Color.primary)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(family == .accessoryRectangular ? 2 : 12)
+        .widgetURL(URL(string: "salawatquran://prayer"))
 
         if #available(iOSApplicationExtension 17.0, *) {
             content.containerBackground(for: .widget) {
