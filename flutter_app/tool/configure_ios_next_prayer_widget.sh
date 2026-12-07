@@ -168,6 +168,13 @@ SWIFT
 
 ruby <<'RUBY'
 require 'xcodeproj'
+require 'yaml'
+
+# Keep the widget extension version aligned with the Flutter app version.
+app_version = YAML.load_file('pubspec.yaml')['version'].to_s
+marketing_version, build_number = app_version.split('+', 2)
+abort "Invalid pubspec version: #{app_version}" if marketing_version.to_s.empty? || build_number.to_s.empty?
+
 project_path = 'ios/Runner.xcodeproj'
 project = Xcodeproj::Project.open(project_path)
 runner = project.targets.find { |target| target.name == 'Runner' }
