@@ -1,12 +1,16 @@
 name: Flutter CI
 
 on:
-  # PRs run CI for feature branches; push runs are reserved for main to avoid
-  # duplicate builds for every commit on an open pull request.
+  # Validate changes before merge and validate the canonical integration branch
+  # after merge. Keep feature-branch pushes out of CI to control Actions usage.
   push:
     branches:
       - main
+      - refactor/quran-reader-architecture
   pull_request:
+    branches:
+      - main
+      - refactor/quran-reader-architecture
   workflow_dispatch:
 
 permissions:
