@@ -181,7 +181,6 @@ private struct NextPrayerWidgetView: View {
             }
         }
     }
-    }
 }
 
 @main
