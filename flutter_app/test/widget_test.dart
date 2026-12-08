@@ -6,6 +6,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:salawat_quran/app.dart';
+import 'package:salawat_quran/services/app_routes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,12 +40,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('العلامات المرجعية'), findsOneWidget);
 
+    final qiblaDestination = find.byKey(
+      ValueKey('more-destination-${AppRoutes.qibla}'),
+    );
     await tester.dragUntilVisible(
-      find.text('اتجاه القبلة'),
+      qiblaDestination,
       find.byType(ListView).first,
       const Offset(0, -250),
     );
-    await tester.tap(find.text('اتجاه القبلة'));
+    await tester.tap(qiblaDestination);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('اتجاه القبلة'), findsWidgets);
