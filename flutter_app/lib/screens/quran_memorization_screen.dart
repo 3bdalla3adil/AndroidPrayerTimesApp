@@ -430,6 +430,7 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                   ),
                   const SizedBox(height: 18),
                   Container(
+                    key: const ValueKey('memorization-current-passage-card'),
                     padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
                     decoration: BoxDecoration(
                       color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context),
@@ -509,8 +510,12 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: AdaptiveButton.filled(
+                            key: const ValueKey('memorization-ayah-toggle'),
                             onPressed: () => setState(() => _showAyah = !_showAyah),
-                            child: Text(_showAyah ? (_arabic ? 'إخفاء الآية' : 'Hide ayah') : (_arabic ? 'إظهار الآية' : 'Reveal ayah')),
+                            child: Text(
+                              _showAyah ? (_arabic ? 'إخفاء الآية' : 'Hide ayah') : (_arabic ? 'إظهار الآية' : 'Reveal ayah'),
+                              key: ValueKey(_showAyah ? 'memorization-hide-ayah-label' : 'memorization-reveal-ayah-label'),
+                            ),
                           ),
                         ),
                       ],
