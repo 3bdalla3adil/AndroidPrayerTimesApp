@@ -33,8 +33,11 @@ void main() {
       const Offset(0, -250),
     );
     final toggle = find.byKey(const ValueKey('memorization-ayah-toggle'));
-    await tester.ensureVisible(toggle);
-    await tester.tap(toggle);
+    final revealLabel = find.byKey(
+      const ValueKey('memorization-reveal-ayah-label'),
+    );
+    await tester.ensureVisible(revealLabel);
+    await tester.tap(revealLabel);
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('memorization-hide-ayah-label')),
@@ -110,9 +113,12 @@ void main() {
       find.byType(ListView).first,
       const Offset(0, -250),
     );
-    final badgeFinder = find.textContaining('الآية').first;
+    final badgeFinder = find.text('الآية 1 / 7');
     final badge = tester.widget<Text>(badgeFinder);
-    final resolvedColor = AppTheme.iconTint.resolveFrom(tester.element(badgeFinder));
+    final resolvedColor = CupertinoDynamicColor.resolve(
+      AppTheme.iconTint,
+      tester.element(badgeFinder),
+    );
     expect(badge.style?.color, resolvedColor);
 
     final eyeFinder = find.byIcon(CupertinoIcons.eye_slash);
