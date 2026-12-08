@@ -38,6 +38,8 @@ class MoreScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
+              _MoreIntroCard(arabic: arabic),
+              const SizedBox(height: 8),
               for (final group in groups) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
@@ -73,6 +75,8 @@ class MoreScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(12, 16, 12, 28),
           children: [
+            _MoreIntroCard(arabic: LocaleController.isArabic),
+            const SizedBox(height: 8),
             AdaptiveListSection.insetGrouped(
               header: Text(LocaleController.isArabic ? 'مساحتك' : 'YOUR SPACE'),
               children: [
@@ -169,6 +173,81 @@ class MoreScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class _MoreIntroCard extends StatelessWidget {
+  const _MoreIntroCard({required this.arabic});
+
+  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('more-intro-card'),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+        color: AppTheme.deepEmerald,
+        borderRadius: BorderRadius.circular(AppTheme.radiusHero),
+        border: Border.all(
+          color: AppTheme.antiqueGold.withValues(alpha: .55),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                CupertinoIcons.square_grid_2x2_fill,
+                color: AppTheme.goldHighlight,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                arabic ? 'مساحتك في صلوات' : 'YOUR SALAWAT SPACE',
+                style: const TextStyle(
+                  color: AppTheme.goldHighlight,
+                  fontSize: 11,
+                  letterSpacing: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            arabic ? 'كل أدواتك الإيمانية في مكان واحد' : 'Everything you need, in one place',
+            textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+            style: const TextStyle(
+              color: AppTheme.warmIvory,
+              fontSize: 19,
+              height: 1.35,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              const Icon(
+                CupertinoIcons.checkmark_circle_fill,
+                color: AppTheme.antiqueGold,
+                size: 15,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                arabic ? 'مصمم ليعمل دون اتصال بالإنترنت' : 'Designed to work offline',
+                style: TextStyle(
+                  color: AppTheme.warmIvory.withValues(alpha: .86),
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
