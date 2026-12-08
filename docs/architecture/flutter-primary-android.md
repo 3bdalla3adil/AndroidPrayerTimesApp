@@ -59,3 +59,28 @@ Migration order:
 - [ ] Compare Qibla/compass and Hijri/calendar behavior.
 - [ ] Review permissions and Android-version compatibility, especially notification and exact-alarm behavior.
 - [ ] Record each item as **covered**, **migrate**, or **retire** before removing the legacy app.
+
+## Initial source audit (2026-12-08)
+
+This is a source-level comparison of the current integration branch. It is not a device-level parity certification.
+
+| Legacy capability | Flutter/platform counterpart | Audit result |
+|---|---|---|
+| Prayer-time calculation engine, calculation method, madhab and adjustments | `prayer_service.dart`, `location_service.dart`, settings/storage services using `adhan_dart` | **Covered at product level.** Flutter supports selectable calculation settings and location-based coordinates. Keep the old Java engine only as a reference for regression cases; do not maintain two engines. Add explicit cross-check tests for calculation methods and high-latitude cases before deleting the Java implementation. |
+| Prayer alarms, boot/package-replacement receiver, notification and Athan playback | `notification_service.dart`, `athan_reminder_service.dart`, `flutter_local_notifications`, plus Flutter Android host | **Covered by Flutter workflows, but native parity needs verification.** The legacy scheduler hard-codes Khartoum coordinates (15.6, 32.51) and the Egyptian method, and reschedules a next occurrence after a trigger. Flutter scheduling uses saved location/settings and schedules a multi-day window. Verify reboot/time-change rescheduling, Android 13+ notification permission, exact-alarm policy, Doze behavior, and sound completion on devices before retirement. |
+| Quran list/reader and reading progress | Flutter Quran screens, reader, repository and `StorageService` | **Covered with a richer current workflow.** Flutter persists last page, last interacted ayah, marked ayah and bookmarks. No unique legacy Quran UI should be ported; inspect legacy content/assets and any external data source before removing old resources. |
+| Qibla and compass | Flutter `qibla_screen.dart`, compass integration and location service | **Feature counterpart exists.** Compare calibration, sensor availability handling and direction accuracy on physical devices. |
+| Hijri calendar and calendar views | Flutter calendar/Hijri screens and calendar dependencies | **Feature counterpart exists.** Verify date conversion and locale behavior, especially month-boundary differences, before retirement. |
+| Legacy local storage/database | Flutter `SharedPreferencesAsync` storage service | **Not yet proven migrated.** No automatic migration of existing Java app preferences/database has been established. Determine whether existing installs contain user data worth preserving. |
+| Android home-screen next-prayer widget | Kotlin `NextPrayerWidgetProvider.kt` under `flutter_app/android/`, driven by Flutter widget service | **Platform integration exists.** Test refresh/update behavior and persisted data after reboot, app update, and location/settings changes. |
+
+### Legacy-only or uncertain items requiring disposition
+
+- Legacy `DBConnect.java` is present. Its runtime use and whether it contains a live external integration must be traced before removing it.
+- Legacy Hijri/calendar UI includes a custom calendar implementation. The Flutter equivalent exists, but exact feature parity and date semantics have not been demonstrated.
+- Legacy manifest declares boot handling and a receiver. Flutter's plugin/host setup must be checked in the generated Android manifest and tested on supported Android versions; do not assume a Dart scheduled notification alone proves boot recovery.
+- Legacy Athan playback uses a single bundled `azan.mp3`. Flutter has multiple sound assets and selection settings; confirm user-selected sounds and full playback behavior on Android.
+
+### Retirement decision
+
+**Do not delete the root `app/` module yet.** The product direction is settled (Flutter primary), but data migration, external integration tracing, boot/alarm behavior, and device-level widget/audio verification remain open. Once these are resolved, remove the old Java application in a separate PR and retain only any explicitly justified native Android host code under `flutter_app/android/`.
