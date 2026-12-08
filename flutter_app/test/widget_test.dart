@@ -39,7 +39,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('العلامات المرجعية'), findsOneWidget);
 
-    await tester.tap(find.text('القبلة'));
+    await tester.scrollUntilVisible(
+      find.text('اتجاه القبلة'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('اتجاه القبلة'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('اتجاه القبلة'), findsWidgets);
