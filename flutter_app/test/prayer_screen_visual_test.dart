@@ -7,6 +7,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import 'package:salawat_quran/screens/prayer_screen.dart';
 import 'package:salawat_quran/theme/app_theme.dart';
+import 'package:salawat_quran/services/locale_controller.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    LocaleController.locale.value = const Locale('en');
   });
 
   testWidgets('prayer screen keeps its schedule and location actions on compact screens',
