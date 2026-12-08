@@ -486,7 +486,7 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                                 child: Icon(
                                   CupertinoIcons.eye_slash,
                                   size: 25,
-                                  color: AppTheme.emerald,
+                                  color: AppTheme.iconTint.resolveFrom(context),
                                 ),
                               ),
                               const SizedBox(height: 13),
