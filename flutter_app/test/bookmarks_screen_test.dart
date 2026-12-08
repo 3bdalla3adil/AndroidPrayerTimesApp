@@ -43,6 +43,8 @@ void main() {
       of: find.byKey(const ValueKey('bookmark-1-1')),
       matching: find.byType(AdaptiveButton),
     );
+    await tester.ensureVisible(removeButton);
+    await tester.pumpAndSettle();
     await tester.tap(removeButton);
     await tester.pumpAndSettle();
     expect(find.text('Remove bookmark?'), findsOneWidget);
