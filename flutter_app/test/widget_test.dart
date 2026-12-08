@@ -55,4 +55,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('السلام عليكم'), findsOneWidget);
   });
+  testWidgets('home Explore cards fit a compact 320dp viewport', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const SalawatQuranApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('الدخول إلى التطبيق'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.byKey(const ValueKey('premium-home-welcome')), findsOneWidget);
+    expect(find.byType(material.GridView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
