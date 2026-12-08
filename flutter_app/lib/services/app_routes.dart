@@ -158,7 +158,7 @@ class _UnknownRouteScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(CupertinoIcons.exclamationmark_circle, size: 42),
+                const Icon(CupertinoIcons.exclamationmark_triangle, size: 42),
                 const SizedBox(height: 14),
                 Text(
                   arabic ? 'تعذّر فتح هذه الصفحة' : 'This page could not be opened',
