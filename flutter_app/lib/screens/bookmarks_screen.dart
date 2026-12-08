@@ -18,7 +18,6 @@ class BookmarksScreen extends StatefulWidget {
 
 class _BookmarksScreenState extends State<BookmarksScreen> {
   final _storage = StorageService();
-  final _searchController = TextEditingController();
   List<(int, int)> _bookmarks = const [];
   bool _loading = true;
   String _query = '';
@@ -45,12 +44,6 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -262,20 +255,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           color: AppTheme.antiqueGold.withValues(alpha: .38),
         ),
       ),
-      child: CupertinoSearchTextField(
-        controller: _searchController,
-        onChanged: (value) => setState(() => _query = value),
+      child: AdaptiveSearchField(
         placeholder: _arabic ? 'ابحث باسم السورة أو الآية' : 'Search surah, ayah, or text',
-        textDirection: _arabic ? TextDirection.rtl : TextDirection.ltr,
-        style: const TextStyle(fontSize: 14),
-        placeholderStyle: const TextStyle(
-          color: AppTheme.mutedText,
-          fontSize: 13,
-        ),
-        prefixIcon: const Icon(CupertinoIcons.search, size: 19),
-        backgroundColor: CupertinoColors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        onChanged: (value) => setState(() => _query = value),
       ),
     );
   }
