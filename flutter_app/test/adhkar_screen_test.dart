@@ -93,6 +93,11 @@ void main() {
     expect(find.text('رحلتك اليوم'), findsOneWidget);
     expect(find.text('وردك اليومي'), findsOneWidget);
     expect(find.text('تسبيح'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('adhkar-card-5')),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const ValueKey('adhkar-card-5')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
