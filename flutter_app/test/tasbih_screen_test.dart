@@ -5,6 +5,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:salawat_quran/screens/tasbih_screen.dart';
+import 'package:salawat_quran/services/locale_controller.dart';
 import 'package:salawat_quran/theme/app_theme.dart';
 
 void main() {
@@ -14,6 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    LocaleController.locale.value = const Locale('en');
   });
 
   testWidgets('Tasbih counter increments and keeps the target controls visible',
