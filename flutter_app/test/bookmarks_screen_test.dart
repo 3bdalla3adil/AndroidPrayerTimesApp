@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -28,12 +27,12 @@ void main() {
     expect(find.byKey(const ValueKey('bookmark-1-1')), findsOneWidget);
     expect(find.byKey(const ValueKey('bookmark-2-255')), findsOneWidget);
 
-    await tester.enterText(find.byType(CupertinoSearchTextField), '255');
+    await tester.enterText(find.byType(EditableText), '255');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('bookmark-2-255')), findsOneWidget);
     expect(find.byKey(const ValueKey('bookmark-1-1')), findsNothing);
 
-    await tester.enterText(find.byType(CupertinoSearchTextField), '');
+    await tester.enterText(find.byType(EditableText), '');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('bookmark-1-1')), findsOneWidget);
 
