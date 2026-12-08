@@ -6,12 +6,18 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:salawat_quran/core/adaptive_controls.dart';
 import 'package:salawat_quran/screens/adhkar_screen.dart';
 import 'package:salawat_quran/services/storage_service.dart';
+import 'package:salawat_quran/services/locale_controller.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    LocaleController.locale.value = const Locale('en');
+  });
+
+  tearDown(() {
+    LocaleController.locale.value = const Locale('ar');
   });
 
   test('daily adhkar counters increment, decrement, and persist', () async {
@@ -52,8 +58,10 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: AdhkarScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('TODAY’S PROGRESS'), findsOneWidget);
-    expect(find.text('0 / 73 repetitions'), findsOneWidget);
+    expect(find.text('TODAY’S JOURNEY'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhkar-progress-hero')), findsOneWidget);
+    expect(find.text('0 / 73'), findsOneWidget);
+    expect(find.text('repetitions'), findsOneWidget);
     expect(find.text('Astaghfirullah'), findsOneWidget);
 
     await tester.tap(
@@ -64,9 +72,27 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 73 repetitions'), findsOneWidget);
+    expect(find.text('1 / 73'), findsOneWidget);
     expect(find.text('1 / 3'), findsOneWidget);
     expect(await StorageService().loadAdhkarProgress(), {'0': 1});
+  });
+
+  testWidgets('Arabic Adhkar layout fits a compact phone width', (tester) async {
+    LocaleController.locale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(320, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: AdhkarScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الأذكار اليومية'), findsOneWidget);
+    expect(find.text('رحلتك اليوم'), findsOneWidget);
+    expect(find.text('وردك اليومي'), findsOneWidget);
+    expect(find.text('تسبيح'), findsWidgets);
+    expect(find.byKey(const ValueKey('adhkar-card-5')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('first count after local midnight starts a fresh day', (tester) async {
