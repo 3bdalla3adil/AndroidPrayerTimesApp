@@ -196,11 +196,15 @@ class _MoreIntroCard extends StatelessWidget {
                 size: 15,
               ),
               const SizedBox(width: 6),
-              Text(
-                arabic ? 'مصمم ليعمل دون اتصال بالإنترنت' : 'Designed to work offline',
-                style: TextStyle(
-                  color: AppTheme.warmIvory.withValues(alpha: .86),
-                  fontSize: 12,
+              Expanded(
+                child: Text(
+                  arabic ? 'مصمم ليعمل دون اتصال بالإنترنت' : 'Designed to work offline',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppTheme.warmIvory.withValues(alpha: .86),
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],
