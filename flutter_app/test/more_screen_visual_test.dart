@@ -46,6 +46,11 @@ void main() {
 
     expect(find.byKey(const ValueKey('more-intro-card')), findsOneWidget);
     expect(find.text('العلامات المرجعية'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
