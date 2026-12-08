@@ -41,12 +41,17 @@ void main() {
 
     expect(find.text('1'), findsOneWidget);
     expect(find.text('Custom target'), findsOneWidget);
-    expect(find.text('Reset counter'), findsOneWidget);
-
     await tester.tap(find.text('99 repetitions'));
     await tester.pump();
     expect(find.text('0'), findsOneWidget);
     expect(find.text('of 99'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Reset counter'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Reset counter'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
