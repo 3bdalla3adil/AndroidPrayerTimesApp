@@ -29,6 +29,7 @@ class MoreScreen extends StatelessWidget {
       required String route,
     }) {
       return AdaptiveListTile(
+        key: ValueKey('more-destination-$route'),
         leading: Icon(icon),
         title: Text(title),
         subtitle: Text(subtitle),
