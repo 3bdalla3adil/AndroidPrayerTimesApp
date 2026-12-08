@@ -43,6 +43,7 @@ class MushafPageFrame extends StatelessWidget {
       color: paper,
       child: Center(
         child: ConstrainedBox(
+          key: const ValueKey('mushaf-page-width-constraint'),
           constraints: const BoxConstraints(maxWidth: MushafTheme.maxPageWidth),
           child: Container(
             width: double.infinity,
