@@ -44,13 +44,15 @@ class _TasbihScreenState extends State<TasbihScreen> {
       await showAdaptiveDialog<void>(
         context: context,
         builder: (dialogContext) => AdaptiveAlertDialog(
-          title: const Text('تم الوصول إلى الهدف'),
-          content: Text('ما شاء الله، أكملت $_target تسبيحة.\n\nلقد وصلت إلى الهدف المحدد.'),
+          title: Text(LocaleController.isArabic ? 'تم الوصول إلى الهدف' : 'Goal completed'),
+          content: Text(LocaleController.isArabic
+              ? 'ما شاء الله، أكملت $_target تسبيحة.\n\nلقد وصلت إلى الهدف المحدد.'
+              : 'MashaAllah, you completed $_target repetitions.'),
           actions: [
             AdaptiveDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('تم'),
+              child: Text(LocaleController.isArabic ? 'تم' : 'Done'),
             ),
           ],
         ),
@@ -63,7 +65,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final selected = await showAdaptiveDialog<int>(
       context: context,
       builder: (dialogContext) => AdaptiveAlertDialog(
-        title: const Text('هدف مخصص'),
+        title: Text(LocaleController.isArabic ? 'هدف مخصص' : 'Custom target'),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: AdaptiveTextField(
@@ -76,7 +78,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
           ),
           AdaptiveDialogAction(
             isDefaultAction: true,
@@ -86,7 +88,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                 Navigator.pop(dialogContext, value);
               }
             },
-            child: const Text('حفظ'),
+            child: Text(LocaleController.isArabic ? 'حفظ' : 'Save'),
           ),
         ],
       ),
@@ -140,7 +142,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
               style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               arabic
                   ? 'عداد يعمل دون اتصال • يُحفظ تقدمك على هذا الجهاز'
                   : 'Offline counter • progress is saved on this device',
