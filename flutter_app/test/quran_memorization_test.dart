@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -6,6 +7,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:salawat_quran/screens/quran_memorization_screen.dart';
 import 'package:salawat_quran/services/locale_controller.dart';
 import 'package:salawat_quran/services/storage_service.dart';
+import 'package:salawat_quran/theme/app_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -78,5 +80,28 @@ void main() {
     expect(find.text('رحلتك مع الحفظ'), findsOneWidget);
     expect(find.text('المقطع الحالي'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('ayah badge and hidden-ayah icon remain readable in dark mode', (tester) async {
+    LocaleController.locale.value = const Locale('ar');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CupertinoTheme(
+          data: const CupertinoThemeData(brightness: Brightness.dark),
+          child: const QuranMemorizationScreen(),
+        ),
+      ),
+    );
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    final badgeFinder = find.textContaining('الآية').first;
+    final badge = tester.widget<Text>(badgeFinder);
+    final resolvedColor = AppTheme.iconTint.resolveFrom(tester.element(badgeFinder));
+    expect(badge.style?.color, resolvedColor);
+
+    final eyeFinder = find.byIcon(CupertinoIcons.eye_slash);
+    final eye = tester.widget<Icon>(eyeFinder);
+    expect(eye.color, resolvedColor);
   });
 }
