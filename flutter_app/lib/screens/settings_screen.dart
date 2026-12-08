@@ -37,6 +37,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   int _wirdAmount = 1;
   final _wirdService = DailyWirdService();
 
+  String _text(String english, String arabic) =>
+      LocaleController.isArabic ? arabic : english;
+
   static const _methods = <int, String>{
     1: 'Karachi', 2: 'North America (ISNA)', 3: 'Muslim World League',
     4: 'Umm Al-Qura', 5: 'Egyptian', 7: 'Tehran', 8: 'Gulf Region',
@@ -56,7 +59,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _load() async {
     final enabled = await _storage.loadAthanRemindersEnabled();
     final nextPrayerWidgetEnabled = await _storage.loadNextPrayerWidgetEnabled();
-    final count = await NotificationService.pendingCount();
+    var count = 0;
+    try {
+      count = await NotificationService.pendingCount();
+    } catch (error) {
+      // Settings remain usable even when the notification plugin is unavailable.
+      debugPrint('Could not read pending notification count: $error');
+    }
     final city = await _storage.loadPrayerCity();
     final savedMethod = await _storage.loadPrayerCalculationMethod();
     final madhab = await _storage.loadPrayerMadhab();
@@ -135,18 +144,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showAdaptiveModalPopup<int>(
       context: context,
       builder: (context) => AdaptiveActionSheet(
-        title: Text('$prayer time adjustment'),
-        message: Text('Current: ${current >= 0 ? '+' : ''}$current minutes'),
+        title: Text(_text('$prayer time adjustment', 'تعديل وقت صلاة ${_prayerLabel(prayer, true)}')),
+        message: Text(_text('Current: ${current >= 0 ? '+' : ''}$current minutes', 'التعديل الحالي: ${current >= 0 ? '+' : ''}$current دقيقة')),
         actions: [
           for (var value = -60; value <= 60; value += 5)
             AdaptiveActionSheetAction(
               onPressed: () => Navigator.pop(context, value),
-              child: Text('${value >= 0 ? '+' : ''}$value minutes'),
+              child: Text(_text('${value >= 0 ? '+' : ''}$value minutes', '${value >= 0 ? '+' : ''}$value دقيقة')),
             ),
         ],
         cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(_text('Cancel', 'إلغاء')),
         ),
       ),
     );
@@ -166,8 +175,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showAdaptiveModalPopup<double>(
       context: context,
       builder: (context) => AdaptiveActionSheet(
-        title: const Text('حجم خط المصحف'),
-        message: const Text('اختر حجمًا واضحًا للنص العربي العثماني.'),
+        title: Text(_text('Mushaf font size', 'حجم خط المصحف')),
+        message: Text(_text('Choose a comfortable size for the Quran text.', 'اختر حجمًا واضحًا للنص العربي العثماني.')),
         actions: [
           for (final value in const [20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 34.0, 36.0, 38.0])
             AdaptiveActionSheetAction(
@@ -177,7 +186,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
         cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(context),
-          child: const Text('إلغاء'),
+          child: Text(_text('Cancel', 'إلغاء')),
         ),
       ),
     );
@@ -194,15 +203,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           AdaptiveActionSheetAction(
             onPressed: () => Navigator.pop(popupContext, WirdUnit.juz),
-            child: const Text('جزء'),
+            child: Text(_text('Juz', 'جزء')),
           ),
           AdaptiveActionSheetAction(
             onPressed: () => Navigator.pop(popupContext, WirdUnit.hizb),
-            child: const Text('حزب'),
+            child: Text(_text('Hizb', 'حزب')),
           ),
           AdaptiveActionSheetAction(
             onPressed: () => Navigator.pop(popupContext, WirdUnit.ayah),
-            child: const Text('عدد الآيات'),
+            child: Text(_text('Ayah count', 'عدد الآيات')),
           ),
         ],
         cancelButton: AdaptiveActionSheetAction(
@@ -265,14 +274,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showAdaptiveDialog<int>(
       context: context,
       builder: (dialogContext) => AdaptiveAlertDialog(
-        title: const Text('هدف التسبيح'),
+        title: Text(_text('Tasbih target', 'هدف التسبيح')),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: AdaptiveTextField(
             controller: controller,
             keyboardType: TextInputType.number,
             textAlign: TextAlign.center,
-            placeholder: '33 أو 99 أو أي رقم حتى 10000',
+            placeholder: _text('33, 99, or any number up to 10000', '33 أو 99 أو أي رقم حتى 10000'),
           ),
         ),
         actions: [
@@ -303,8 +312,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showAdaptiveModalPopup<String>(
       context: context,
       builder: (context) => AdaptiveActionSheet(
-        title: const Text('Athan sound'),
-        message: const Text('Choose the bundled Athan recording used at every prayer time.'),
+        title: Text(_text('Athan sound', 'صوت الأذان')),
+        message: Text(_text('Choose the recording used at prayer times.', 'اختر التسجيل المستخدم عند دخول وقت الصلاة.')),
         actions: [
           for (final entry in NotificationService.soundLabels.entries)
             AdaptiveActionSheetAction(
@@ -334,12 +343,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await showAdaptiveDialog<void>(
         context: context,
         builder: (dialogContext) => AdaptiveAlertDialog(
-          title: Text(fajr ? 'Fajr Athan playing' : 'Athan playing'),
-          content: const Text('The selected Athan should play immediately. Keep the device audio enabled and make sure Silent Mode / Do Not Disturb is not suppressing audio.'),
+          title: Text(fajr ? _text('Fajr Athan playing', 'يُشغّل أذان الفجر') : _text('Athan playing', 'يُشغّل الأذان')),
+          content: Text(_text('The selected Athan should play immediately. Check device volume and Silent Mode / Do Not Disturb if you cannot hear it.', 'من المفترض تشغيل الأذان الآن. تحقق من مستوى الصوت ووضع الصامت أو عدم الإزعاج إذا لم تسمعه.')),
           actions: [
             AdaptiveDialogAction(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('OK'),
+              child: Text(_text('OK', 'حسنًا')),
             ),
           ],
         ),
@@ -353,13 +362,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showAdaptiveModalPopup<int>(
       context: context,
       builder: (context) => AdaptiveActionSheet(
-        title: const Text('Pre-prayer reminder'),
-        message: const Text('When enabled, the schedule uses 6 days so iOS stays within its 64-notification pending limit.'),
+        title: Text(_text('Pre-prayer reminder', 'تذكير قبل الصلاة')),
+        message: Text(_text('The schedule is limited to 6 days to stay within iOS pending-notification limits.', 'تُجدول التنبيهات لمدة 6 أيام للالتزام بحد الإشعارات المعلّقة في iOS.')),
         actions: [
           for (final value in const [0, 5, 10, 15, 20, 30])
             AdaptiveActionSheetAction(
               onPressed: () => Navigator.pop(context, value),
-              child: Text(value == 0 ? 'Off' : '$value minutes before'),
+              child: Text(value == 0 ? _text('Off', 'متوقف') : _text('$value minutes before', 'قبل الصلاة بـ $value دقيقة')),
             ),
         ],
         cancelButton: AdaptiveActionSheetAction(
@@ -390,7 +399,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showAdaptiveModalPopup<int>(
       context: context,
       builder: (context) => AdaptiveActionSheet(
-        title: const Text('Calculation method'),
+        title: Text(_text('Calculation method', 'طريقة الحساب')),
         actions: [
           for (final entry in _methods.entries)
             AdaptiveActionSheetAction(
@@ -419,15 +428,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = await showAdaptiveModalPopup<int>(
       context: context,
       builder: (context) => AdaptiveActionSheet(
-        title: const Text('Asr calculation'),
+        title: Text(_text('Asr calculation', 'طريقة حساب العصر')),
         actions: [
           AdaptiveActionSheetAction(
             onPressed: () => Navigator.pop(context, 0),
-            child: const Text('Shafi / Standard'),
+            child: Text(_text('Shafi / Standard', 'الشافعي / القياسي')),
           ),
           AdaptiveActionSheetAction(
             onPressed: () => Navigator.pop(context, 1),
-            child: const Text('Hanafi'),
+            child: Text(_text('Hanafi', 'الحنفي')),
           ),
         ],
         cancelButton: AdaptiveActionSheetAction(
@@ -463,7 +472,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await showAdaptiveDialog<void>(
         context: context,
         builder: (dialogContext) => AdaptiveAlertDialog(
-          title: const Text('Athan setup failed'),
+          title: Text(_text('Athan setup failed', 'تعذّر إعداد الأذان')),
           content: Text(e.toString()),
           actions: [AdaptiveDialogAction(child: const Text('OK'), onPressed: () => Navigator.pop(dialogContext))],
         ),
