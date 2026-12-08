@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' as material;
 
 import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
+import 'locale_controller.dart';
 import '../screens/adhkar_screen.dart';
 import '../screens/bookmarks_screen.dart';
 import '../screens/calendar_screen.dart';
