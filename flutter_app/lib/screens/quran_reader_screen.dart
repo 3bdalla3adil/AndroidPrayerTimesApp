@@ -1749,18 +1749,9 @@ class _MushafPageState extends State<_MushafPage> {
   @override
   Widget build(BuildContext context) {
     // Warm, book-like paper palette inspired by a printed Mushaf.
-    final pageBg = widget.darkPage
-        ? const Color(0xFF3A352F)
-        : const Color(0xFFF6F0E4);
-    final ink = widget.darkPage
-        ? const Color(0xFFF0EDE6)
-        : const Color(0xFF2D2924);
-    final green = widget.darkPage
-        ? const Color(0xFFC9C0A9)
-        : const Color(0xFF6B705C);
-    final divider = widget.darkPage
-        ? const Color(0xFF8D8477)
-        : const Color(0xFFC7BBA8);
+    final ink = widget.darkPage ? MushafTheme.darkInk : MushafTheme.ink;
+    final green = widget.darkPage ? MushafTheme.darkOlive : MushafTheme.olive;
+    final divider = widget.darkPage ? MushafTheme.darkBorder : MushafTheme.border;
 
     return MushafPageFrame(
       dark: widget.darkPage,
@@ -1950,24 +1941,45 @@ class _SurahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          Text(
-            arabic,
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: kQuranFont,
-              fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-              fontSize: 23,
-              color: color,
-              fontWeight: FontWeight.w500,
-            ),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: .055),
+          border: Border.symmetric(
+            horizontal: BorderSide(color: border.withValues(alpha: .85), width: .8),
           ),
-          const SizedBox(height: 7),
-          Container(height: 1, color: border.withValues(alpha: .75)),
-        ],
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 42,
+              height: 1,
+              color: border.withValues(alpha: .8),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              arabic,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: kQuranFont,
+                fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
+                fontSize: 25,
+                height: 1.5,
+                color: color,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Container(
+              width: 42,
+              height: 1,
+              color: border.withValues(alpha: .8),
+            ),
+          ],
+        ),
       ),
     );
   }
