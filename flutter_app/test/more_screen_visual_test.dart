@@ -1,5 +1,6 @@
 import 'dart:ui' show Size;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart' as material;
 import 'package:flutter_test/flutter_test.dart';
 
