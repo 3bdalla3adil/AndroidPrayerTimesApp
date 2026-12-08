@@ -43,4 +43,22 @@ void main() {
     expect((await storage.loadMemorizedAyahs()).contains('1:1'), isTrue);
     expect((await storage.loadMemorizationSession())['current'], 2);
   });
+
+  testWidgets('English memorization layout fits a compact phone width', (tester) async {
+    LocaleController.locale.value = const Locale('en');
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: QuranMemorizationScreen()));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('Quran memorization'), findsOneWidget);
+    expect(find.text('Your memorization journey'), findsOneWidget);
+    expect(find.text('CURRENT PASSAGE'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
