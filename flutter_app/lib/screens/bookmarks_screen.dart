@@ -219,17 +219,20 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: AppTheme.goldHighlight.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppTheme.antiqueGold.withValues(alpha: .5)),
-            ),
-            child: const Icon(
-              CupertinoIcons.bookmark_fill,
-              color: AppTheme.goldHighlight,
-              size: 25,
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: AppTheme.goldHighlight.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: AppTheme.antiqueGold.withValues(alpha: .5),
+                  ),
+                ),
+                child: const Icon(
+                  CupertinoIcons.bookmark_fill,
+                  color: AppTheme.goldHighlight,
+                  size: 25,
+                ),
               ),
               const SizedBox(height: 5),
               Text(
