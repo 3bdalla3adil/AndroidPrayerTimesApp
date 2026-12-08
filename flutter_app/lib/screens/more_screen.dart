@@ -61,7 +61,7 @@ class MoreScreen extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(
-                    CupertinoIcons.square_grid_2x2,
+                    CupertinoIcons.ellipsis_circle,
                     color: AppTheme.goldHighlight,
                     size: 28,
                   ),
