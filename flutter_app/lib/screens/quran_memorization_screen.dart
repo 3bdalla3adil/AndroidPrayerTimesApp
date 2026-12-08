@@ -456,7 +456,7 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                           ),
                           child: Text(
                             '${_arabic ? 'الآية' : 'AYAH'} $_currentAyah / $_endAyah',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppTheme.iconTint.resolveFrom(context),
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -482,7 +482,7 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                                   color: AppTheme.subtleAccent.resolveFrom(context),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   CupertinoIcons.eye_slash,
                                   size: 25,
                                   color: AppTheme.emerald,
