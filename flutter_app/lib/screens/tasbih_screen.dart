@@ -151,6 +151,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
             ),
             const SizedBox(height: 28),
             Semantics(
+              key: const ValueKey('tasbih-counter'),
               button: true,
               label: arabic
                   ? 'اضغط لزيادة التسبيح. $_count من $_target'
