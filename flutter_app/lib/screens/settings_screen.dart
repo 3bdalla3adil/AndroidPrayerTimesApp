@@ -569,7 +569,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: AppTheme.goldHighlight.withValues(alpha: .14),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(CupertinoIcons.slider_horizontal_3, color: AppTheme.goldHighlight, size: 25),
+                    child: const Icon(CupertinoIcons.gear, color: AppTheme.goldHighlight, size: 25),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -656,7 +656,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   : 'Shows the Hijri date, next prayer and countdown. Add it from Lock Screen customization on iPhone or to the Home screen on Android.'),
               children: [
                 AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.square_grid_2x2),
+                  leading: const Icon(CupertinoIcons.time),
                   title: Text(arabic ? 'ويدجت الصلاة القادمة' : 'Next Prayer Widget'),
                   subtitle: Text(_nextPrayerWidgetEnabled ? (arabic ? 'مفعّل' : 'Enabled') : (arabic ? 'غير مفعّل' : 'Disabled')),
                   trailing: AdaptiveSwitch(value: _nextPrayerWidgetEnabled, onChanged: _toggleNextPrayerWidget),
@@ -699,7 +699,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _testAthan,
                 ),
                 AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.sunrise),
+                  leading: const Icon(CupertinoIcons.sun_max),
                   title: Text(arabic ? 'تجربة أذان الفجر' : 'Test Fajr Athan'),
                   subtitle: Text(arabic ? 'تشغيل تسجيل الفجر المخصص' : 'Preview the dedicated Fajr recording'),
                   onTap: () => _testAthan(fajr: true),
