@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show TextField, InputDecoration, OutlineInputBorder, BorderSide, Material, InkWell, IconButton;
+import 'package:flutter/material.dart' show BorderSide;
 import 'package:quran/quran.dart' as quran;
 
 import '../core/adaptive_controls.dart';
@@ -30,9 +30,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     if (query.isEmpty) return _bookmarks;
     return _bookmarks.where((bookmark) {
       final surahName = quran.getSurahName(bookmark.$1).toLowerCase();
+      final arabicSurahName = quran.getSurahNameArabic(bookmark.$1);
       final ayahNumber = bookmark.$2.toString();
       final verse = _safeVerse(bookmark.$1, bookmark.$2).toLowerCase();
       return surahName.contains(query) ||
+          arabicSurahName.contains(query) ||
           ayahNumber == query ||
           'ayah $ayahNumber'.contains(query) ||
           verse.contains(query);
@@ -213,7 +215,10 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          Container(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
             width: 58,
             height: 58,
             decoration: BoxDecoration(
@@ -225,7 +230,17 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               CupertinoIcons.bookmark_fill,
               color: AppTheme.goldHighlight,
               size: 25,
-            ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                _bookmarks.length.toString(),
+                style: const TextStyle(
+                  color: AppTheme.goldHighlight,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -244,43 +259,20 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           color: AppTheme.antiqueGold.withValues(alpha: .38),
         ),
       ),
-      child: TextField(
+      child: CupertinoSearchTextField(
         controller: _searchController,
         onChanged: (value) => setState(() => _query = value),
+        placeholder: _arabic ? 'ابحث باسم السورة أو الآية' : 'Search surah, ayah, or text',
         textDirection: _arabic ? TextDirection.rtl : TextDirection.ltr,
         style: const TextStyle(fontSize: 14),
-        decoration: InputDecoration(
-          hintText: _arabic ? 'ابحث باسم السورة أو الآية' : 'Search surah, ayah, or text',
-          hintStyle: const TextStyle(
-            color: AppTheme.mutedText,
-            fontSize: 13,
-          ),
-          prefixIcon: const Icon(CupertinoIcons.search, size: 19),
-          suffixIcon: _query.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: _arabic ? 'مسح البحث' : 'Clear search',
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() => _query = '');
-                  },
-                  icon: const Icon(CupertinoIcons.clear_circled_solid, size: 18),
-                ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppTheme.emerald, width: 1.2),
-          ),
-          filled: false,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        placeholderStyle: const TextStyle(
+          color: AppTheme.mutedText,
+          fontSize: 13,
         ),
+        prefixIcon: const Icon(CupertinoIcons.search, size: 19),
+        backgroundColor: CupertinoColors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       ),
     );
   }
@@ -297,12 +289,10 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           color: AppTheme.antiqueGold.withValues(alpha: .3),
         ),
       ),
-      child: Material(
-        color: CupertinoColors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => _open(bookmark),
-          child: Padding(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _open(bookmark),
+        child: Padding(
             padding: const EdgeInsets.fromLTRB(15, 14, 8, 15),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -329,7 +319,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            quran.getSurahName(surah),
+                            _arabic
+                                ? quran.getSurahNameArabic(surah)
+                                : quran.getSurahName(surah),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -419,7 +411,6 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 ),
               ],
             ),
-          ),
         ),
       ),
     );
