@@ -24,15 +24,22 @@ void main() {
     }
 
     expect(find.text('حفظ القرآن'), findsOneWidget);
+    final passageCard = find.byKey(
+      const ValueKey('memorization-current-passage-card'),
+    );
     await tester.dragUntilVisible(
-      find.text('إظهار الآية'),
+      passageCard,
       find.byType(ListView).first,
       const Offset(0, -250),
     );
-    expect(find.text('إظهار الآية'), findsOneWidget);
-    await tester.tap(find.text('إظهار الآية'));
-    await tester.pump();
-    expect(find.text('إخفاء الآية'), findsOneWidget);
+    final toggle = find.byKey(const ValueKey('memorization-ayah-toggle'));
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('memorization-hide-ayah-label')),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('حفظت الآية'));
     await tester.pump();
@@ -95,12 +102,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    final badgeFinder = find.textContaining('الآية').first;
+    final passageCard = find.byKey(
+      const ValueKey('memorization-current-passage-card'),
+    );
     await tester.dragUntilVisible(
-      badgeFinder,
+      passageCard,
       find.byType(ListView).first,
       const Offset(0, -250),
     );
+    final badgeFinder = find.textContaining('الآية').first;
     final badge = tester.widget<Text>(badgeFinder);
     final resolvedColor = AppTheme.iconTint.resolveFrom(tester.element(badgeFinder));
     expect(badge.style?.color, resolvedColor);
