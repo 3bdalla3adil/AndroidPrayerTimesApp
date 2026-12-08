@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -25,8 +26,8 @@ void main() {
   testWidgets('Tasbih counter increments and keeps the target controls visible',
       (tester) async {
     await tester.pumpWidget(
-      CupertinoApp(
-        theme: AppTheme.data,
+      material.MaterialApp(
+        theme: AppTheme.materialData,
         home: const TasbihScreen(),
       ),
     );
