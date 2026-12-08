@@ -36,9 +36,9 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
 
     await tester.pumpWidget(
-      const CupertinoApp(
+      CupertinoApp(
         theme: AppTheme.data,
-        home: MoreScreen(),
+        home: const MoreScreen(),
       ),
     );
 
