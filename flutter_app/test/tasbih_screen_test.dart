@@ -49,7 +49,13 @@ void main() {
       'Tap to count. 1 of 33',
     );
     expect(find.text('Custom target'), findsOneWidget);
-    await tester.tap(find.text('99 repetitions'));
+    final target99 = find.text('99 repetitions');
+    await tester.dragUntilVisible(
+      target99,
+      find.byType(ListView).first,
+      const Offset(0, -250),
+    );
+    await tester.tap(target99);
     await tester.pump();
     expect(
       tester.widget<Semantics>(counterFinder).properties.label,
