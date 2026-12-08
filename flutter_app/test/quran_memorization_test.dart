@@ -24,12 +24,12 @@ void main() {
     }
 
     expect(find.text('حفظ القرآن'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('إظهار الآية'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('إظهار الآية'), findsOneWidget);
-
-    await tester.drag(find.byType(ListView), const Offset(0, -420));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.ensureVisible(find.text('إظهار الآية'));
-    await tester.pump();
     await tester.tap(find.text('إظهار الآية'));
     await tester.pump();
     expect(find.text('إخفاء الآية'), findsOneWidget);
@@ -96,6 +96,11 @@ void main() {
     }
 
     final badgeFinder = find.textContaining('الآية').first;
+    await tester.scrollUntilVisible(
+      badgeFinder,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     final badge = tester.widget<Text>(badgeFinder);
     final resolvedColor = AppTheme.iconTint.resolveFrom(tester.element(badgeFinder));
     expect(badge.style?.color, resolvedColor);
