@@ -19,6 +19,7 @@ void main() {
   });
 
   testWidgets('bookmarks show saved ayahs, search, and remove persistently', (tester) async {
+    LocaleController.locale.value = const Locale('en');
     final storage = StorageService();
     await storage.saveBookmarks([(1, 1), (2, 255)]);
 
@@ -44,6 +45,8 @@ void main() {
     );
     await tester.tap(removeButton);
     await tester.pumpAndSettle();
+    expect(find.text('Remove bookmark?'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
 
