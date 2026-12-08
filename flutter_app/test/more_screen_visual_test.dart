@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' as material;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:salawat_quran/screens/more_screen.dart';
+import 'package:salawat_quran/services/app_routes.dart';
 import 'package:salawat_quran/theme/app_theme.dart';
 
 void main() {
@@ -46,11 +47,15 @@ void main() {
 
     expect(find.byKey(const ValueKey('more-intro-card')), findsOneWidget);
     expect(find.text('العلامات المرجعية'), findsOneWidget);
+    final settingsDestination = find.byKey(
+      ValueKey('more-destination-${AppRoutes.settings}'),
+    );
     await tester.dragUntilVisible(
-      find.text('الإعدادات'),
+      settingsDestination,
       find.byType(ListView).first,
       const Offset(0, -250),
     );
+    expect(settingsDestination, findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
