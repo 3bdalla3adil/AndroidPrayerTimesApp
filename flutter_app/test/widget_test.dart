@@ -29,6 +29,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
 
     expect(find.text('السلام عليكم'), findsOneWidget);
+    expect(find.byKey(const ValueKey('premium-home-welcome')), findsOneWidget);
     expect(find.byType(CupertinoTabBar), findsNothing);
     expect(find.byType(material.NavigationBar), findsNothing);
     expect(find.byType(material.BottomNavigationBar), findsNothing);
