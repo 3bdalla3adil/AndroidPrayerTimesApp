@@ -11,10 +11,6 @@ import 'package:salawat_quran/theme/app_theme.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(() {
-    debugDefaultTargetPlatformOverride = null;
-  });
-
   testWidgets('Material feature library shows the premium intro on narrow screens',
       (tester) async {
     tester.view.physicalSize = const Size(320, 800);
@@ -37,8 +33,8 @@ void main() {
   testWidgets('Cupertino feature library keeps the intro and existing sections',
       (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-
-    await tester.pumpWidget(
+    try {
+      await tester.pumpWidget(
       CupertinoApp(
         theme: AppTheme.data,
         home: const MoreScreen(),
@@ -57,6 +53,9 @@ void main() {
     );
     expect(settingsDestination, findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(tester.takeException(), isNull);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }
