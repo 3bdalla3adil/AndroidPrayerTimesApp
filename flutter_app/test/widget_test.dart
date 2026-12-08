@@ -56,7 +56,15 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('العلامات المرجعية'), findsOneWidget);
+    final bookmarksDestination = find.byKey(
+      ValueKey('more-destination-${AppRoutes.bookmarks}'),
+    );
+    await tester.dragUntilVisible(
+      bookmarksDestination,
+      find.byType(ListView).first,
+      const Offset(0, 250),
+    );
+    expect(bookmarksDestination, findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pump();
