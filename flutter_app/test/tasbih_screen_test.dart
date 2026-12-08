@@ -47,10 +47,10 @@ void main() {
     expect(find.text('of 99'), findsOneWidget);
 
     final resetAction = find.byKey(const ValueKey('tasbih-reset-action'));
-    await tester.scrollUntilVisible(
+    await tester.dragUntilVisible(
       resetAction,
-      250,
-      scrollable: find.byType(Scrollable).first,
+      find.byType(ListView).first,
+      const Offset(0, -250),
     );
     expect(resetAction, findsOneWidget);
     expect(find.text('Reset counter'), findsOneWidget);
