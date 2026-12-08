@@ -376,10 +376,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
               sliver: SliverList(delegate: SliverChildListDelegate([
-                const Text('السلام عليكم', textDirection: TextDirection.rtl,
-                  style: TextStyle(fontSize: 29, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4), Text(DateFormat('EEEE, d MMMM y').format(_now)),
-                Text(_location, style: const TextStyle(color: CupertinoColors.secondaryLabel)),
+                _PremiumWelcomeBanner(
+                  date: DateFormat('EEEE, d MMMM y').format(_now),
+                  location: _location,
+                  arabic: LocaleController.isArabic,
+                ),
                 const SizedBox(height: 18),
                 if (_error != null) CupertinoListSection.insetGrouped(children: [
                   CupertinoListTile(leading: const Icon(CupertinoIcons.exclamationmark_triangle),
