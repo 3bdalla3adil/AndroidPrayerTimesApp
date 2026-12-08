@@ -244,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 1.28,
+                childAspectRatio: 1.0,
                 children: [
                   feature(icon: material.Icons.menu_book_rounded, title: arabic ? 'القرآن الكريم' : 'Quran',
                     subtitle: arabic ? 'قراءة المصحف' : 'Read Quran', onTap: _continueQuran),
