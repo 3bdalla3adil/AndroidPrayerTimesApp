@@ -484,7 +484,7 @@ class _AdhkarCard extends StatelessWidget {
                 child: Text(
                   '$count / $target',
                   style: TextStyle(
-                    color: complete ? AppTheme.deepEmerald : muted,
+                    color: complete ? AppTheme.iconTint.resolveFrom(context) : muted,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                     fontFeatures: const [FontFeature.tabularFigures()],
