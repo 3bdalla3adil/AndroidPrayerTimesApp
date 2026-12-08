@@ -68,10 +68,10 @@ void main() {
         expect(find.text('العلامات المرجعية'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        await tester.scrollUntilVisible(
+        await tester.dragUntilVisible(
           find.text('اتجاه القبلة'),
-          250,
-          scrollable: find.byType(Scrollable).first,
+          find.byType(ListView).first,
+          const Offset(0, -250),
         );
         await tester.tap(find.text('اتجاه القبلة'));
         await tester.pump();
@@ -122,10 +122,10 @@ void main() {
         expect(find.byType(CupertinoPageScaffold), findsWidgets);
         expect(tester.takeException(), isNull);
 
-        await tester.scrollUntilVisible(
+        await tester.dragUntilVisible(
           find.text('اتجاه القبلة'),
-          250,
-          scrollable: find.byType(Scrollable).first,
+          find.byType(ListView).first,
+          const Offset(0, -250),
         );
         await tester.tap(find.text('اتجاه القبلة'));
         await tester.pump();
