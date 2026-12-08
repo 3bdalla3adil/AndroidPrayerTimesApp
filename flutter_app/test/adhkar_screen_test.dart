@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -7,6 +8,7 @@ import 'package:salawat_quran/core/adaptive_controls.dart';
 import 'package:salawat_quran/screens/adhkar_screen.dart';
 import 'package:salawat_quran/services/storage_service.dart';
 import 'package:salawat_quran/services/locale_controller.dart';
+import 'package:salawat_quran/theme/app_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -128,4 +130,22 @@ void main() {
     );
   });
 
+  testWidgets('completed count remains readable in dark mode', (tester) async {
+    await StorageService().saveAdhkarProgress({'0': 3});
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CupertinoTheme(
+          data: const CupertinoThemeData(brightness: Brightness.dark),
+          child: const AdhkarScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final countFinder = find.text('3 / 3');
+    final count = tester.widget<Text>(countFinder);
+    final resolvedColor = AppTheme.iconTint.resolveFrom(tester.element(countFinder));
+    expect(count.style?.color, resolvedColor);
+    expect(count.style?.color, isNot(AppTheme.deepEmerald));
+  });
 }
