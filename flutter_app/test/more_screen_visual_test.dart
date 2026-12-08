@@ -28,7 +28,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('more-intro-card')), findsOneWidget);
-    expect(find.text('Everything you need, in one place'), findsOneWidget);
+    expect(find.text('كل أدواتك الإيمانية في مكان واحد'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -44,8 +44,8 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('more-intro-card')), findsOneWidget);
-    expect(find.text('Bookmarks'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('العلامات المرجعية'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
