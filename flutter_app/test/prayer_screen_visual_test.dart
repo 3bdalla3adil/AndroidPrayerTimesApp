@@ -1,3 +1,4 @@
+import 'dart:ui' show Size;
 import 'package:flutter/material.dart' as material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
