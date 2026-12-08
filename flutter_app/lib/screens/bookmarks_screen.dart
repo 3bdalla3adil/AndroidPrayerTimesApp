@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show TextField, InputDecoration, OutlineInputBorder, BorderSide;
+import 'package:flutter/material.dart' show TextField, InputDecoration, OutlineInputBorder, BorderSide, Material, InkWell, IconButton;
 import 'package:quran/quran.dart' as quran;
 
 import '../core/adaptive_controls.dart';
@@ -137,7 +137,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              _arabic ? 'آياتك المحفوظة' : 'YOUR SAVED AYahs'.toUpperCase(),
+                              _arabic ? 'آياتك المحفوظة' : 'YOUR SAVED AYAHS',
                               style: const TextStyle(
                                 color: AppTheme.mutedText,
                                 fontSize: 11,
@@ -394,7 +394,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                       fontSize: 20,
                       height: 1.8,
                       color: AppTheme.midnightGreen,
-                      fontFamily: 'UthmanicHafs',
+                      fontFamily: 'KFGQPC HAFS Uthmanic Script',
                     ),
                   ),
                 ),
