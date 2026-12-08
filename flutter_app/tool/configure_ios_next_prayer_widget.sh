@@ -11,6 +11,22 @@ cat > ios/NextPrayerWidgetExtension/Info.plist <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>$(PRODUCT_NAME)</string>
+    <key>CFBundlePackageType</key>
+    <string>XPC!</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key>
+    <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>NSExtension</key>
     <dict>
         <key>NSExtensionPointIdentifier</key>
@@ -112,7 +128,7 @@ private struct NextPrayerWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        VStack(alignment: .leading, spacing: family == .accessoryRectangular ? 3 : 7) {
+        let content = VStack(alignment: .leading, spacing: family == .accessoryRectangular ? 3 : 7) {
             Text(entry.hijriDate)
                 .font(family == .accessoryRectangular ? .caption2 : .caption)
                 .lineLimit(1)
@@ -146,8 +162,25 @@ private struct NextPrayerWidgetView: View {
         .foregroundStyle(family == .accessoryRectangular ? .white : Color.primary)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(family == .accessoryRectangular ? 2 : 12)
-        .background(family == .accessoryRectangular ? Color.clear : Color(red: 0.04, green: 0.16, blue: 0.13))
         .widgetURL(URL(string: "salawatquran://prayer"))
+
+        if #available(iOSApplicationExtension 17.0, *) {
+            content.containerBackground(for: .widget) {
+                widgetContainerBackground
+            }
+        } else {
+            content.background(widgetContainerBackground)
+        }
+    }
+
+    private var widgetContainerBackground: some View {
+        Group {
+            if family == .accessoryRectangular {
+                Color.clear
+            } else {
+                Color(red: 0.04, green: 0.16, blue: 0.13)
+            }
+        }
     }
 }
 
@@ -198,7 +231,7 @@ target.build_configurations.each do |config|
   settings['SWIFT_VERSION'] = '5.0'
   settings['SKIP_INSTALL'] = 'YES'
   settings['CODE_SIGN_ENTITLEMENTS'] = 'NextPrayerWidgetExtension/NextPrayerWidgetExtension.entitlements'
-  settings['GENERATE_INFOPLIST_FILE'] = 'YES'
+  settings['GENERATE_INFOPLIST_FILE'] = 'NO'
   settings['INFOPLIST_FILE'] = 'NextPrayerWidgetExtension/Info.plist'
   settings['APPLICATION_EXTENSION_API_ONLY'] = 'YES'
   settings['MARKETING_VERSION'] = marketing_version
