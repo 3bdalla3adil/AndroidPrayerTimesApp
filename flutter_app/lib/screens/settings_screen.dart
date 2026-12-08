@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 
@@ -131,7 +132,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       next.remove(prayer);
     }
     if (next.isEmpty) {
-      await _showError('At least one prayer must remain enabled', null);
+      await _showError(_text('At least one prayer must remain enabled', 'يجب إبقاء صلاة واحدة على الأقل مفعّلة'), null);
       return;
     }
     await _storage.saveEnabledPrayerNames(next);
@@ -287,7 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: Text(_text('Cancel', 'إلغاء')),
           ),
           AdaptiveDialogAction(
             isDefaultAction: true,
@@ -297,7 +298,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Navigator.pop(dialogContext, value);
               }
             },
-            child: const Text('حفظ'),
+            child: Text(_text('Save', 'حفظ')),
           ),
         ],
       ),
@@ -323,7 +324,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
         cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(_text('Cancel', 'إلغاء')),
         ),
       ),
     );
@@ -373,7 +374,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
         cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(_text('Cancel', 'إلغاء')),
         ),
       ),
     );
@@ -390,7 +391,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (dialogContext) => AdaptiveAlertDialog(
         title: Text(title),
         content: error == null ? null : Text(error.toString()),
-        actions: [AdaptiveDialogAction(child: const Text('OK'), onPressed: () => Navigator.pop(dialogContext))],
+        actions: [AdaptiveDialogAction(child: Text(_text('OK', 'حسنًا')), onPressed: () => Navigator.pop(dialogContext))],
       ),
     );
   }
@@ -409,7 +410,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
         cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(_text('Cancel', 'إلغاء')),
         ),
       ),
     );
@@ -441,7 +442,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
         cancelButton: AdaptiveActionSheetAction(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(_text('Cancel', 'إلغاء')),
         ),
       ),
     );
@@ -474,7 +475,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (dialogContext) => AdaptiveAlertDialog(
           title: Text(_text('Athan setup failed', 'تعذّر إعداد الأذان')),
           content: Text(e.toString()),
-          actions: [AdaptiveDialogAction(child: const Text('OK'), onPressed: () => Navigator.pop(dialogContext))],
+          actions: [AdaptiveDialogAction(child: Text(_text('OK', 'حسنًا')), onPressed: () => Navigator.pop(dialogContext))],
         ),
       );
     }
