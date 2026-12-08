@@ -336,7 +336,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                       child: Text(
                         _arabic ? 'آية $ayah' : 'Ayah $ayah',
                         style: const TextStyle(
-                          color: AppTheme.deepEmerald,
+                          color: AppTheme.iconTint.resolveFrom(context),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
