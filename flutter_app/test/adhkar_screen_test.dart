@@ -104,7 +104,8 @@ void main() {
       MaterialApp(home: AdhkarScreen(now: () => now)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('2 / 73 repetitions'), findsOneWidget);
+    expect(find.text('2 / 73'), findsOneWidget);
+    expect(find.text('repetitions'), findsOneWidget);
 
     now = DateTime(2026, 11, 8, 0, 1);
     await tester.tap(
@@ -115,7 +116,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 73 repetitions'), findsOneWidget);
+    expect(find.text('1 / 73'), findsOneWidget);
+    expect(find.text('repetitions'), findsOneWidget);
     expect(
       await storage.loadAdhkarProgress(date: DateTime(2026, 11, 7)),
       {'0': 2},
