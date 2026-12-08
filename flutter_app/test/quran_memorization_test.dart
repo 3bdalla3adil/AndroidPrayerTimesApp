@@ -32,7 +32,6 @@ void main() {
       find.byType(ListView).first,
       const Offset(0, -250),
     );
-    final toggle = find.byKey(const ValueKey('memorization-ayah-toggle'));
     final revealLabel = find.byKey(
       const ValueKey('memorization-reveal-ayah-label'),
     );
