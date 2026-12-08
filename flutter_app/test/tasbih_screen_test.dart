@@ -46,11 +46,13 @@ void main() {
     expect(find.text('0'), findsOneWidget);
     expect(find.text('of 99'), findsOneWidget);
 
+    final resetAction = find.byKey(const ValueKey('tasbih-reset-action'));
     await tester.scrollUntilVisible(
-      find.text('Reset counter'),
+      resetAction,
       250,
       scrollable: find.byType(Scrollable).first,
     );
+    expect(resetAction, findsOneWidget);
     expect(find.text('Reset counter'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
