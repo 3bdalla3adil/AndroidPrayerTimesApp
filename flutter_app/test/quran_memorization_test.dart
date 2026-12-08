@@ -61,4 +61,22 @@ void main() {
     expect(find.text('CURRENT PASSAGE'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Arabic memorization layout fits a compact phone width', (tester) async {
+    LocaleController.locale.value = const Locale('ar');
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: QuranMemorizationScreen()));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('حفظ القرآن'), findsOneWidget);
+    expect(find.text('رحلتك مع الحفظ'), findsOneWidget);
+    expect(find.text('المقطع الحالي'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
