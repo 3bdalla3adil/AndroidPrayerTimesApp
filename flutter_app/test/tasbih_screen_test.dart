@@ -34,18 +34,27 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byKey(const ValueKey('tasbih-counter')), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
+    final counterFinder = find.byKey(const ValueKey('tasbih-counter'));
+    expect(counterFinder, findsOneWidget);
+    expect(
+      tester.widget<Semantics>(counterFinder).properties.label,
+      'Tap to count. 0 of 33',
+    );
 
     await tester.tap(find.byKey(const ValueKey('tasbih-counter')));
     await tester.pump();
 
-    expect(find.text('1'), findsOneWidget);
+    expect(
+      tester.widget<Semantics>(counterFinder).properties.label,
+      'Tap to count. 1 of 33',
+    );
     expect(find.text('Custom target'), findsOneWidget);
     await tester.tap(find.text('99 repetitions'));
     await tester.pump();
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('of 99'), findsOneWidget);
+    expect(
+      tester.widget<Semantics>(counterFinder).properties.label,
+      'Tap to count. 0 of 99',
+    );
 
     final resetAction = find.byKey(const ValueKey('tasbih-reset-action'));
     await tester.dragUntilVisible(
