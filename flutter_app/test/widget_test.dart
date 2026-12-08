@@ -39,10 +39,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('العلامات المرجعية'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
+    await tester.dragUntilVisible(
       find.text('اتجاه القبلة'),
-      250,
-      scrollable: find.byType(Scrollable).first,
+      find.byType(ListView).first,
+      const Offset(0, -250),
     );
     await tester.tap(find.text('اتجاه القبلة'));
     await tester.pump();
