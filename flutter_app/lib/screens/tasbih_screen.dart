@@ -250,6 +250,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
             AdaptiveListSection.insetGrouped(
               children: [
                 AdaptiveListTile(
+                  key: const ValueKey('tasbih-reset-action'),
                   leading: const Icon(CupertinoIcons.arrow_counterclockwise),
                   title: Text(arabic ? 'إعادة ضبط العداد' : 'Reset counter'),
                   onTap: _reset,
