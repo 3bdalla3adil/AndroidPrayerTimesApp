@@ -656,7 +656,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   : 'Shows the Hijri date, next prayer and countdown. Add it from Lock Screen customization on iPhone or to the Home screen on Android.'),
               children: [
                 AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.widget),
+                  leading: const Icon(CupertinoIcons.square_grid_2x2),
                   title: Text(arabic ? 'ويدجت الصلاة القادمة' : 'Next Prayer Widget'),
                   subtitle: Text(_nextPrayerWidgetEnabled ? (arabic ? 'مفعّل' : 'Enabled') : (arabic ? 'غير مفعّل' : 'Disabled')),
                   trailing: AdaptiveSwitch(value: _nextPrayerWidgetEnabled, onChanged: _toggleNextPrayerWidget),
