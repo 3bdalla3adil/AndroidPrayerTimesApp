@@ -1,0 +1,41 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'package:salawat_quran/screens/tasbih_screen.dart';
+import 'package:salawat_quran/theme/app_theme.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
+  testWidgets('Tasbih counter increments and keeps the target controls visible',
+      (tester) async {
+    await tester.pumpWidget(
+      CupertinoApp(
+        theme: AppTheme.data,
+        home: const TasbihScreen(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byKey(const ValueKey('tasbih-counter')), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('tasbih-counter')));
+    await tester.pump();
+
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Custom target'), findsOneWidget);
+    expect(find.text('Reset counter'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
