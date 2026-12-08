@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -7,6 +8,7 @@ import 'package:salawat_quran/core/adaptive_controls.dart';
 import 'package:salawat_quran/screens/bookmarks_screen.dart';
 import 'package:salawat_quran/services/locale_controller.dart';
 import 'package:salawat_quran/services/storage_service.dart';
+import 'package:salawat_quran/theme/app_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -78,5 +80,24 @@ void main() {
     expect(find.text('مواضعك المميزة'), findsOneWidget);
     expect(find.byKey(const ValueKey('bookmark-1-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('bookmark ayah label remains readable in dark mode', (tester) async {
+    LocaleController.locale.value = const Locale('en');
+    await StorageService().saveBookmarks([(1, 1)]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CupertinoTheme(
+          data: const CupertinoThemeData(brightness: Brightness.dark),
+          child: const BookmarksScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final labelFinder = find.text('Ayah 1');
+    final label = tester.widget<Text>(labelFinder);
+    final resolvedColor = AppTheme.iconTint.resolveFrom(tester.element(labelFinder));
+    expect(label.style?.color, resolvedColor);
+    expect(label.style?.color, isNot(AppTheme.deepEmerald));
   });
 }
