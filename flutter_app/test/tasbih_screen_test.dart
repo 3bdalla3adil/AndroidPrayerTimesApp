@@ -11,6 +11,10 @@ import 'package:salawat_quran/theme/app_theme.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  tearDown(() {
+    LocaleController.locale.value = const Locale('ar');
+  });
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     SharedPreferencesAsyncPlatform.instance =
