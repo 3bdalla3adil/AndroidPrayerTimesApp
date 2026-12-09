@@ -142,6 +142,9 @@ jobs:
       - name: Configure Apple Watch companion app
         run: bash tool/configure_ios_watch_app.sh
 
+      - name: Configure native iOS prayer notifications
+        run: bash tool/configure_ios_native_notifications.sh
+
       - name: Disable signing for unsigned iOS CI build
         run: bash tool/disable_ios_signing_for_ci.sh
 

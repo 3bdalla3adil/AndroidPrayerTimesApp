@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -11,6 +12,9 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   static final AudioPlayer _testAudioPlayer = AudioPlayer();
+  static const MethodChannel _iosPrayerChannel = MethodChannel(
+    'com.salawat_quran/ios_prayer_notifications',
+  );
 
   static const _defaultSoundId = 'default';
   static const _fajrSoundId = 'fajr_makkah';
@@ -57,9 +61,9 @@ class NotificationService {
     tz.setLocalLocation(tz.getLocation(info.identifier));
 
     const ios = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
     );
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
 
@@ -87,14 +91,7 @@ class NotificationService {
           await androidPlugin.canScheduleExactNotifications() ?? false;
     }
 
-    // Preserve the existing iOS permission timing and behaviour. Android
-    // permission prompts are intentionally deferred until the user opts in.
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin>()
-          ?.requestPermissions(alert: true, badge: true, sound: true);
-    }
+    // iOS prayer permissions are requested explicitly when the user enables Athan.
 
     // Do not trigger an Android permission dialog during cold start. Ask only after
     // the user opts in to Athan or Tahajjud reminders.
@@ -117,10 +114,9 @@ class NotificationService {
           await androidPlugin.canScheduleExactNotifications() ?? false;
     }
 
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _iosPrayerChannel.invokeMethod<bool>('requestPermissions');
+    }
   }
 
   static String _channelIdForSound(String soundId) =>
@@ -239,6 +235,22 @@ class NotificationService {
       return false;
     }
 
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final scheduledBySystem = await _iosPrayerChannel.invokeMethod<bool>(
+        'schedulePrayer',
+        <String, Object?>{
+          'id': id,
+          'prayerName': prayerName,
+          'title': title,
+          'timestampMilliseconds': time.toUtc().millisecondsSinceEpoch.toDouble(),
+          'withSound': withSound,
+          'soundName': withSound ? '${_soundResource(soundId)}.wav' : '',
+          'isPreReminder': id >= prePrayerIdBase,
+        },
+      );
+      return scheduledBySystem ?? false;
+    }
+
     await _plugin.zonedSchedule(
       id: id,
       title: title,
@@ -312,6 +324,11 @@ class NotificationService {
 
   static Future<void> cancelPrayerReminders() async {
     await initialize();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _iosPrayerChannel.invokeMethod<void>('cancelPrayerReminders');
+    }
+    // Also remove IDs created by older releases that used the Flutter plugin
+    // directly on iOS, so users do not receive duplicate legacy reminders.
     for (var i = 0; i < maxScheduledPrayerIds; i++) {
       await _plugin.cancel(id: prayerIdBase + i);
       await _plugin.cancel(id: prePrayerIdBase + i);
