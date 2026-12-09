@@ -36,16 +36,15 @@ void main() {
       const ValueKey('memorization-reveal-ayah-label'),
     );
     await tester.ensureVisible(revealLabel);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(revealLabel).overlaps(tester.getRect(find.byType(Scrollable).first)), isTrue);
     await tester.tap(revealLabel);
     await tester.pumpAndSettle();
     final hideLabel = find.byKey(
       const ValueKey('memorization-hide-ayah-label'),
     );
-    await tester.dragUntilVisible(
-      hideLabel,
-      find.byType(ListView).first,
-      const Offset(0, -200),
-    );
+    await tester.ensureVisible(hideLabel);
+    await tester.pumpAndSettle();
     expect(hideLabel, findsOneWidget);
 
     await tester.ensureVisible(find.text('حفظت الآية'));
