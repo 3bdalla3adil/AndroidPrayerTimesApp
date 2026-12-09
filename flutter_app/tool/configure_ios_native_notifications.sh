@@ -46,9 +46,12 @@ if marker not in source:
 
 if "com.salawat_quran/ios_prayer_notifications" not in source:
     bridge = """
+    guard let prayerRegistrar = self.registrar(forPlugin: "IOSPrayerNotificationScheduler") else {
+      fatalError("Unable to create the native prayer notification registrar.")
+    }
     let prayerNotifications = FlutterMethodChannel(
       name: "com.salawat_quran/ios_prayer_notifications",
-      binaryMessenger: self
+      binaryMessenger: prayerRegistrar.messenger()
     )
     prayerNotifications.setMethodCallHandler { call, result in
       switch call.method {
