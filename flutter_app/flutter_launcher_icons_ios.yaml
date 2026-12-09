@@ -1,5 +1,0 @@
-flutter_launcher_icons:
-  android: false
-  ios: true
-  image_path: assets/splash_screen.png
-  remove_alpha_ios: true

@@ -92,7 +92,7 @@ void main() {
       method: 4,
     );
 
-    expect(await storage.loadLocation(), (21.3891, 39.8579, 'Makkah'));
+    expect(await storage.loadLocation(), (21.3891, 39.8579, 'Makkah, Saudi Arabia'));
     expect(await storage.loadPrayerCity(), ('Saudi Arabia', 'Makkah', 4));
   });
 
