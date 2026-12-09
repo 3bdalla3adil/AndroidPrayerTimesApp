@@ -139,17 +139,36 @@ class DailyWirdService {
                 .toInt(),
           )
         : end;
-    final progressSurah = (await _prefs.getInt(_progressKey + '_surah') ?? start.surah)
-        .clamp(1, 114).toInt();
-    final progressAyah = (await _prefs.getInt(_progressKey + '_ayah') ?? start.ayah)
-        .clamp(1, quran.getVerseCount(progressSurah)).toInt();
-    final hasProgress = isCompleted || (await _prefs.getBool(_hasProgressKey) ?? false);
+    final storedProgressSurah =
+        (await _prefs.getInt(_progressKey + '_surah') ?? start.surah)
+            .clamp(1, 114)
+            .toInt();
+    final storedProgressAyah =
+        (await _prefs.getInt(_progressKey + '_ayah') ?? start.ayah)
+            .clamp(1, quran.getVerseCount(storedProgressSurah))
+            .toInt();
+    final storedProgress = WirdPosition(storedProgressSurah, storedProgressAyah);
+    final startGlobal = _global(start);
+    final endGlobal = _global(actualEnd);
+    final storedProgressGlobal = _global(storedProgress);
+
+    // Progress can outlive a change to the daily target. A position beyond
+    // the new target must not be clamped to its final ayah: doing so displays
+    // 100% immediately when the reader is opened with an older saved position.
+    final storedHasProgress = await _prefs.getBool(_hasProgressKey) ?? false;
+    final progressIsWithinPlan = storedProgressGlobal >= startGlobal &&
+        storedProgressGlobal <= endGlobal;
+    final hasProgress = isCompleted ||
+        (storedHasProgress && progressIsWithinPlan);
+    final progress = isCompleted
+        ? actualEnd
+        : (progressIsWithinPlan ? storedProgress : start);
     return DailyWirdPlan(
       unit: unit,
       amount: amount,
       start: start,
       end: actualEnd,
-      progress: WirdPosition(progressSurah, progressAyah),
+      progress: progress,
       hasProgress: hasProgress,
       completed: isCompleted,
       dateKey: date,
@@ -163,8 +182,11 @@ class DailyWirdService {
     final current = _global(WirdPosition(surah, ayah));
     final start = _global(plan.start);
     final end = _global(plan.end);
-    if (current < start) return;
-    final effective = current.clamp(start, end).toInt();
+    // Ignore positions outside today's configured range. In particular,
+    // an older saved reading position after the target must not complete a
+    // newly configured one-juz wird just because the reader was opened there.
+    if (current < start || current > end) return;
+    final effective = current;
     final oldSurah = (await _prefs.getInt(_progressKey + '_surah') ?? plan.start.surah)
         .clamp(1, 114).toInt();
     final oldAyah = (await _prefs.getInt(_progressKey + '_ayah') ?? plan.start.ayah)
