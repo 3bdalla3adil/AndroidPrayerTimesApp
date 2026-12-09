@@ -22,6 +22,7 @@ import '../services/settings_service.dart';
 import '../providers/reader_provider.dart';
 import '../services/locale_controller.dart';
 import '../services/daily_wird_service.dart';
+import '../theme/mushaf_theme.dart';
 
 const kQuranFont = 'KFGQPC HAFS Uthmanic Script';
 
@@ -1577,25 +1578,87 @@ class _ReaderBottomBar extends StatelessWidget {
   const _ReaderBottomBar({required this.isPlaying, required this.autoScrollEnabled, required this.onPrevious, required this.onNext, required this.onJump, required this.onPlayPause, required this.onAutoScroll, required this.onChooseReciter, required this.onSearch, required this.onBookmark, required this.onSettings});
   final bool isPlaying, autoScrollEnabled;
   final VoidCallback onPrevious, onNext, onJump, onPlayPause, onAutoScroll, onChooseReciter, onSearch, onBookmark, onSettings;
-  @override Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final ar = LocaleController.isArabic;
     return Container(
-    height: 58, padding: const EdgeInsets.symmetric(horizontal: 4),
-    decoration: BoxDecoration(color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context).withValues(alpha: .97), borderRadius: BorderRadius.circular(24), border: Border.all(color: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .45)), boxShadow: [BoxShadow(color: CupertinoColors.black.withValues(alpha: .12), blurRadius: 20, offset: const Offset(0, 6))]),
-    child: Row(children: [
-      _item(context, CupertinoIcons.chevron_up, ar ? 'السابق' : 'Previous', onPrevious),
-      _item(context, CupertinoIcons.chevron_down, ar ? 'التالي' : 'Next', onNext),
-      AdaptiveButton(padding: const EdgeInsets.symmetric(horizontal: 5), minimumSize: const Size(35, 45), onPressed: onJump, child: const Icon(CupertinoIcons.list_number, size: 18)),
-      _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.speedometer, ar ? 'تلقائي' : 'Auto', onAutoScroll, active: autoScrollEnabled),
-      _item(context, isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, ar ? 'استمع' : 'Listen', onPlayPause, active: isPlaying),
-      _item(context, CupertinoIcons.person_crop_circle, ar ? 'القارئ' : 'Reciter', onChooseReciter),
-      _item(context, CupertinoIcons.search, ar ? 'بحث' : 'Search', onSearch),
-      _item(context, CupertinoIcons.bookmark, ar ? 'حفظ' : 'Save', onBookmark),
-      _item(context, CupertinoIcons.slider_horizontal_3, ar ? 'المظهر' : 'Style', onSettings),
-    ]),
-  );
+      height: 66,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: CupertinoColors.secondarySystemGroupedBackground
+            .resolveFrom(context)
+            .withValues(alpha: .98),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .45),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: CupertinoColors.black.withValues(alpha: .12),
+            blurRadius: 18,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _item(context, CupertinoIcons.chevron_up, ar ? 'السابق' : 'Previous', onPrevious),
+            _item(context, CupertinoIcons.chevron_down, ar ? 'التالي' : 'Next', onNext),
+            _item(context, CupertinoIcons.list_number, ar ? 'انتقال' : 'Go to', onJump),
+            _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.speedometer, ar ? 'تلقائي' : 'Auto', onAutoScroll, active: autoScrollEnabled),
+            _item(context, isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, ar ? 'استمع' : 'Listen', onPlayPause, active: isPlaying),
+            _item(context, CupertinoIcons.person_crop_circle, ar ? 'القارئ' : 'Reciter', onChooseReciter),
+            _item(context, CupertinoIcons.search, ar ? 'بحث' : 'Search', onSearch),
+            _item(context, CupertinoIcons.bookmark, ar ? 'حفظ' : 'Bookmark', onBookmark),
+            _item(context, CupertinoIcons.slider_horizontal_3, ar ? 'المظهر' : 'Style', onSettings),
+          ],
+        ),
+      ),
+    );
   }
-  Widget _item(BuildContext context, IconData icon, String label, VoidCallback action, {bool active = false}) => Expanded(child: AdaptiveButton(padding: EdgeInsets.zero, minimumSize: const Size(0, 44), onPressed: action, child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 17, color: active ? const Color(0xFF176B52) : CupertinoColors.label.resolveFrom(context)), Text(label, maxLines: 1, style: TextStyle(fontSize: 8, color: active ? const Color(0xFF176B52) : CupertinoColors.secondaryLabel.resolveFrom(context)))])));
+
+  Widget _item(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback action, {
+    bool active = false,
+  }) {
+    final color = active
+        ? const Color(0xFF176B52)
+        : CupertinoColors.label.resolveFrom(context);
+    return SizedBox(
+      width: 58,
+      child: AdaptiveButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(54, 54),
+        onPressed: action,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9,
+                color: active
+                    ? color
+                    : CupertinoColors.secondaryLabel.resolveFrom(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _MushafPage extends StatefulWidget {
@@ -1686,28 +1749,17 @@ class _MushafPageState extends State<_MushafPage> {
   @override
   Widget build(BuildContext context) {
     // Warm, book-like paper palette inspired by a printed Mushaf.
-    final pageBg = widget.darkPage
-        ? const Color(0xFF3A352F)
-        : const Color(0xFFF6F0E4);
-    final ink = widget.darkPage
-        ? const Color(0xFFF0EDE6)
-        : const Color(0xFF2D2924);
-    final green = widget.darkPage
-        ? const Color(0xFFC9C0A9)
-        : const Color(0xFF6B705C);
-    final divider = widget.darkPage
-        ? const Color(0xFF8D8477)
-        : const Color(0xFFC7BBA8);
+    final ink = widget.darkPage ? MushafTheme.darkInk : MushafTheme.ink;
+    final green = widget.darkPage ? MushafTheme.darkOlive : MushafTheme.olive;
+    final divider = widget.darkPage ? MushafTheme.darkBorder : MushafTheme.border;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(5, 8, 5, 6),
-      color: pageBg,
+    return MushafPageFrame(
+      dark: widget.darkPage,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ..._buildSurahContent(ink: ink, green: green, divider: divider),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           _OrnamentalPageNumber(page: widget.page, color: green, divider: divider),
         ],
       ),
@@ -1889,24 +1941,45 @@ class _SurahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          Text(
-            arabic,
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: kQuranFont,
-              fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-              fontSize: 23,
-              color: color,
-              fontWeight: FontWeight.w500,
-            ),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: .055),
+          border: Border.symmetric(
+            horizontal: BorderSide(color: border.withValues(alpha: .85), width: .8),
           ),
-          const SizedBox(height: 7),
-          Container(height: 1, color: border.withValues(alpha: .75)),
-        ],
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 42,
+              height: 1,
+              color: border.withValues(alpha: .8),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              arabic,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: kQuranFont,
+                fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
+                fontSize: 25,
+                height: 1.5,
+                color: color,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Container(
+              width: 42,
+              height: 1,
+              color: border.withValues(alpha: .8),
+            ),
+          ],
+        ),
       ),
     );
   }
