@@ -76,4 +76,51 @@ void main() {
     plan = await service.loadToday();
     expect(plan.completed, isTrue);
   });
+
+  test('an older saved position beyond the one-juz target is not 100%', () async {
+    final service = DailyWirdService();
+    final initialPlan = await service.loadToday();
+    final preferences = SharedPreferencesAsync();
+
+    await preferences.setInt('daily_wird_progress_surah', 2);
+    await preferences.setInt('daily_wird_progress_ayah', 286);
+    await preferences.setBool('daily_wird_has_progress', true);
+
+    final plan = await service.loadToday();
+
+    expect(plan.amount, 1);
+    expect(plan.unit, WirdUnit.juz);
+    expect(plan.start.surah, initialPlan.start.surah);
+    expect(plan.start.ayah, initialPlan.start.ayah);
+    expect(plan.hasProgress, isFalse);
+    expect(plan.completedAyahs, 0);
+    expect(plan.fraction, 0);
+    expect(plan.completed, isFalse);
+  });
+
+  test('reading beyond the configured target does not clamp to 100%', () async {
+    final service = DailyWirdService();
+    final plan = await service.loadToday();
+    expect(plan.end.surah, 2);
+    expect(plan.end.ayah, 141);
+
+    await service.recordReadThrough(2, 286);
+    final updated = await service.loadToday();
+
+    expect(updated.hasProgress, isFalse);
+    expect(updated.fraction, 0);
+    expect(updated.completed, isFalse);
+  });
+
+  test('reading within the configured target still advances progress', () async {
+    final service = DailyWirdService();
+    final plan = await service.loadToday();
+
+    await service.recordReadThrough(plan.end.surah, 1);
+    final updated = await service.loadToday();
+
+    expect(updated.hasProgress, isTrue);
+    expect(updated.fraction, greaterThan(0));
+    expect(updated.fraction, lessThan(1));
+  });
 }
