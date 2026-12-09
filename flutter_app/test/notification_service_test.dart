@@ -3,7 +3,7 @@ import 'package:salawat_quran/services/notification_service.dart';
 
 void main() {
   group('NotificationService sound selection', () {
-    test('uses the dedicated Makkah Fajr sound for Fajr', () {
+    test('uses the dedicated Masjid al-Haram Makkah Fajr sound', () {
       expect(
         NotificationService.soundForPrayer('Fajr', 'dubai'),
         'fajr_makkah',
