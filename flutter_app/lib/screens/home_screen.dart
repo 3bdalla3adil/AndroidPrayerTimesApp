@@ -163,14 +163,23 @@ class _HomeScreenState extends State<HomeScreen> {
         child: material.InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(15),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, color: colorScheme.primary, size: 27),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppTheme.softMint,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, color: AppTheme.deepEmerald, size: 24),
+                ),
                 const Spacer(),
                 Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                    style: material.Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 3),
                 Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: material.Theme.of(context).textTheme.bodySmall),
@@ -206,15 +215,11 @@ class _HomeScreenState extends State<HomeScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
             children: [
-              Text('السلام عليكم',
-                textDirection: TextDirection.rtl,
-                style: material.Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              _PremiumWelcomeBanner(
+                date: DateFormat('EEEE, d MMMM y').format(_now),
+                location: _location,
+                arabic: arabic,
               ),
-              const SizedBox(height: 4),
-              Text(DateFormat('EEEE, d MMMM y').format(_now)),
-              Text(_location, style: material.Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 18),
               if (_error != null)
                 material.Card(
@@ -239,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 1.28,
+                childAspectRatio: 1.0,
                 children: [
                   feature(icon: material.Icons.menu_book_rounded, title: arabic ? 'القرآن الكريم' : 'Quran',
                     subtitle: arabic ? 'قراءة المصحف' : 'Read Quran', onTap: _continueQuran),
@@ -371,10 +376,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
               sliver: SliverList(delegate: SliverChildListDelegate([
-                const Text('السلام عليكم', textDirection: TextDirection.rtl,
-                  style: TextStyle(fontSize: 29, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4), Text(DateFormat('EEEE, d MMMM y').format(_now)),
-                Text(_location, style: const TextStyle(color: CupertinoColors.secondaryLabel)),
+                _PremiumWelcomeBanner(
+                  date: DateFormat('EEEE, d MMMM y').format(_now),
+                  location: _location,
+                  arabic: LocaleController.isArabic,
+                ),
                 const SizedBox(height: 18),
                 if (_error != null) CupertinoListSection.insetGrouped(children: [
                   CupertinoListTile(leading: const Icon(CupertinoIcons.exclamationmark_triangle),
@@ -650,6 +656,103 @@ class _DailyWirdCard extends StatelessWidget {
           )),
         ],
       ]),
+    );
+  }
+}
+
+
+/// A restrained welcome surface that establishes the app's emerald-and-ivory
+/// identity without competing with prayer times or Quran reading.
+class _PremiumWelcomeBanner extends StatelessWidget {
+  const _PremiumWelcomeBanner({
+    required this.date,
+    required this.location,
+    required this.arabic,
+  });
+
+  final String date;
+  final String location;
+  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('premium-home-welcome'),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      decoration: BoxDecoration(
+        color: AppTheme.deepEmerald,
+        borderRadius: BorderRadius.circular(AppTheme.radiusHero),
+        border: Border.all(
+          color: AppTheme.antiqueGold.withValues(alpha: .55),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.midnightGreen.withValues(alpha: .10),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            end: -8,
+            top: -18,
+            child: Icon(
+              material.Icons.auto_awesome,
+              size: 104,
+              color: AppTheme.antiqueGold.withValues(alpha: .10),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                arabic ? 'السلام عليكم' : 'Assalamu Alaikum',
+                textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                style: const TextStyle(
+                  color: AppTheme.goldHighlight,
+                  fontSize: 25,
+                  height: 1.3,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                date,
+                style: TextStyle(
+                  color: AppTheme.warmIvory.withValues(alpha: .88),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 13),
+              Row(
+                children: [
+                  const Icon(
+                    material.Icons.location_on_outlined,
+                    size: 16,
+                    color: AppTheme.goldHighlight,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppTheme.warmIvory,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
