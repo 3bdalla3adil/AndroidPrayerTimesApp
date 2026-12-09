@@ -32,7 +32,12 @@ void main() {
     expect(prayers.map((entry) => entry.arabicName).toList(), [
       'الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء',
     ]);
-    expect(prayers.every((entry) => entry.time.isUtc), isTrue);
+    // TZDateTime remains a zoned value even when its configured zone is UTC.
+    // Validate the effective offset rather than DateTime.isUtc.
+    expect(
+      prayers.every((entry) => entry.time.timeZoneOffset == Duration.zero),
+      isTrue,
+    );
     expect(prayers.every((entry) => entry.time.year == 2026), isTrue);
     for (var i = 1; i < prayers.length; i++) {
       expect(prayers[i].time.isAfter(prayers[i - 1].time), isTrue);
