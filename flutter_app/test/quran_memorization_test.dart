@@ -35,15 +35,23 @@ void main() {
     final revealLabel = find.byKey(
       const ValueKey('memorization-reveal-ayah-label'),
     );
-    await tester.ensureVisible(revealLabel);
+    await tester.scrollUntilVisible(
+      revealLabel,
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
-    expect(tester.getRect(revealLabel).overlaps(tester.getRect(find.byType(Scrollable).first)), isTrue);
+    expect(tester.getTopLeft(revealLabel).dy, lessThan(tester.view.physicalSize.height / tester.view.devicePixelRatio));
     await tester.tap(revealLabel);
     await tester.pumpAndSettle();
     final hideLabel = find.byKey(
       const ValueKey('memorization-hide-ayah-label'),
     );
-    await tester.ensureVisible(hideLabel);
+    await tester.scrollUntilVisible(
+      hideLabel,
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     expect(hideLabel, findsOneWidget);
 
