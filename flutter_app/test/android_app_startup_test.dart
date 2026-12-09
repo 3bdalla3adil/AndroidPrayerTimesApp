@@ -7,6 +7,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:salawat_quran/app.dart';
+import 'package:salawat_quran/services/app_routes.dart';
 import 'package:salawat_quran/services/locale_controller.dart';
 
 void main() {
@@ -68,7 +69,15 @@ void main() {
         expect(find.text('العلامات المرجعية'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.text('القبلة'));
+        final qiblaDestination = find.byKey(
+          ValueKey('more-destination-${AppRoutes.qibla}'),
+        );
+        await tester.dragUntilVisible(
+          qiblaDestination,
+          find.byType(ListView).first,
+          const Offset(0, -250),
+        );
+        await tester.tap(qiblaDestination);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
 
@@ -78,7 +87,15 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
-        expect(find.text('العلامات المرجعية'), findsOneWidget);
+        final bookmarksDestination = find.byKey(
+          ValueKey('more-destination-${AppRoutes.bookmarks}'),
+        );
+        await tester.dragUntilVisible(
+          bookmarksDestination,
+          find.byType(ListView).first,
+          const Offset(0, 250),
+        );
+        expect(bookmarksDestination, findsOneWidget);
         expect(tester.takeException(), isNull);
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -117,7 +134,15 @@ void main() {
         expect(find.byType(CupertinoPageScaffold), findsWidgets);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.text('القبلة'));
+        final qiblaDestination = find.byKey(
+          ValueKey('more-destination-${AppRoutes.qibla}'),
+        );
+        await tester.dragUntilVisible(
+          qiblaDestination,
+          find.byType(ListView).first,
+          const Offset(0, -250),
+        );
+        await tester.tap(qiblaDestination);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
         expect(find.text('اتجاه القبلة'), findsWidgets);
