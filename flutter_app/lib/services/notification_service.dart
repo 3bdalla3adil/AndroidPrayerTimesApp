@@ -324,11 +324,12 @@ class NotificationService {
     await initialize();
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       await _iosPrayerChannel.invokeMethod<void>('cancelPrayerReminders');
-    } else {
-      for (var i = 0; i < maxScheduledPrayerIds; i++) {
-        await _plugin.cancel(id: prayerIdBase + i);
-        await _plugin.cancel(id: prePrayerIdBase + i);
-      }
+    }
+    // Also remove IDs created by older releases that used the Flutter plugin
+    // directly on iOS, so users do not receive duplicate legacy reminders.
+    for (var i = 0; i < maxScheduledPrayerIds; i++) {
+      await _plugin.cancel(id: prayerIdBase + i);
+      await _plugin.cancel(id: prePrayerIdBase + i);
     }
     await _plugin.cancel(id: 2999);
   }
