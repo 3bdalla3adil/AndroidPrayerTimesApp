@@ -2,6 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' as material;
 
+import '../core/adaptive_controls.dart';
+import '../core/adaptive_page_scaffold.dart';
+import 'locale_controller.dart';
 import '../screens/adhkar_screen.dart';
 import '../screens/bookmarks_screen.dart';
 import '../screens/calendar_screen.dart';
@@ -96,8 +99,9 @@ abstract final class AppRoutes {
       case dedication:
         return const DedicationScreen();
       case home:
-      default:
         return const HomeScreen();
+      default:
+        return _UnknownRouteScreen(route: route);
     }
   }
 
@@ -130,4 +134,56 @@ class QuranReaderRouteArgs {
   final int surahNumber;
   final int startingAyah;
   final int? startingPage;
+}
+
+
+/// A deliberate fallback prevents misspelled or stale route names from
+/// silently opening the home screen and hiding navigation defects.
+class _UnknownRouteScreen extends StatelessWidget {
+  const _UnknownRouteScreen({required this.route});
+
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = LocaleController.isArabic;
+    return AdaptivePageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(arabic ? 'الصفحة غير متاحة' : 'Page unavailable'),
+      ),
+      child: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(CupertinoIcons.exclamationmark_triangle, size: 42),
+                const SizedBox(height: 14),
+                Text(
+                  arabic ? 'تعذّر فتح هذه الصفحة' : 'This page could not be opened',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  route,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: CupertinoColors.secondaryLabel),
+                ),
+                const SizedBox(height: 18),
+                AdaptiveButton.filled(
+                  onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                    AppRoutes.home,
+                    (_) => false,
+                  ),
+                  child: Text(arabic ? 'العودة إلى الرئيسية' : 'Go to home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
