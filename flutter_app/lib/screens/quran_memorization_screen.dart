@@ -271,36 +271,132 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          _arabic ? 'خطوة صغيرة كل يوم' : 'A little every day',
-                          style: const TextStyle(color: AppTheme.goldHighlight, fontSize: 22, fontWeight: FontWeight.w700),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _arabic ? 'رحلتك مع الحفظ' : 'Your memorization journey',
+                                    style: const TextStyle(
+                                      color: AppTheme.goldHighlight,
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    _arabic
+                                        ? 'آية بعد آية، بثبات وطمأنينة'
+                                        : 'One ayah at a time, with consistency',
+                                    style: const TextStyle(
+                                      color: AppTheme.softMint,
+                                      fontSize: 13,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: AppTheme.goldHighlight.withValues(alpha: .13),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: AppTheme.antiqueGold.withValues(alpha: .5)),
+                              ),
+                              child: const Icon(
+                                CupertinoIcons.book,
+                                color: AppTheme.goldHighlight,
+                                size: 24,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _MemorizationMetric(
+                                value: _memorized.length.toString(),
+                                label: _arabic ? 'آية محفوظة' : 'Memorized',
+                                icon: CupertinoIcons.checkmark_seal_fill,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _MemorizationMetric(
+                                value: _review.length.toString(),
+                                label: _arabic ? 'للمراجعة' : 'To review',
+                                icon: CupertinoIcons.refresh_circled,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _arabic ? 'إجمالي الحفظ' : 'Overall progress',
+                                style: const TextStyle(color: AppTheme.softMint, fontSize: 12),
+                              ),
+                            ),
+                            Text(
+                              '${((_memorized.length / 6236) * 100).toStringAsFixed(1)}%',
+                              style: const TextStyle(
+                                color: AppTheme.goldHighlight,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          _arabic
-                              ? 'المحفوظ: ${_memorized.length} آية • للمراجعة: ${_review.length} آية'
-                              : 'Memorized: ${_memorized.length} ayahs • To review: ${_review.length}',
-                          style: const TextStyle(color: CupertinoColors.white, height: 1.5),
-                        ),
-                        const SizedBox(height: 12),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: AdaptiveLinearProgressIndicator(
                             value: (_memorized.length / 6236).clamp(0.0, 1.0),
-                            minHeight: 7,
-                            backgroundColor: AppTheme.mutedText,
+                            minHeight: 8,
+                            backgroundColor: AppTheme.mutedText.withValues(alpha: .35),
                             valueColor: AppTheme.goldHighlight,
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 7),
                         Text(
-                          '${((_memorized.length / 6236) * 100).toStringAsFixed(1)}% ${_arabic ? 'من آيات القرآن' : 'of Quran ayahs'}',
-                          style: const TextStyle(color: AppTheme.softMint, fontSize: 12),
+                          _arabic ? 'من مجموع ٦٢٣٦ آية' : 'Out of 6,236 Quran ayahs',
+                          style: const TextStyle(color: AppTheme.softMint, fontSize: 11),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _arabic ? 'المقطع الحالي' : 'CURRENT PASSAGE',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            letterSpacing: 1.1,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.mutedText,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        _arabic ? 'قابل للتعديل' : 'CUSTOMIZABLE',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.emerald,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 9),
                   AdaptiveListSection.insetGrouped(
                     header: Text(_arabic ? 'خطة الحفظ' : 'MEMORIZATION PLAN'),
                     children: [
@@ -334,17 +430,40 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                   ),
                   const SizedBox(height: 18),
                   Container(
+                    key: const ValueKey('memorization-current-passage-card'),
                     padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
                     decoration: BoxDecoration(
                       color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .45)),
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: AppTheme.antiqueGold.withValues(alpha: .55),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.midnightGreen.withValues(alpha: .045),
+                          blurRadius: 18,
+                          offset: const Offset(0, 7),
+                        ),
+                      ],
                     ),
                     child: Column(
                       children: [
-                        Text(
-                          '${_arabic ? 'الآية' : 'Ayah'} $_currentAyah / $_endAyah',
-                          style: const TextStyle(color: CupertinoColors.secondaryLabel, fontSize: 13),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: AppTheme.subtleAccent.resolveFrom(context),
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          child: Text(
+                            '${_arabic ? 'الآية' : 'AYAH'} $_currentAyah / $_endAyah',
+                            style: TextStyle(
+                              color: AppTheme.iconTint.resolveFrom(context),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: .5,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 14),
                         if (_showAyah)
@@ -357,8 +476,20 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                         else
                           Column(
                             children: [
-                              const Icon(CupertinoIcons.eye_slash, size: 34, color: CupertinoColors.secondaryLabel),
-                              const SizedBox(height: 8),
+                              Container(
+                                width: 58,
+                                height: 58,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.subtleAccent.resolveFrom(context),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  CupertinoIcons.eye_slash,
+                                  size: 25,
+                                  color: AppTheme.iconTint.resolveFrom(context),
+                                ),
+                              ),
+                              const SizedBox(height: 13),
                               Text(
                                 _arabic ? 'حاول تذكّر الآية قبل إظهارها' : 'Recall the ayah before revealing it',
                                 textAlign: TextAlign.center,
@@ -379,8 +510,12 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: AdaptiveButton.filled(
+                            key: const ValueKey('memorization-ayah-toggle'),
                             onPressed: () => setState(() => _showAyah = !_showAyah),
-                            child: Text(_showAyah ? (_arabic ? 'إخفاء الآية' : 'Hide ayah') : (_arabic ? 'إظهار الآية' : 'Reveal ayah')),
+                            child: Text(
+                              _showAyah ? (_arabic ? 'إخفاء الآية' : 'Hide ayah') : (_arabic ? 'إظهار الآية' : 'Reveal ayah'),
+                              key: ValueKey(_showAyah ? 'memorization-hide-ayah-label' : 'memorization-reveal-ayah-label'),
+                            ),
                           ),
                         ),
                       ],
@@ -395,6 +530,7 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                           child: Text(_arabic ? 'السابقة' : 'Previous'),
                         ),
                       ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: AdaptiveButton(
                           onPressed: _currentAyah < _endAyah ? () => _moveTo(_currentAyah + 1) : null,
@@ -403,6 +539,7 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 9),
                   Row(
                     children: [
                       Expanded(
@@ -411,6 +548,7 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                           child: Text(_arabic ? 'تحتاج مراجعة' : 'Needs review'),
                         ),
                       ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: AdaptiveButton.filled(
                           onPressed: _markMemorized,
@@ -426,6 +564,60 @@ class _QuranMemorizationScreenState extends State<QuranMemorizationScreen> {
                   ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+
+class _MemorizationMetric extends StatelessWidget {
+  const _MemorizationMetric({
+    required this.value,
+    required this.label,
+    required this.icon,
+  });
+
+  final String value;
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: AppTheme.warmIvory.withValues(alpha: .09),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AppTheme.warmIvory.withValues(alpha: .12)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppTheme.goldHighlight, size: 19),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: CupertinoColors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppTheme.softMint, fontSize: 10),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
