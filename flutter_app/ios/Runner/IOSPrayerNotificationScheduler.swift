@@ -43,7 +43,9 @@ final class IOSPrayerNotificationScheduler {
         content.title = (arguments["title"] as? String) ?? "حان وقت الصلاة"
         content.body = prayerName
         content.userInfo = ["kind": "prayer", "prayerName": prayerName]
-        if #available(iOS 15.0, *) {\n            content.interruptionLevel = .timeSensitive\n        }
+        if #available(iOS 15.0, *) {
+            content.interruptionLevel = .timeSensitive
+        }
 
         if withSound, let soundName = arguments["soundName"] as? String, !soundName.isEmpty {
             content.sound = .named(UNNotificationSoundName(rawValue: soundName))
