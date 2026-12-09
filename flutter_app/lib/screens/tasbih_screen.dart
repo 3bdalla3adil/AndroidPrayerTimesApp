@@ -3,6 +3,7 @@ import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 
 import '../services/storage_service.dart';
+import '../services/locale_controller.dart';
 import '../theme/app_theme.dart';
 
 class TasbihScreen extends StatefulWidget {
@@ -43,13 +44,15 @@ class _TasbihScreenState extends State<TasbihScreen> {
       await showAdaptiveDialog<void>(
         context: context,
         builder: (dialogContext) => AdaptiveAlertDialog(
-          title: const Text('تم الوصول إلى الهدف'),
-          content: Text('ما شاء الله، أكملت $_target تسبيحة.\n\nلقد وصلت إلى الهدف المحدد.'),
+          title: Text(LocaleController.isArabic ? 'تم الوصول إلى الهدف' : 'Goal completed'),
+          content: Text(LocaleController.isArabic
+              ? 'ما شاء الله، أكملت $_target تسبيحة.\n\nلقد وصلت إلى الهدف المحدد.'
+              : 'MashaAllah, you completed $_target repetitions.'),
           actions: [
             AdaptiveDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('تم'),
+              child: Text(LocaleController.isArabic ? 'تم' : 'Done'),
             ),
           ],
         ),
@@ -62,7 +65,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
     final selected = await showAdaptiveDialog<int>(
       context: context,
       builder: (dialogContext) => AdaptiveAlertDialog(
-        title: const Text('هدف مخصص'),
+        title: Text(LocaleController.isArabic ? 'هدف مخصص' : 'Custom target'),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: AdaptiveTextField(
@@ -75,7 +78,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
           ),
           AdaptiveDialogAction(
             isDefaultAction: true,
@@ -85,7 +88,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                 Navigator.pop(dialogContext, value);
               }
             },
-            child: const Text('حفظ'),
+            child: Text(LocaleController.isArabic ? 'حفظ' : 'Save'),
           ),
         ],
       ),
@@ -117,14 +120,15 @@ class _TasbihScreenState extends State<TasbihScreen> {
     }
 
     final progress = _target == 0 ? 0.0 : (_count / _target).clamp(0.0, 1.0);
+    final arabic = LocaleController.isArabic;
 
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Tasbih'),
+        middle: Text(arabic ? 'التسبيح' : 'Tasbih'),
         trailing: AdaptiveButton(
           padding: EdgeInsets.zero,
           onPressed: _reset,
-          child: const Text('Reset'),
+          child: Text(arabic ? 'إعادة' : 'Reset'),
         ),
       ),
       child: SafeArea(
@@ -138,44 +142,68 @@ class _TasbihScreenState extends State<TasbihScreen> {
               style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Offline counter • progress is saved on this device',
+            Text(
+              arabic
+                  ? 'عداد يعمل دون اتصال • يُحفظ تقدمك على هذا الجهاز'
+                  : 'Offline counter • progress is saved on this device',
               textAlign: TextAlign.center,
               style: TextStyle(color: CupertinoColors.secondaryLabel),
             ),
             const SizedBox(height: 28),
-            GestureDetector(
-              onTap: _increment,
-              child: Container(
-                height: 260,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppTheme.emerald,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '$_count',
-                      style: const TextStyle(
-                        color: CupertinoColors.white,
-                        fontSize: 64,
-                        fontWeight: FontWeight.w700,
+            Semantics(
+              key: const ValueKey('tasbih-counter'),
+              button: true,
+              label: arabic
+                  ? 'اضغط لزيادة التسبيح. $_count من $_target'
+                  : 'Tap to count. $_count of $_target',
+              child: GestureDetector(
+                onTap: _increment,
+                child: Container(
+                  height: 260,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppTheme.emerald, AppTheme.deepEmerald],
+                    ),
+                    border: Border.all(color: AppTheme.antiqueGold, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.deepEmerald.withValues(alpha: .20),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
                       ),
-                    ),
-                    Text(
-                      'of $_target',
-                      style: const TextStyle(
-                        color: CupertinoColors.white,
-                        fontSize: 17,
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '$_count',
+                        style: const TextStyle(
+                          color: AppTheme.goldHighlight,
+                          fontSize: 64,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Tap to count',
-                      style: TextStyle(color: CupertinoColors.white),
-                    ),
-                  ],
+                      Text(
+                        arabic ? 'من $_target' : 'of $_target',
+                        style: const TextStyle(
+                          color: AppTheme.warmIvory,
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        arabic ? 'اضغط للتسبيح' : 'Tap to count',
+                        style: TextStyle(
+                          color: AppTheme.warmIvory.withValues(alpha: .9),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -193,7 +221,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   widthFactor: progress,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: AppTheme.emerald,
+                      color: AppTheme.antiqueGold,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
@@ -201,19 +229,19 @@ class _TasbihScreenState extends State<TasbihScreen> {
               ),
             ),
             AdaptiveListSection.insetGrouped(
-              header: const Text('TARGET'),
+              header: Text(arabic ? 'الهدف' : 'TARGET'),
               children: [
                 for (final target in const [33, 99, 100])
                   AdaptiveListTile(
-                    title: Text('$target repetitions'),
+                    title: Text(arabic ? '$target تكرارًا' : '$target repetitions'),
                     trailing: _target == target
                         ? const Icon(CupertinoIcons.check_mark)
                         : null,
                     onTap: () => _setTarget(target),
                   ),
                 AdaptiveListTile(
-                  title: const Text('Custom target'),
-                  subtitle: Text('$_target repetitions selected'),
+                  title: Text(arabic ? 'هدف مخصص' : 'Custom target'),
+                  subtitle: Text(arabic ? '$_target تكرارًا محددًا' : '$_target repetitions selected'),
                   trailing: const AdaptiveListTileChevron(),
                   onTap: _chooseCustomTarget,
                 ),
@@ -222,8 +250,9 @@ class _TasbihScreenState extends State<TasbihScreen> {
             AdaptiveListSection.insetGrouped(
               children: [
                 AdaptiveListTile(
+                  key: const ValueKey('tasbih-reset-action'),
                   leading: const Icon(CupertinoIcons.arrow_counterclockwise),
-                  title: const Text('Reset counter'),
+                  title: Text(arabic ? 'إعادة ضبط العداد' : 'Reset counter'),
                   onTap: _reset,
                 ),
               ],
