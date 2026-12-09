@@ -147,7 +147,7 @@ class _TasbihScreenState extends State<TasbihScreen> {
                   ? 'عداد يعمل دون اتصال • يُحفظ تقدمك على هذا الجهاز'
                   : 'Offline counter • progress is saved on this device',
               textAlign: TextAlign.center,
-              style: TextStyle(color: CupertinoColors.secondaryLabel),
+              style: TextStyle(color: CupertinoColors.secondaryLabel.resolveFrom(context)),
             ),
             const SizedBox(height: 28),
             Semantics(
