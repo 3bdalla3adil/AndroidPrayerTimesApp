@@ -48,7 +48,9 @@ final class IOSPrayerNotificationScheduler {
         }
 
         if withSound, let soundName = arguments["soundName"] as? String, !soundName.isEmpty {
-            content.sound = .named(UNNotificationSoundName(rawValue: soundName))
+            content.sound = UNNotificationSound(
+                named: UNNotificationSoundName(rawValue: soundName)
+            )
         } else {
             content.sound = nil
         }
@@ -80,7 +82,7 @@ final class IOSPrayerNotificationScheduler {
     func cancelPrayerReminders(completion: @escaping (Result<Void, Error>) -> Void) {
         center.getPendingNotificationRequests { [center, prayerIdentifierPrefix, prePrayerIdentifierPrefix] requests in
             let identifiers = requests
-                .map(\.identifier)
+                .map(\\.identifier)
                 .filter {
                     $0.hasPrefix(prayerIdentifierPrefix) ||
                     $0.hasPrefix(prePrayerIdentifierPrefix)
