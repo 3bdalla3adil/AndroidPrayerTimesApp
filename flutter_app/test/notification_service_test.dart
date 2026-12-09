@@ -10,7 +10,7 @@ void main() {
       );
       expect(
         NotificationService.soundForPrayer('fajr', 'default'),
-        'fajr_madinah',
+        'fajr_makkah',
       );
     });
 
