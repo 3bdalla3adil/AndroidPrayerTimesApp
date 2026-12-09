@@ -82,7 +82,7 @@ final class IOSPrayerNotificationScheduler {
     func cancelPrayerReminders(completion: @escaping (Result<Void, Error>) -> Void) {
         center.getPendingNotificationRequests { [center, prayerIdentifierPrefix, prePrayerIdentifierPrefix] requests in
             let identifiers = requests
-                .map(\\.identifier)
+                .map(\.identifier)
                 .filter {
                     $0.hasPrefix(prayerIdentifierPrefix) ||
                     $0.hasPrefix(prePrayerIdentifierPrefix)
