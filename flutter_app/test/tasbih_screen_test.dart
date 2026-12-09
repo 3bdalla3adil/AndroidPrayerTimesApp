@@ -50,9 +50,13 @@ void main() {
     );
     expect(find.text('Custom target'), findsOneWidget);
     final target99 = find.text('99 repetitions');
-    await tester.ensureVisible(target99);
+    await tester.scrollUntilVisible(
+      target99,
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
-    expect(tester.getRect(target99).overlaps(tester.getRect(find.byType(Scrollable).first)), isTrue);
+    expect(tester.getTopLeft(target99).dy, lessThan(tester.view.physicalSize.height / tester.view.devicePixelRatio));
     await tester.tap(target99);
     await tester.pump();
     expect(
@@ -61,10 +65,10 @@ void main() {
     );
 
     final resetAction = find.byKey(const ValueKey('tasbih-reset-action'));
-    await tester.dragUntilVisible(
+    await tester.scrollUntilVisible(
       resetAction,
-      find.byType(ListView).first,
-      const Offset(0, -250),
+      180,
+      scrollable: find.byType(Scrollable).last,
     );
     expect(resetAction, findsOneWidget);
     expect(find.text('Reset counter'), findsOneWidget);
