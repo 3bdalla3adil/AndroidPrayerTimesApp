@@ -38,7 +38,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     super.initState();
     _athan = AthanReminderService(_service, StorageService());
     _load();
-    _timer = Timer.periodic(const Duration(minutes: 1), (_) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
     });
   }
@@ -304,31 +304,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
               ],
               if (next != null) ...[
                 const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.emerald, AppTheme.deepEmerald],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(AppTheme.radiusHero),
-                    border: Border.all(color: AppTheme.antiqueGold.withValues(alpha: .5)),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(arabic ? 'الصلاة القادمة' : 'UP NEXT',
-                        style: const TextStyle(color: AppTheme.goldHighlight, letterSpacing: 1.2)),
-                      const SizedBox(height: 8),
-                      Text(next.arabicName, textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: AppTheme.warmIvory, fontSize: 28, fontWeight: FontWeight.w700)),
-                      Text(next.name, style: const TextStyle(color: AppTheme.warmIvory)),
-                      const SizedBox(height: 6),
-                      Text(DateFormat('h:mm a').format(next.time),
-                        style: const TextStyle(color: AppTheme.warmIvory, fontSize: 23, fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                ),
+                _PrayerHighlightCard(prayer: next, now: _now),
               ],
               const SizedBox(height: 20),
               Text(arabic ? 'مواقيت اليوم' : 'Today’s schedule',
@@ -415,20 +391,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 children: [AdaptiveListTile(title: Text(_message!))],
               ),
             if (next != null)
-              Container(
-                margin: const EdgeInsets.only(top: 8, bottom: 16),
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppTheme.emerald,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  children: [
-                    const Text('UP NEXT', style: TextStyle(color: CupertinoColors.white)),
-                    Text(next.arabicName, textDirection: TextDirection.rtl, style: const TextStyle(color: CupertinoColors.white, fontSize: 28, fontWeight: FontWeight.w700)),
-                    Text(DateFormat('h:mm a').format(next.time), style: const TextStyle(color: CupertinoColors.white, fontSize: 22)),
-                  ],
-                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 16),
+                child: _PrayerHighlightCard(prayer: next, now: _now),
               ),
             AdaptiveListSection.insetGrouped(
               header: Text(LocaleController.isArabic ? 'اليوم' : 'TODAY'),
@@ -457,6 +422,107 @@ class _PrayerScreenState extends State<PrayerScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+/// One consistent next-prayer surface shared by Material and Cupertino screens.
+class _PrayerHighlightCard extends StatelessWidget {
+  const _PrayerHighlightCard({required this.prayer, required this.now});
+
+  final PrayerEntry prayer;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = prayer.time.difference(now);
+    final countdown = remaining.isNegative
+        ? '00:00:00'
+        : '${remaining.inHours.toString().padLeft(2, '0')}:'
+          '${(remaining.inMinutes % 60).toString().padLeft(2, '0')}:'
+          '${(remaining.inSeconds % 60).toString().padLeft(2, '0')}';
+
+    return Container(
+      key: const ValueKey('next-prayer-highlight'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppTheme.emerald, AppTheme.deepEmerald],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusHero),
+        border: Border.all(
+          color: AppTheme.antiqueGold.withValues(alpha: .58),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.deepEmerald.withValues(alpha: .14),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Text(
+            LocaleController.isArabic ? 'الصلاة القادمة' : 'NEXT PRAYER',
+            style: const TextStyle(
+              color: AppTheme.goldHighlight,
+              letterSpacing: 1.35,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            prayer.arabicName,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(
+              color: AppTheme.warmIvory,
+              fontSize: 29,
+              height: 1.3,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            prayer.name,
+            style: TextStyle(
+              color: AppTheme.warmIvory.withValues(alpha: .88),
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            DateFormat('h:mm a').format(prayer.time),
+            style: const TextStyle(
+              color: AppTheme.goldHighlight,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppTheme.midnightGreen.withValues(alpha: .35),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Text(
+              LocaleController.isArabic ? 'متبقي $countdown' : '$countdown remaining',
+              style: const TextStyle(
+                color: AppTheme.warmIvory,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
