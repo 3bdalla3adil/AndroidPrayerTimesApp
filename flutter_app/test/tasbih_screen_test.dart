@@ -50,11 +50,9 @@ void main() {
     );
     expect(find.text('Custom target'), findsOneWidget);
     final target99 = find.text('99 repetitions');
-    await tester.dragUntilVisible(
-      target99,
-      find.byType(ListView).first,
-      const Offset(0, -250),
-    );
+    await tester.ensureVisible(target99);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(target99).overlaps(tester.getRect(find.byType(Scrollable).first)), isTrue);
     await tester.tap(target99);
     await tester.pump();
     expect(
