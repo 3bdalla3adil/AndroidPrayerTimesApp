@@ -91,7 +91,9 @@ class NotificationService {
           await androidPlugin.canScheduleExactNotifications() ?? false;
     }
 
-    // iOS prayer permissions are requested explicitly when the user enables Athan.\n\n    // Do not trigger an Android permission dialog during cold start. Ask only after
+    // iOS prayer permissions are requested explicitly when the user enables Athan.
+
+    // Do not trigger an Android permission dialog during cold start. Ask only after
     // the user opts in to Athan or Tahajjud reminders.
     _initialized = true;
   }
