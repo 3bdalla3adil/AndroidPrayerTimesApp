@@ -1790,8 +1790,13 @@ class _MushafPageState extends State<_MushafPage> {
       final startsSurah = sectionVerses.first.ayahNumber == 1;
 
       if (startsSurah) {
+        final place = quran.getPlaceOfRevelation(surah).toLowerCase();
+        final isMakkah = place.startsWith('makkah') || place.startsWith('mecca');
         sections.add(_SurahHeader(
           arabic: quran.getSurahNameArabic(surah),
+          revelationType: LocaleController.isArabic
+              ? (isMakkah ? 'مكيّة' : 'مدنيّة')
+              : (isMakkah ? 'Meccan' : 'Medinan'),
           color: green,
           border: divider,
         ));
@@ -1936,11 +1941,13 @@ class _AyahMarker extends StatelessWidget {
 class _SurahHeader extends StatelessWidget {
   const _SurahHeader({
     required this.arabic,
+    required this.revelationType,
     required this.color,
     required this.border,
   });
 
   final String arabic;
+  final String revelationType;
   final Color color;
   final Color border;
 
@@ -1965,17 +1972,38 @@ class _SurahHeader extends StatelessWidget {
               color: border.withValues(alpha: .8),
             ),
             const SizedBox(height: 7),
-            Text(
-              arabic,
+            Directionality(
               textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: kQuranFont,
-                fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-                fontSize: 25,
-                height: 1.5,
-                color: color,
-                fontWeight: FontWeight.w500,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      arabic,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: kQuranFont,
+                        fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
+                        fontSize: 25,
+                        height: 1.5,
+                        color: color,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: border.withValues(alpha: .75)),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Text(
+                      revelationType,
+                      style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 7),
@@ -2039,7 +2067,7 @@ class _MushafNavigationStrip extends StatelessWidget {
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
-              _arabicNumber(page),
+              page.toString(),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 19, color: foreground),
             ),
@@ -2138,7 +2166,7 @@ class _OrnamentalPageNumber extends StatelessWidget {
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
-              _arabicNumber(page),
+              page.toString(),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: kQuranFont,
