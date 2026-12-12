@@ -76,7 +76,7 @@ class _RootShellState extends State<RootShell> {
     }
 
     await material.showGeneralDialog<void>(
-      context: context,
+      context: navigatorContext,
       barrierDismissible: false,
       barrierLabel: isArabic ? 'إهداء وتقدير' : 'A Gift of Gratitude',
       barrierColor: const Color(0xE6000000),
@@ -312,18 +312,18 @@ class SalawatQuranApp extends StatelessWidget {
                 material.Theme.of(context).brightness == material.Brightness.dark;
             return RootShell(
               child: CupertinoTheme(
-              data: AppTheme.data.copyWith(
-                brightness: isDark ? Brightness.dark : Brightness.light,
-              ),
-              child: IconTheme(
-                data: IconThemeData(
-                  color: isDark
-                      ? const Color(0xFFD8C18A)
-                      : AppTheme.deepEmerald,
-                  size: 22,
+                data: AppTheme.data.copyWith(
+                  brightness: isDark ? Brightness.dark : Brightness.light,
                 ),
-                child: child ?? const SizedBox.shrink(),
-              ),
+                child: IconTheme(
+                  data: IconThemeData(
+                    color: isDark
+                        ? const Color(0xFFD8C18A)
+                        : AppTheme.deepEmerald,
+                    size: 22,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             );
           },
@@ -334,9 +334,9 @@ class SalawatQuranApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('ar'), Locale('en')],
-            navigatorKey: AppRoutes.navigatorKey,
-            initialRoute: AppRoutes.home,
-            onGenerateRoute: AppRoutes.onGenerateRoute,
+          navigatorKey: AppRoutes.navigatorKey,
+          initialRoute: AppRoutes.home,
+          onGenerateRoute: AppRoutes.onGenerateRoute,
         );
       },
     );
