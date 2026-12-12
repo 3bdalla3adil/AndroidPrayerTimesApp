@@ -937,7 +937,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       page: page,
     ));
     unawaited(_storage.saveLastQuranPage(page));
-    unawaited(_dailyWirdService.recordReadThrough(
+    unawaited(_dailyWirdService.recordAyahRead(
       verse.surahNumber,
       verse.ayahNumber,
     ));
