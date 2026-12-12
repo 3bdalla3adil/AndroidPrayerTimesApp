@@ -16,6 +16,13 @@ class QuranScreen extends StatefulWidget {
   State<QuranScreen> createState() => _QuranScreenState();
 }
 
+String _revelationLabel(int surah, bool arabic) {
+  final place = quran.getPlaceOfRevelation(surah).toLowerCase();
+  final isMakkah = place.startsWith('makkah') || place.startsWith('mecca');
+  if (arabic) return isMakkah ? 'مكيّة' : 'مدنيّة';
+  return isMakkah ? 'Meccan' : 'Medinan';
+}
+
 class _QuranScreenState extends State<QuranScreen> {
   String _query = '';
 
@@ -235,12 +242,31 @@ class _QuranScreenState extends State<QuranScreen> {
                       leading: _NumberBadge(number: items[i]),
                       title: Text(quran.getSurahName(items[i])),
                       subtitle: Text(
-                        '${quran.getPlaceOfRevelation(items[i])} • ${quran.getVerseCount(items[i])} verses',
+                        '${quran.getVerseCount(items[i])} ${arabic ? 'آية' : 'verses'}',
                       ),
-                      trailing: Text(
-                        quran.getSurahNameArabic(items[i]),
+                      trailing: Directionality(
                         textDirection: TextDirection.rtl,
-                        style: const TextStyle(fontFamily: 'serif', fontSize: 17),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              quran.getSurahNameArabic(items[i]),
+                              style: const TextStyle(fontFamily: 'serif', fontSize: 17),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: material.Theme.of(context).colorScheme.secondaryContainer,
+                                borderRadius: BorderRadius.circular(7),
+                              ),
+                              child: Text(
+                                _revelationLabel(items[i], arabic),
+                                style: material.Theme.of(context).textTheme.labelSmall,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       onTap: () => _openReader(items[i]),
                     ),
