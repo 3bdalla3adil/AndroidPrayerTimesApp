@@ -21,6 +21,7 @@ import '../services/bookmark_service.dart';
 import '../services/settings_service.dart';
 import '../providers/reader_provider.dart';
 import '../services/locale_controller.dart';
+import '../services/hizb_quarter_labels.dart';
 import '../services/daily_wird_service.dart';
 import '../theme/mushaf_theme.dart';
 
@@ -1828,6 +1829,21 @@ class _MushafPageState extends State<_MushafPage> {
         child: Text.rich(
           TextSpan(children: [
             for (final verse in sectionVerses) ...[
+              if (HizbQuarterLabels.forAyah(
+                    verse.surahNumber,
+                    verse.ayahNumber,
+                    arabic: LocaleController.isArabic,
+                  ) case final label?)
+                TextSpan(
+                  text: '\n$label\n',
+                  style: TextStyle(
+                    fontFamily: 'serif',
+                    fontSize: 12,
+                    height: 1.8,
+                    color: green,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               TextSpan(
                 text: '${_verseText(verse)} ',
                 style: TextStyle(
