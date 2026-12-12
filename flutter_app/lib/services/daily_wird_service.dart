@@ -24,6 +24,7 @@ class DailyWirdPlan {
     required this.hasProgress,
     required this.completed,
     required this.dateKey,
+    required this.readAyahGlobals,
   });
   final WirdUnit unit;
   final int amount;
@@ -33,11 +34,12 @@ class DailyWirdPlan {
   final bool hasProgress;
   final bool completed;
   final String dateKey;
+  /// Unique Quran-wide ayah indexes explicitly marked as read for this plan.
+  final List<int> readAyahGlobals;
 
   int get totalAyahs => _global(end) - _global(start) + 1;
-  int get completedAyahs => !hasProgress
-      ? 0
-      : (_global(progress) - _global(start) + 1).clamp(0, totalAyahs).toInt();
+  int get completedAyahs =>
+      completed ? totalAyahs : readAyahGlobals.toSet().length.clamp(0, totalAyahs);
   double get fraction => totalAyahs == 0 ? 0 : completedAyahs / totalAyahs;
 
   static int _global(WirdPosition p) {
@@ -60,6 +62,7 @@ class DailyWirdService {
   static const _nextAyahKey = 'daily_wird_next_ayah';
   static const _completedDateKey = 'daily_wird_completed_date';
   static const _progressKey = 'daily_wird_progress';
+  static const _readAyahsKey = 'daily_wird_read_ayahs';
   static const _hasProgressKey = 'daily_wird_has_progress';
   static const _historyKey = 'daily_wird_history';
   static const _completedEndSurahKey = 'daily_wird_completed_end_surah';
@@ -123,6 +126,7 @@ class DailyWirdService {
       await _prefs.setInt(_progressKey + '_surah', start.surah);
       await _prefs.setInt(_progressKey + '_ayah', start.ayah);
       await _prefs.setBool(_hasProgressKey, false);
+      await _prefs.setString(_readAyahsKey, '[]');
     }
     final end = isCompleted
         ? WirdPosition(
@@ -158,8 +162,32 @@ class DailyWirdService {
     final storedHasProgress = await _prefs.getBool(_hasProgressKey) ?? false;
     final progressIsWithinPlan = storedProgressGlobal >= startGlobal &&
         storedProgressGlobal <= endGlobal;
-    final hasProgress = isCompleted ||
-        (storedHasProgress && progressIsWithinPlan);
+    // Persist individual ayahs, not a positional range. Older app versions
+    // stored only the last position; migrate that legacy contiguous progress
+    // once so users do not lose progress after upgrading.
+    final rawReadAyahs = await _prefs.getString(_readAyahsKey);
+    var readAyahGlobals = <int>[];
+    if (rawReadAyahs != null) {
+      try {
+        readAyahGlobals = (jsonDecode(rawReadAyahs) as List)
+            .whereType<num>()
+            .map((value) => value.toInt())
+            .where((value) => value >= startGlobal && value <= endGlobal)
+            .toSet()
+            .toList()
+          ..sort();
+      } catch (_) {
+        readAyahGlobals = <int>[];
+      }
+    } else if (storedHasProgress && progressIsWithinPlan) {
+      // Backward-compatible migration from the previous read-through model.
+      readAyahGlobals = [
+        for (var value = startGlobal; value <= storedProgressGlobal; value++)
+          value,
+      ];
+      await _prefs.setString(_readAyahsKey, jsonEncode(readAyahGlobals));
+    }
+    final hasProgress = isCompleted || readAyahGlobals.isNotEmpty;
     final progress = isCompleted
         ? actualEnd
         : (progressIsWithinPlan ? storedProgress : start);
@@ -172,9 +200,12 @@ class DailyWirdService {
       hasProgress: hasProgress,
       completed: isCompleted,
       dateKey: date,
+      readAyahGlobals: readAyahGlobals,
     );
   }
 
+  /// Records exactly one ayah as read. Repeated taps on the same ayah are
+  /// idempotent; skipped ayahs are not counted automatically.
   Future<void> recordReadThrough(int surah, int ayah) async {
     if (surah < 1 || surah > 114 || ayah < 1 || ayah > quran.getVerseCount(surah)) return;
     final plan = await loadToday();
@@ -182,19 +213,17 @@ class DailyWirdService {
     final current = _global(WirdPosition(surah, ayah));
     final start = _global(plan.start);
     final end = _global(plan.end);
-    // Ignore positions outside today's configured range. In particular,
-    // an older saved reading position after the target must not complete a
-    // newly configured one-juz wird just because the reader was opened there.
     if (current < start || current > end) return;
-    final effective = current;
-    final oldSurah = (await _prefs.getInt(_progressKey + '_surah') ?? plan.start.surah)
-        .clamp(1, 114).toInt();
-    final oldAyah = (await _prefs.getInt(_progressKey + '_ayah') ?? plan.start.ayah)
-        .clamp(1, quran.getVerseCount(oldSurah)).toInt();
-    if (plan.hasProgress && effective <= _global(WirdPosition(oldSurah, oldAyah))) return;
-    final position = _fromGlobal(effective);
-    await _prefs.setInt(_progressKey + '_surah', position.surah);
-    await _prefs.setInt(_progressKey + '_ayah', position.ayah);
+
+    final readAyahs = plan.readAyahGlobals.toSet();
+    if (!readAyahs.add(current)) return;
+
+    await _prefs.setString(
+      _readAyahsKey,
+      jsonEncode(readAyahs.toList()..sort()),
+    );
+    await _prefs.setInt(_progressKey + '_surah', surah);
+    await _prefs.setInt(_progressKey + '_ayah', ayah);
     await _prefs.setBool(_hasProgressKey, true);
   }
 
