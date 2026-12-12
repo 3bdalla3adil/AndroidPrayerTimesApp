@@ -69,13 +69,41 @@ void main() {
     expect(plan.completed, isFalse);
     await service.recordReadThrough(2, 2);
     plan = await service.loadToday();
-    expect(plan.completedAyahs, 9);
-    expect(plan.fraction, closeTo(0.9, 0.0001));
+    // Marking one verse counts one verse, not every verse before it.
+    expect(plan.completedAyahs, 1);
+    expect(plan.fraction, closeTo(0.1, 0.0001));
     expect(plan.completed, isFalse);
 
     await service.confirmCompletion();
     plan = await service.loadToday();
     expect(plan.completed, isTrue);
+  });
+
+
+  test('each distinct ayah counts once and skipped ayahs are not inferred', () async {
+    final service = DailyWirdService();
+    await service.saveSettings(WirdUnit.ayah, 10);
+
+    await service.recordReadThrough(1, 1);
+    await service.recordReadThrough(1, 1); // duplicate tap
+    await service.recordReadThrough(1, 3); // skipped ayah 2 is not counted
+
+    final plan = await service.loadToday();
+    expect(plan.totalAyahs, 10);
+    expect(plan.completedAyahs, 2);
+    expect(plan.fraction, closeTo(0.2, 0.0001));
+  });
+
+  test('individual ayah progress works across surah boundaries', () async {
+    final service = DailyWirdService();
+    await service.saveSettings(WirdUnit.ayah, 10);
+
+    await service.recordReadThrough(1, 7);
+    await service.recordReadThrough(2, 1);
+    final plan = await service.loadToday();
+
+    expect(plan.completedAyahs, 2);
+    expect(plan.fraction, closeTo(0.2, 0.0001));
   });
 
   test('an older saved position beyond the one-juz target is not 100%', () async {
