@@ -206,7 +206,7 @@ class DailyWirdService {
 
   /// Records exactly one ayah as read. Repeated taps on the same ayah are
   /// idempotent; skipped ayahs are not counted automatically.
-  Future<void> recordReadThrough(int surah, int ayah) async {
+  Future<void> recordAyahRead(int surah, int ayah) async {
     if (surah < 1 || surah > 114 || ayah < 1 || ayah > quran.getVerseCount(surah)) return;
     final plan = await loadToday();
     if (plan.completed) return;
