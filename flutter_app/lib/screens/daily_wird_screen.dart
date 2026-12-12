@@ -150,7 +150,7 @@ class _DailyWirdScreenState extends State<DailyWirdScreen> {
                   Text(
                     plan.completed
                         ? (_ar ? 'أحسنت! أتممت ورد اليوم.' : 'You have completed today’s wird.')
-                        : (_ar ? 'اضغط مطولاً على آخر آية قرأتها لحفظ تقدمك، ثم أكّد الإتمام بعد الفراغ.' : 'Long-press the last ayah you read to save progress, then confirm when finished.'),
+                        : (_ar ? 'اضغط على كل آية تقرؤها لاحتسابها ضمن تقدمك، ثم أكّد الإتمام بعد الفراغ.' : 'Tap each ayah as you read it to count your progress, then confirm when finished.'),
                     style: const TextStyle(color: CupertinoColors.secondaryLabel, height: 1.5),
                   ),
                   const SizedBox(height: 24),
