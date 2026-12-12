@@ -44,33 +44,61 @@ class _DedicationScreenState extends State<DedicationScreen>
           padding: const EdgeInsets.fromLTRB(20, 26, 20, 36),
           children: [
             const SizedBox(height: 8),
-            Icon(
-              CupertinoIcons.gift_fill,
-              size: 38,
-              color: AppTheme.antiqueGold,
-              semanticLabel: isArabic ? 'هدية تقدير' : 'Gift of appreciation',
-            ),
-            const SizedBox(height: 14),
-            Text(
-              isArabic ? 'كلمات من القلب' : 'A Note from the Heart',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppTheme.goldHighlight,
-                fontSize: 25,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppTheme.deepEmerald, AppTheme.midnightGreen],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(AppTheme.radiusHero),
+                border: Border.all(
+                  color: AppTheme.antiqueGold.withValues(alpha: .55),
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isArabic
-                  ? 'إهداء متواضع يحمل أصدق معاني الاحترام والامتنان'
-                  : 'A humble dedication, offered with sincere respect and gratitude',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppTheme.warmMuted,
-                fontSize: 14,
-                height: 1.6,
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppTheme.goldHighlight.withValues(alpha: .14),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.gift_fill,
+                      color: AppTheme.goldHighlight,
+                      size: 25,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isArabic ? 'كلمات من القلب' : 'A Note from the Heart',
+                          style: const TextStyle(
+                            color: AppTheme.goldHighlight,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          isArabic
+                              ? 'إهداء متواضع يحمل أصدق معاني الاحترام والامتنان'
+                              : 'A humble dedication, offered with sincere respect and gratitude',
+                          style: const TextStyle(
+                            color: AppTheme.warmIvory,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 28),
