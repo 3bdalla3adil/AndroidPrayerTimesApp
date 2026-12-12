@@ -31,7 +31,7 @@ void main() {
     final before = await service.loadToday();
     expect(before.completedAyahs, 0);
 
-    await service.recordReadThrough(1, 1);
+    await service.recordAyahRead(1, 1);
     final after = await service.loadToday();
     expect(after.completedAyahs, 1);
     expect(after.fraction, greaterThan(0));
@@ -67,7 +67,7 @@ void main() {
     var plan = await service.loadToday();
 
     expect(plan.completed, isFalse);
-    await service.recordReadThrough(2, 2);
+    await service.recordAyahRead(2, 2);
     plan = await service.loadToday();
     // Marking one verse counts one verse, not every verse before it.
     expect(plan.completedAyahs, 1);
@@ -84,9 +84,9 @@ void main() {
     final service = DailyWirdService();
     await service.saveSettings(WirdUnit.ayah, 10);
 
-    await service.recordReadThrough(1, 1);
-    await service.recordReadThrough(1, 1); // duplicate tap
-    await service.recordReadThrough(1, 3); // skipped ayah 2 is not counted
+    await service.recordAyahRead(1, 1);
+    await service.recordAyahRead(1, 1); // duplicate tap
+    await service.recordAyahRead(1, 3); // skipped ayah 2 is not counted
 
     final plan = await service.loadToday();
     expect(plan.totalAyahs, 10);
@@ -98,8 +98,8 @@ void main() {
     final service = DailyWirdService();
     await service.saveSettings(WirdUnit.ayah, 10);
 
-    await service.recordReadThrough(1, 7);
-    await service.recordReadThrough(2, 1);
+    await service.recordAyahRead(1, 7);
+    await service.recordAyahRead(2, 1);
     final plan = await service.loadToday();
 
     expect(plan.completedAyahs, 2);
@@ -133,7 +133,7 @@ void main() {
     expect(plan.end.surah, 2);
     expect(plan.end.ayah, 141);
 
-    await service.recordReadThrough(2, 286);
+    await service.recordAyahRead(2, 286);
     final updated = await service.loadToday();
 
     expect(updated.hasProgress, isFalse);
@@ -145,7 +145,7 @@ void main() {
     final service = DailyWirdService();
     final plan = await service.loadToday();
 
-    await service.recordReadThrough(plan.end.surah, 1);
+    await service.recordAyahRead(plan.end.surah, 1);
     final updated = await service.loadToday();
 
     expect(updated.hasProgress, isTrue);
