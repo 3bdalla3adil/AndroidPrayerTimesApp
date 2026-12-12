@@ -944,10 +944,16 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   void _handleAyahTap(Verse verse) {
-    _saveReadingPosition(verse);
-    // A normal tap never changes the ayah color or opens the toolbar.
-    // It pauses auto-scroll so the reader can resume from the current position.
+    // A single tap marks the ayah immediately. Long press remains available
+    // for the contextual action toolbar.
     if (_autoScrollEnabled) _stopAutoScroll(interruptAnimation: true);
+    setState(() => _selectedAyahKey = verse.id);
+    unawaited(_storage.saveLastMarkedAyah(
+      surah: verse.surahNumber,
+      ayah: verse.ayahNumber,
+      page: quran.getPageNumber(verse.surahNumber, verse.ayahNumber),
+    ));
+    _saveReadingPosition(verse);
     _removeAyahToolbar();
   }
 
