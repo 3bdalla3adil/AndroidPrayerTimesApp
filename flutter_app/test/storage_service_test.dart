@@ -33,6 +33,12 @@ void main() {
     expect(await storage.loadPrePrayerReminderMinutes(), 15);
   });
 
+  test('persists the exact last-read ayah and its Mushaf page', () async {
+    await storage.saveLastReadAyah(surah: 2, ayah: 255, page: 42);
+
+    expect(await storage.loadLastReadAyah(), (2, 255, 42));
+  });
+
   test('persists Quran display settings', () async {
     await storage.saveQuranFontSize(34);
     await storage.saveQuranLineHeight(1.9);
@@ -86,7 +92,7 @@ void main() {
       method: 4,
     );
 
-    expect(await storage.loadLocation(), (21.3891, 39.8579, 'Makkah'));
+    expect(await storage.loadLocation(), (21.3891, 39.8579, 'Makkah, Saudi Arabia'));
     expect(await storage.loadPrayerCity(), ('Saudi Arabia', 'Makkah', 4));
   });
 

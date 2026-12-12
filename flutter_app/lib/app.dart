@@ -6,27 +6,21 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/app_routes.dart';
 import 'services/locale_controller.dart';
 import 'services/notification_service.dart';
-import 'services/root_tab_navigation.dart';
 import 'theme/app_theme.dart';
 
 class RootShell extends StatefulWidget {
-  const RootShell({super.key});
+  const RootShell({super.key, required this.child});
+
+  final Widget child;
 
   @override
   State<RootShell> createState() => _RootShellState();
 }
 
 class _RootShellState extends State<RootShell> {
-  late final CupertinoTabController _controller;
-  late final ValueNotifier<int> _materialIndex;
-
-  bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
-
   @override
   void initState() {
     super.initState();
-    _controller = CupertinoTabController();
-    _materialIndex = ValueNotifier<int>(0);
     NotificationService.lastPayload.addListener(_handleNotificationPayload);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _showOpeningDedication();
@@ -38,6 +32,9 @@ class _RootShellState extends State<RootShell> {
 
   Future<void> _showOpeningDedication() async {
     if (_openingDedicationShown || !mounted) return;
+    final navigatorContext =
+        AppRoutes.navigatorKey.currentState?.overlay?.context;
+    if (navigatorContext == null) return;
     _openingDedicationShown = true;
 
     final isArabic = LocaleController.isArabic;
@@ -50,8 +47,36 @@ class _RootShellState extends State<RootShell> {
         ? 'إلى والد زوجتي العزيز، وأمير قلبها،\n\nأهديك هذه الكلمات المتواضعة تقديرًا لمقامك، واحترامًا لشخصك الكريم، وامتنانًا للمكانة العزيزة التي تحملها في قلوبنا.\n\nلك مني خالص التقدير وصادق الدعاء؛ أسأل الله أن يبارك في عمرك وصحتك، وأن يجزيك خير الجزاء، ويديم عليك السكينة والرضا، ويحفظ لك من تحب.\n\nقد لا تفي الكلمات حقك، لكنها تحمل احترامًا صادقًا ومودةً خالصة.'
         : 'To my dear father-in-law, and the cherished father of my beloved,\n\nPlease accept this humble dedication as a sign of my respect for you and gratitude for the valued place you hold in our family.\n\nWith sincere appreciation and prayers, may Allah bless you with health, a long life filled with goodness, peace of heart, and the happiness of those you love.\n\nWords may never fully express my esteem, but these come with genuine respect and affection.';
 
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await showCupertinoDialog<void>(
+        context: navigatorContext,
+        barrierDismissible: false,
+        builder: (dialogContext) => CupertinoAlertDialog(
+          title: Text(isArabic ? 'إهداء وتقدير' : 'A Gift of Gratitude'),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SingleChildScrollView(
+              child: Text(
+                dedication,
+                textAlign: TextAlign.center,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+              ),
+            ),
+          ),
+          actions: [
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(isArabic ? 'الدخول إلى التطبيق' : 'Enter app'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     await material.showGeneralDialog<void>(
-      context: context,
+      context: navigatorContext,
       barrierDismissible: false,
       barrierLabel: isArabic ? 'إهداء وتقدير' : 'A Gift of Gratitude',
       barrierColor: const Color(0xE6000000),
@@ -70,7 +95,7 @@ class _RootShellState extends State<RootShell> {
                     child: Column(
                       children: [
                         const Icon(
-                          CupertinoIcons.gift_fill,
+                          material.Icons.card_giftcard,
                           color: mutedGold,
                           size: 38,
                         ),
@@ -120,7 +145,7 @@ class _RootShellState extends State<RootShell> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    CupertinoIcons.sparkles,
+                                    material.Icons.auto_awesome,
                                     color: gold,
                                     size: 22,
                                   ),
@@ -222,98 +247,20 @@ class _RootShellState extends State<RootShell> {
   void _handleNotificationPayload() {
     final payload = NotificationService.lastPayload.value;
     if (payload == null || !payload.startsWith('prayer:')) return;
-    if (mounted) {
-      _controller.index = 2;
-      _materialIndex.value = 2;
-    }
+    final navigator = AppRoutes.navigatorKey.currentState;
+    if (!mounted || navigator == null) return;
+    navigator.pushNamed(AppRoutes.prayer);
     NotificationService.clearLastPayload();
   }
 
   @override
   void dispose() {
     NotificationService.lastPayload.removeListener(_handleNotificationPayload);
-    _controller.dispose();
-    _materialIndex.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale>(
-      valueListenable: LocaleController.locale,
-      builder: (context, locale, _) {
-        final labels = locale.languageCode == 'ar'
-            ? const ['الرئيسية', 'القرآن', 'الصلاة', 'القبلة', 'المزيد']
-            : const ['Home', 'Quran', 'Prayer', 'Qibla', 'More'];
-        const icons = <IconData>[
-          CupertinoIcons.house,
-          CupertinoIcons.book,
-          CupertinoIcons.time,
-          CupertinoIcons.compass,
-          CupertinoIcons.ellipsis_circle,
-        ];
-        const tabKeys = ['home-tab', 'quran-tab', 'prayer-tab', 'qibla-tab', 'more-tab'];
-
-        if (!_isIOS) {
-          return RootTabNavigation(
-            controller: _controller,
-            materialIndex: _materialIndex,
-            child: ValueListenableBuilder<int>(
-              valueListenable: _materialIndex,
-              builder: (context, selectedIndex, _) => material.Scaffold(
-                body: IndexedStack(
-                  index: selectedIndex,
-                  children: List<Widget>.generate(
-                    AppRoutes.tabRoutes.length,
-                    AppRoutes.tabScreenForIndex,
-                  ),
-                ),
-                bottomNavigationBar: material.NavigationBar(
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: (index) {
-                    _controller.index = index;
-                    _materialIndex.value = index;
-                  },
-                  destinations: List<material.NavigationDestination>.generate(
-                    labels.length,
-                    (index) => material.NavigationDestination(
-                      key: ValueKey(tabKeys[index]),
-                      icon: Icon(icons[index]),
-                      label: labels[index],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-
-        return RootTabNavigation(
-          controller: _controller,
-          materialIndex: _materialIndex,
-          child: CupertinoTabScaffold(
-            controller: _controller,
-            tabBar: CupertinoTabBar(
-              items: List<BottomNavigationBarItem>.generate(
-                labels.length,
-                (index) => BottomNavigationBarItem(
-                  icon: KeyedSubtree(
-                    key: ValueKey(tabKeys[index]),
-                    child: Icon(icons[index]),
-                  ),
-                  label: labels[index],
-                ),
-              ),
-            ),
-            tabBuilder: (context, index) => CupertinoTabView(
-              builder: (_) => AppRoutes.tabScreenForIndex(index),
-              onGenerateRoute: AppRoutes.onGenerateRoute,
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => widget.child;
 }
 
 class SalawatQuranApp extends StatelessWidget {
@@ -330,6 +277,15 @@ class SalawatQuranApp extends StatelessWidget {
             title: locale.languageCode == 'ar' ? 'صلوات' : 'Salawat',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.data,
+            builder: (context, child) => RootShell(
+              child: IconTheme(
+                data: IconThemeData(
+                  color: AppTheme.iconTint.resolveFrom(context),
+                  size: 22,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
             locale: locale,
             localizationsDelegates: const [
               GlobalCupertinoLocalizations.delegate,
@@ -337,8 +293,9 @@ class SalawatQuranApp extends StatelessWidget {
               GlobalMaterialLocalizations.delegate,
             ],
             supportedLocales: const [Locale('ar'), Locale('en')],
+            navigatorKey: AppRoutes.navigatorKey,
+            initialRoute: AppRoutes.home,
             onGenerateRoute: AppRoutes.onGenerateRoute,
-            home: const RootShell(),
           );
         }
 
@@ -348,6 +305,28 @@ class SalawatQuranApp extends StatelessWidget {
           theme: AppTheme.materialData,
           darkTheme: AppTheme.materialDarkData,
           themeMode: material.ThemeMode.system,
+          // Bridge Material brightness and the shared Salawat palette for the few
+          // Cupertino primitives used only for platform-neutral decoration.
+          builder: (context, child) {
+            final isDark =
+                material.Theme.of(context).brightness == material.Brightness.dark;
+            return RootShell(
+              child: CupertinoTheme(
+                data: AppTheme.data.copyWith(
+                  brightness: isDark ? Brightness.dark : Brightness.light,
+                ),
+                child: IconTheme(
+                  data: IconThemeData(
+                    color: isDark
+                        ? const Color(0xFFD8C18A)
+                        : AppTheme.deepEmerald,
+                    size: 22,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+            );
+          },
           locale: locale,
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
@@ -355,8 +334,9 @@ class SalawatQuranApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('ar'), Locale('en')],
+          navigatorKey: AppRoutes.navigatorKey,
+          initialRoute: AppRoutes.home,
           onGenerateRoute: AppRoutes.onGenerateRoute,
-          home: const RootShell(),
         );
       },
     );

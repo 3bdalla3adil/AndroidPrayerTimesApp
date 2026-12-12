@@ -1,9 +1,99 @@
 #!/usr/bin/env bash
 set -e
 
-# 1. Generate the android project
-flutter create --platforms=android .
+# 1. Generate the Android project with the same package used by applicationId.
+flutter create --org com.salawat_quran --project-name salawat_quran --platforms=android .
 
+# Flutter defaults to com.example when --org is omitted. That creates a
+# MainActivity class that does not match the applicationId set below, causing
+# Android to fail when it tries to launch the app's .MainActivity entry point.
+MAIN_ACTIVITY="$(find android/app/src/main -name MainActivity.kt -print -quit)"
+if [ -z "$MAIN_ACTIVITY" ]; then
+  echo "ERROR: Flutter did not generate MainActivity.kt"
+  exit 1
+fi
+if ! grep -Fqx 'package com.salawat_quran.salawat_quran' "$MAIN_ACTIVITY"; then
+  echo "ERROR: MainActivity package does not match com.salawat_quran.salawat_quran"
+  cat "$MAIN_ACTIVITY"
+  exit 1
+fi
+echo "Verified Android launcher activity package: com.salawat_quran.salawat_quran"
+
+# compileSdk only affects APIs available at build time; runtime target behavior is
+# intentionally left unchanged.
+python3 - <<'PY'
+from pathlib import Path
+import re
+
+candidates = (Path("android/app/build.gradle"), Path("android/app/build.gradle.kts"))
+for path in candidates:
+    if not path.exists():
+        continue
+    source = path.read_text()
+    if path.name.endswith(".kts"):
+        if re.search(r"(?m)^\s*compileSdk\s*=", source):
+            source = re.sub(r"(?m)^(\s*compileSdk\s*=).*?$", r"\g<1> 36", source, count=1)
+        else:
+            source = re.sub(r"(?m)^(\s*android\s*\{)", r"\1\n    compileSdk = 36", source, count=1)
+    else:
+        if re.search(r"(?m)^\s*compileSdkVersion\s+", source):
+            source = re.sub(r"(?m)^(\s*compileSdkVersion\s+).*?$", r"\g<1>36", source, count=1)
+        elif re.search(r"(?m)^\s*compileSdk\s+", source):
+            source = re.sub(r"(?m)^(\s*compileSdk\s+).*?$", r"\g<1>36", source, count=1)
+        else:
+            source = re.sub(r"(?m)^(\s*android\s*\{)", r"\1\n    compileSdkVersion 36", source, count=1)
+    path.write_text(source)
+    if not re.search(r"(?m)^\s*(?:compileSdkVersion\s+36|compileSdk\s*(?:=\s*)36)\s*$", source):
+        raise SystemExit(f"Failed to set compileSdk 36 in {path}")
+    print(f"Configured compileSdk 36 in {path}")
+    break
+else:
+    raise SystemExit("No generated Android app Gradle file found")
+PY
+
+# Use the same Android namespace as the native widget provider package so the
+# generated R class resolves from Kotlin regardless of Flutter's default org.
+python3 - <<'PY'
+from pathlib import Path
+
+namespace = "com.salawat_quran.salawat_quran"
+for name in ("android/app/build.gradle.kts", "android/app/build.gradle"):
+    path = Path(name)
+    if not path.exists():
+        continue
+    lines = path.read_text().splitlines()
+    is_kts = name.endswith('.kts')
+    namespace_line = f'    namespace = "{namespace}"' if is_kts else f'    namespace "{namespace}"'
+    application_id_line = f'        applicationId = "{namespace}"' if is_kts else f'        applicationId "{namespace}"'
+    has_namespace = False
+    has_application_id = False
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith('namespace ') or stripped.startswith('namespace ='):
+            lines[index] = namespace_line
+            has_namespace = True
+        if stripped.startswith('applicationId ') or stripped.startswith('applicationId ='):
+            lines[index] = application_id_line
+            has_application_id = True
+    if not has_namespace:
+        android_index = next((i for i, line in enumerate(lines) if line.strip() == 'android {'), None)
+        if android_index is None:
+            raise SystemExit(f'No android block found in {name}')
+        lines.insert(android_index + 1, namespace_line)
+    if not has_application_id:
+        config_index = next((i for i, line in enumerate(lines) if line.strip() == 'defaultConfig {'), None)
+        if config_index is None:
+            raise SystemExit(f'No defaultConfig block found in {name}')
+        lines.insert(config_index + 1, application_id_line)
+    path.write_text('\n'.join(lines) + '\n')
+    print(f'Configured Android namespace and applicationId: {namespace}')
+    break
+else:
+    raise SystemExit('No Android app Gradle file found')
+PY
+
+# Gradle hooks here: newer Android Gradle Plugin versions changed the legacy
+# compileSdkVersion API and can fail during plugin evaluation.
 # 2. Enable core library desugaring required by flutter_local_notifications
 GRADLE_FILE="android/app/build.gradle"
 KTS_FILE="android/app/build.gradle.kts"
@@ -108,10 +198,11 @@ cp -f assets/audio/azan.mp3 android/app/src/main/res/raw/azan.mp3
 cp -f assets/audio/azan_madinah.mp3 android/app/src/main/res/raw/azan_madinah.mp3
 cp -f assets/audio/azan_dubai.mp3 android/app/src/main/res/raw/azan_dubai.mp3
 cp -f assets/audio/azan_fajr_madinah.mp3 android/app/src/main/res/raw/azan_fajr_madinah.mp3
+cp -f assets/audio/azan_fajr_makkah.mp3 android/app/src/main/res/raw/azan_fajr_makkah.mp3
 cat > android/app/src/main/res/raw/keep.xml <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/azan,@raw/azan_madinah,@raw/azan_dubai,@raw/azan_fajr_madinah" />
+    tools:keep="@raw/azan,@raw/azan_madinah,@raw/azan_dubai,@raw/azan_fajr_madinah,@raw/azan_fajr_makkah" />
 XML
 
 # 3. Add runtime permissions required by prayer, Qibla, notifications and exact scheduling.
