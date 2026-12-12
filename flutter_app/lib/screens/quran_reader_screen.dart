@@ -2028,7 +2028,16 @@ class _MushafNavigationStrip extends StatelessWidget {
         Expanded(child: _pill(arabic ? 'الجزء $juz' : 'Juz $juz', border, foreground)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text(_arabicNumber(page), style: TextStyle(fontSize: 19, color: foreground)),
+          // Keep the page numeral isolated from the surrounding RTL layout.
+          // Otherwise Flutter's bidi algorithm can visually reorder it.
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              _arabicNumber(page),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 19, color: foreground),
+            ),
+          ),
         ),
         Expanded(
           child: AdaptiveButton(
@@ -2118,12 +2127,18 @@ class _OrnamentalPageNumber extends StatelessWidget {
             border: Border.all(color: divider, width: 1),
             borderRadius: BorderRadius.circular(24),
           ),
-          child: Text(
-            _arabicNumber(page),
-            style: TextStyle(
-              fontFamily: kQuranFont,
-              fontSize: 20,
-              color: color,
+          // The footer is inside an RTL Mushaf page. Isolate the page
+          // number so multi-digit values remain in their natural order.
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              _arabicNumber(page),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: kQuranFont,
+                fontSize: 20,
+                color: color,
+              ),
             ),
           ),
         ),
