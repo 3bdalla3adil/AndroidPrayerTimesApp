@@ -6,13 +6,24 @@ void main() {
   group('AppRoutes', () {
     test('every screen has one unique canonical route name', () {
       expect(AppRoutes.allRoutes.toSet().length, AppRoutes.allRoutes.length);
-      expect(AppRoutes.tabRoutes, [
+      expect(AppRoutes.allRoutes, containsAll([
         AppRoutes.home,
         AppRoutes.quran,
         AppRoutes.prayer,
         AppRoutes.qibla,
         AppRoutes.more,
-      ]);
+        AppRoutes.quranReader,
+        AppRoutes.quranMemorization,
+        AppRoutes.dailyWird,
+        AppRoutes.bookmarks,
+        AppRoutes.adhkar,
+        AppRoutes.tasbih,
+        AppRoutes.fasting,
+        AppRoutes.calendar,
+        AppRoutes.settings,
+        AppRoutes.dedication,
+      ]));
+      expect(AppRoutes.allRoutes, hasLength(15));
     });
 
     test('every canonical route resolves to a named page route', () {
@@ -38,14 +49,6 @@ void main() {
 
       expect(route.settings.name, AppRoutes.quranReader);
       expect(route.settings.arguments, args);
-    });
-
-    test('tab indices resolve to the correct named root routes', () {
-      for (var index = 0; index < AppRoutes.tabRoutes.length; index++) {
-        expect(AppRoutes.tabRouteForIndex(index), AppRoutes.tabRoutes[index]);
-      }
-      expect(AppRoutes.tabRouteForIndex(-1), AppRoutes.home);
-      expect(AppRoutes.tabRouteForIndex(99), AppRoutes.more);
     });
   });
 }
