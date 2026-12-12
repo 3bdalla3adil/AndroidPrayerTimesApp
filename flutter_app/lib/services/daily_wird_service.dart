@@ -39,7 +39,7 @@ class DailyWirdPlan {
 
   int get totalAyahs => _global(end) - _global(start) + 1;
   int get completedAyahs =>
-      completed ? totalAyahs : readAyahGlobals.toSet().length.clamp(0, totalAyahs);
+      completed ? totalAyahs : readAyahGlobals.toSet().length.clamp(0, totalAyahs).toInt();
   double get fraction => totalAyahs == 0 ? 0 : completedAyahs / totalAyahs;
 
   static int _global(WirdPosition p) {
