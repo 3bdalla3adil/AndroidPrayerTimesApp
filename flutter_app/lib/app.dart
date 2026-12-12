@@ -7,10 +7,11 @@ import 'services/app_routes.dart';
 import 'services/locale_controller.dart';
 import 'services/notification_service.dart';
 import 'theme/app_theme.dart';
-import 'screens/home_screen.dart';
 
 class RootShell extends StatefulWidget {
-  const RootShell({super.key});
+  const RootShell({super.key, required this.child});
+
+  final Widget child;
 
   @override
   State<RootShell> createState() => _RootShellState();
@@ -31,6 +32,9 @@ class _RootShellState extends State<RootShell> {
 
   Future<void> _showOpeningDedication() async {
     if (_openingDedicationShown || !mounted) return;
+    final navigatorContext =
+        AppRoutes.navigatorKey.currentState?.overlay?.context;
+    if (navigatorContext == null) return;
     _openingDedicationShown = true;
 
     final isArabic = LocaleController.isArabic;
@@ -45,7 +49,7 @@ class _RootShellState extends State<RootShell> {
 
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       await showCupertinoDialog<void>(
-        context: context,
+        context: navigatorContext,
         barrierDismissible: false,
         builder: (dialogContext) => CupertinoAlertDialog(
           title: Text(isArabic ? 'إهداء وتقدير' : 'A Gift of Gratitude'),
@@ -243,7 +247,9 @@ class _RootShellState extends State<RootShell> {
   void _handleNotificationPayload() {
     final payload = NotificationService.lastPayload.value;
     if (payload == null || !payload.startsWith('prayer:')) return;
-    if (mounted) Navigator.of(context).pushNamed(AppRoutes.prayer);
+    final navigator = AppRoutes.navigatorKey.currentState;
+    if (!mounted || navigator == null) return;
+    navigator.pushNamed(AppRoutes.prayer);
     NotificationService.clearLastPayload();
   }
 
@@ -254,7 +260,7 @@ class _RootShellState extends State<RootShell> {
   }
 
   @override
-  Widget build(BuildContext context) => const HomeScreen();
+  Widget build(BuildContext context) => widget.child;
 }
 
 class SalawatQuranApp extends StatelessWidget {
@@ -271,12 +277,14 @@ class SalawatQuranApp extends StatelessWidget {
             title: locale.languageCode == 'ar' ? 'صلوات' : 'Salawat',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.data,
-            builder: (context, child) => IconTheme(
-              data: IconThemeData(
-                color: AppTheme.iconTint.resolveFrom(context),
-                size: 22,
+            builder: (context, child) => RootShell(
+              child: IconTheme(
+                data: IconThemeData(
+                  color: AppTheme.iconTint.resolveFrom(context),
+                  size: 22,
+                ),
+                child: child ?? const SizedBox.shrink(),
               ),
-              child: child ?? const SizedBox.shrink(),
             ),
             locale: locale,
             localizationsDelegates: const [
@@ -285,8 +293,9 @@ class SalawatQuranApp extends StatelessWidget {
               GlobalMaterialLocalizations.delegate,
             ],
             supportedLocales: const [Locale('ar'), Locale('en')],
+            navigatorKey: AppRoutes.navigatorKey,
+            initialRoute: AppRoutes.home,
             onGenerateRoute: AppRoutes.onGenerateRoute,
-            home: const RootShell(),
           );
         }
 
@@ -301,7 +310,8 @@ class SalawatQuranApp extends StatelessWidget {
           builder: (context, child) {
             final isDark =
                 material.Theme.of(context).brightness == material.Brightness.dark;
-            return CupertinoTheme(
+            return RootShell(
+              child: CupertinoTheme(
               data: AppTheme.data.copyWith(
                 brightness: isDark ? Brightness.dark : Brightness.light,
               ),
@@ -314,6 +324,7 @@ class SalawatQuranApp extends StatelessWidget {
                 ),
                 child: child ?? const SizedBox.shrink(),
               ),
+              ),
             );
           },
           locale: locale,
@@ -323,8 +334,9 @@ class SalawatQuranApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: const [Locale('ar'), Locale('en')],
-          onGenerateRoute: AppRoutes.onGenerateRoute,
-          home: const RootShell(),
+            navigatorKey: AppRoutes.navigatorKey,
+            initialRoute: AppRoutes.home,
+            onGenerateRoute: AppRoutes.onGenerateRoute,
         );
       },
     );
