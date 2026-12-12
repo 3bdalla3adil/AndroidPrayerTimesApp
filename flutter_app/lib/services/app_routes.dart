@@ -39,70 +39,45 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const dedication = '/dedication';
 
-  static const tabRoutes = <String>[home, quran, prayer, qibla, more];
-  static const allRoutes = <String>[
-    ...tabRoutes,
-    quranReader,
-    quranMemorization,
-    dailyWird,
-    bookmarks,
-    adhkar,
-    tasbih,
-    fasting,
-    calendar,
-    settings,
-    dedication,
-  ];
+  /// One canonical route name and screen factory for every app screen.
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
 
-  static String tabRouteForIndex(int index) =>
-      tabRoutes[index.clamp(0, tabRoutes.length - 1).toInt()];
+  static final Map<String, Widget Function(Object?)> _screenBuilders = {
+    home: (_) => const HomeScreen(),
+    quran: (_) => const QuranScreen(),
+    prayer: (_) => const PrayerScreen(),
+    qibla: (_) => const QiblaScreen(),
+    more: (_) => const MoreScreen(),
+    quranReader: (arguments) {
+      final reader = arguments is QuranReaderRouteArgs
+          ? arguments
+          : const QuranReaderRouteArgs(surahNumber: 1);
+      return QuranReaderScreen(
+        surahNumber: reader.surahNumber,
+        startingAyah: reader.startingAyah,
+        startingPage: reader.startingPage,
+      );
+    },
+    quranMemorization: (_) => const QuranMemorizationScreen(),
+    dailyWird: (_) => const DailyWirdScreen(),
+    bookmarks: (_) => const BookmarksScreen(),
+    adhkar: (_) => const AdhkarScreen(),
+    tasbih: (_) => const TasbihScreen(),
+    fasting: (_) => const FastingScreen(),
+    calendar: (_) => const CalendarScreen(),
+    settings: (_) => const SettingsScreen(),
+    dedication: (_) => const DedicationScreen(),
+  };
 
-  static Widget tabScreenForIndex(int index) =>
-      screenForRoute(tabRouteForIndex(index));
+  static List<String> get allRoutes =>
+      List<String>.unmodifiable(_screenBuilders.keys);
 
   static Widget screenForRoute(String route, {Object? arguments}) {
-    switch (route) {
-      case quran:
-        return const QuranScreen();
-      case prayer:
-        return const PrayerScreen();
-      case qibla:
-        return const QiblaScreen();
-      case more:
-        return const MoreScreen();
-      case quranReader:
-        final args = arguments;
-        final reader = args is QuranReaderRouteArgs
-            ? args
-            : const QuranReaderRouteArgs(surahNumber: 1);
-        return QuranReaderScreen(
-          surahNumber: reader.surahNumber,
-          startingAyah: reader.startingAyah,
-          startingPage: reader.startingPage,
-        );
-      case quranMemorization:
-        return const QuranMemorizationScreen();
-      case dailyWird:
-        return const DailyWirdScreen();
-      case bookmarks:
-        return const BookmarksScreen();
-      case adhkar:
-        return const AdhkarScreen();
-      case tasbih:
-        return const TasbihScreen();
-      case fasting:
-        return const FastingScreen();
-      case calendar:
-        return const CalendarScreen();
-      case settings:
-        return const SettingsScreen();
-      case dedication:
-        return const DedicationScreen();
-      case home:
-        return const HomeScreen();
-      default:
-        return _UnknownRouteScreen(route: route);
-    }
+    final screenBuilder = _screenBuilders[route];
+    return screenBuilder == null
+        ? _UnknownRouteScreen(route: route)
+        : screenBuilder(arguments);
   }
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
