@@ -125,7 +125,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   Timer? _chromeVisibilityTimer;
   bool _autoScrollEnabled = false;
   int _autoScrollGeneration = 0;
-  double _autoScrollSecondsPerPage = 30;
+  double _autoScrollSecondsPerPage = 90;
   bool _ayahToolbarEnabled = true;
   OverlayEntry? _ayahActionOverlay;
   bool _tajweedMode = false;
@@ -1132,6 +1132,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   void _removeAyahToolbar() { _ayahActionOverlay?.remove(); _ayahActionOverlay = null; }
 
+  void _changeAutoScrollSpeed(double delta) {
+    final next = (_autoScrollSecondsPerPage + delta).clamp(30.0, 180.0);
+    if (next == _autoScrollSecondsPerPage) return;
+    setState(() => _autoScrollSecondsPerPage = next);
+    unawaited(_settingsService.saveAutoScrollSecondsPerPage(next));
+  }
+
   void _toggleAutoScroll() {
     if (_autoScrollEnabled) {
       _stopAutoScroll(interruptAnimation: true);
@@ -1477,6 +1484,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                       )
                     : _ReaderBottomBar(
                         isPlaying: _isRecitationPlaying, autoScrollEnabled: _autoScrollEnabled,
+                        autoScrollSecondsPerPage: _autoScrollSecondsPerPage,
+                        onDecreaseAutoScroll: () => _changeAutoScrollSpeed(-15),
+                        onIncreaseAutoScroll: () => _changeAutoScrollSpeed(15),
                         onPrevious: () => _scrollToPage(_readerPage - 1),
                         onNext: () => _scrollToPage(_readerPage + 1),
                         onJump: _openNavigator, onPlayPause: _toggleRecitation, onAutoScroll: _toggleAutoScroll,
@@ -1582,8 +1592,10 @@ class _AyahActionButton extends StatelessWidget {
 }
 
 class _ReaderBottomBar extends StatelessWidget {
-  const _ReaderBottomBar({required this.isPlaying, required this.autoScrollEnabled, required this.onPrevious, required this.onNext, required this.onJump, required this.onPlayPause, required this.onAutoScroll, required this.onChooseReciter, required this.onSearch, required this.onBookmark, required this.onSettings});
+  const _ReaderBottomBar({required this.isPlaying, required this.autoScrollEnabled, required this.autoScrollSecondsPerPage, required this.onDecreaseAutoScroll, required this.onIncreaseAutoScroll, required this.onPrevious, required this.onNext, required this.onJump, required this.onPlayPause, required this.onAutoScroll, required this.onChooseReciter, required this.onSearch, required this.onBookmark, required this.onSettings});
   final bool isPlaying, autoScrollEnabled;
+  final double autoScrollSecondsPerPage;
+  final VoidCallback onDecreaseAutoScroll, onIncreaseAutoScroll;
   final VoidCallback onPrevious, onNext, onJump, onPlayPause, onAutoScroll, onChooseReciter, onSearch, onBookmark, onSettings;
   @override
   Widget build(BuildContext context) {
@@ -1616,7 +1628,13 @@ class _ReaderBottomBar extends StatelessWidget {
             _item(context, CupertinoIcons.chevron_up, ar ? 'السابق' : 'Previous', onPrevious),
             _item(context, CupertinoIcons.chevron_down, ar ? 'التالي' : 'Next', onNext),
             _item(context, CupertinoIcons.list_number, ar ? 'انتقال' : 'Go to', onJump),
-            _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.speedometer, ar ? 'تلقائي' : 'Auto', onAutoScroll, active: autoScrollEnabled),
+            _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.play_fill, ar ? 'تمرير' : 'Scroll', onAutoScroll, active: autoScrollEnabled),
+            _speedControl(context, CupertinoIcons.minus, onDecreaseAutoScroll),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text('${autoScrollSecondsPerPage.round()}s/page', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: CupertinoColors.label.resolveFrom(context))),
+            ),
+            _speedControl(context, CupertinoIcons.plus, onIncreaseAutoScroll),
             _item(context, isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, ar ? 'استمع' : 'Listen', onPlayPause, active: isPlaying),
             _item(context, CupertinoIcons.person_crop_circle, ar ? 'القارئ' : 'Reciter', onChooseReciter),
             _item(context, CupertinoIcons.search, ar ? 'بحث' : 'Search', onSearch),
@@ -1625,6 +1643,15 @@ class _ReaderBottomBar extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _speedControl(BuildContext context, IconData icon, VoidCallback action) {
+    return AdaptiveButton(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(36, 48),
+      onPressed: action,
+      child: Icon(icon, size: 19, color: CupertinoColors.label.resolveFrom(context)),
     );
   }
 
