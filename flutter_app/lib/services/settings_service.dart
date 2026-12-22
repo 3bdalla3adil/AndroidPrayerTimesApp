@@ -40,7 +40,7 @@ final class SettingsService {
       showTranslation: values[2] as bool,
       darkPage: values[3] as bool,
       autoScrollSecondsPerPage:
-          (values[4] as double).clamp(10, 60).toDouble(),
+          (values[4] as double).clamp(30, 180).toDouble(),
       ayahToolbarEnabled: values[5] as bool,
     );
   }
@@ -59,7 +59,7 @@ final class SettingsService {
 
   Future<void> saveAutoScrollSecondsPerPage(double value) =>
       _storage.saveQuranAutoScrollSecondsPerPage(
-        value.clamp(10, 60).toDouble(),
+        value.clamp(30, 180).toDouble(),
       );
 
   Future<void> saveAyahToolbarEnabled(bool enabled) =>
