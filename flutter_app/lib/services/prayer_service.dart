@@ -13,7 +13,17 @@ class PrayerService {
 
   final StorageService storage;
 
-  static Future<void> initialize() async {
+  static Future<void>? _timezoneInitialization;
+
+  /// Initializes the timezone before any code reads [tz.local].
+  ///
+  /// The cached future also prevents concurrent cold-start requests from
+  /// racing each other while the platform timezone plugin is responding.
+  static Future<void> initialize() {
+    return _timezoneInitialization ??= _initializeTimezone();
+  }
+
+  static Future<void> _initializeTimezone() async {
     tz_data.initializeTimeZones();
     final info = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(info.identifier));
@@ -90,6 +100,7 @@ class PrayerService {
     DateTime date, {
     bool refreshLocation = false,
   }) async {
+    await initialize();
     final (lat, lon, method) =
         await _locationAndMethod(refreshLocation: refreshLocation);
 
@@ -130,7 +141,10 @@ class PrayerService {
     ];
   }
 
-  Future<List<PrayerEntry>> today({bool refreshLocation = false}) {
+  Future<List<PrayerEntry>> today({bool refreshLocation = false}) async {
+    // Await timezone setup before touching tz.local. Startup initialization
+    // runs in the background, so the first screen can otherwise win this race.
+    await initialize();
     return forDate(
       tz.TZDateTime.now(tz.local),
       refreshLocation: refreshLocation,
