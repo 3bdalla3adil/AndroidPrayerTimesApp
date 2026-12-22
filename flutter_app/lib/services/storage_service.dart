@@ -184,11 +184,11 @@ class StorageService {
   Future<bool> loadQuranDarkPage() async =>
       await prefs.getBool(_quranDarkPage) ?? false;
   Future<double> loadQuranAutoScrollSecondsPerPage() async =>
-      await prefs.getDouble(_quranAutoScrollSecondsPerPage) ?? 30;
+      await prefs.getDouble(_quranAutoScrollSecondsPerPage) ?? 90;
   Future<void> saveQuranAutoScrollSecondsPerPage(double value) =>
       prefs.setDouble(
         _quranAutoScrollSecondsPerPage,
-        value.clamp(10, 60).toDouble(),
+        value.clamp(30, 180).toDouble(),
       );
 
   Future<bool> loadQuranAyahToolbarEnabled() async =>
