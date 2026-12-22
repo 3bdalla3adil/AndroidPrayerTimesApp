@@ -1336,9 +1336,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                       : 'Auto-scroll speed: ${_autoScrollSecondsPerPage.round()} seconds per page',
                 ),
                 AdaptiveSlider(
-                  min: 10,
-                  max: 60,
-                  divisions: 10,
+                  min: 30,
+                  max: 180,
+                  divisions: 15,
                   value: _autoScrollSecondsPerPage,
                   onChanged: updateAutoScrollSpeed,
                 ),
