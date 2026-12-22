@@ -1720,6 +1720,13 @@ class _MushafPageState extends State<_MushafPage> {
         _longPressTimers.remove(key)?.cancel();
         _longPressTriggered.remove(key);
         _pressPositions[key] = details.globalPosition;
+
+        // Select and recolor the ayah as soon as the user touches it.
+        // Do not wait for a long press or for the gesture to time out.
+        widget.onAyahTap(verse);
+
+        // Keep the long-press gesture exclusively for opening the action
+        // toolbar; it must not be required for the normal selection state.
         _longPressTimers[key] = Timer(
           kLongPressTimeout,
           () {
@@ -1734,8 +1741,7 @@ class _MushafPageState extends State<_MushafPage> {
       ..onTap = () {
         _longPressTimers.remove(key)?.cancel();
         _pressPositions.remove(key);
-        if (_longPressTriggered.remove(key)) return;
-        widget.onAyahTap(verse);
+        _longPressTriggered.remove(key);
       }
       ..onTapCancel = () {
         _longPressTimers.remove(key)?.cancel();
