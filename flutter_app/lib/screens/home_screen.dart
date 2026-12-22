@@ -586,41 +586,111 @@ class _HomeScreenState extends State<HomeScreen> {
 
 }
 
+class _HomeSectionLabel extends StatelessWidget {
+  const _HomeSectionLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: CupertinoColors.secondaryLabel,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+}
+
 class _NextPrayer extends StatelessWidget {
   const _NextPrayer({required this.prayer, required this.now});
-  final PrayerEntry prayer; final DateTime now;
-  @override Widget build(BuildContext context) {
-    final d = prayer.time.difference(now);
-    final c = d.isNegative ? '00:00:00' :
-      '${d.inHours.toString().padLeft(2, '0')}:${(d.inMinutes%60).toString().padLeft(2,'0')}:${(d.inSeconds%60).toString().padLeft(2,'0')}';
+
+  final PrayerEntry prayer;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = prayer.time.difference(now);
+    final countdown = remaining.isNegative
+        ? '00:00:00'
+        : '${remaining.inHours.toString().padLeft(2, '0')}:'
+          '${(remaining.inMinutes % 60).toString().padLeft(2, '0')}:'
+          '${(remaining.inSeconds % 60).toString().padLeft(2, '0')}';
+
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.emerald, AppTheme.deepEmerald],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.antiqueGold.withValues(alpha: .55)),
-        boxShadow: [
-          BoxShadow(color: AppTheme.deepEmerald.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8)),
+        color: CupertinoColors.secondarySystemGroupedBackground,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            LocaleController.isArabic ? 'الصلاة القادمة' : 'NEXT PRAYER',
+            style: const TextStyle(
+              color: CupertinoColors.secondaryLabel,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      LocaleController.isArabic ? prayer.arabicName : prayer.name,
+                      style: const TextStyle(
+                        color: CupertinoColors.label,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (LocaleController.isArabic)
+                      Text(prayer.name,
+                          style: const TextStyle(color: CupertinoColors.secondaryLabel)),
+                  ],
+                ),
+              ),
+              Text(
+                DateFormat('h:mm a').format(prayer.time),
+                style: const TextStyle(
+                  color: CupertinoColors.activeGreen,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(CupertinoIcons.clock, size: 14,
+                  color: CupertinoColors.secondaryLabel),
+              const SizedBox(width: 6),
+              Text(
+                LocaleController.isArabic ? 'متبقي $countdown' : '$countdown remaining',
+                style: const TextStyle(
+                  color: CupertinoColors.secondaryLabel,
+                  fontSize: 13,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
-      child: Column(children: [
-        Text(LocaleController.isArabic ? 'الصلاة القادمة' : 'NEXT PRAYER', style: const TextStyle(color: CupertinoColors.white, letterSpacing: 1.4)),
-        const SizedBox(height: 8),
-        Text(prayer.arabicName, textDirection: TextDirection.rtl,
-          style: const TextStyle(color: CupertinoColors.white, fontSize: 31, fontWeight: FontWeight.w700)),
-        Text(prayer.name, style: const TextStyle(color: CupertinoColors.white)),
-        const SizedBox(height: 8),
-        Text(DateFormat('h:mm a').format(prayer.time), style: const TextStyle(color: CupertinoColors.white, fontSize: 23, fontWeight: FontWeight.w700)),
-        Text(c, style: const TextStyle(color: CupertinoColors.white, fontSize: 17)),
-      ]),
     );
   }
 }
-
 
 class _HomeFeatureGrid extends StatelessWidget {
   const _HomeFeatureGrid({
