@@ -124,6 +124,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   bool _readerChromeVisible = true;
   Timer? _chromeVisibilityTimer;
   bool _autoScrollEnabled = false;
+  // Snapshot whether the current touch began during auto-scroll. The reader
+  // pauses on pointer-down, but ayah selection must still require a hold for
+  // that same touch sequence.
+  bool _ayahLongPressRequiredForCurrentTouch = false;
   int _autoScrollGeneration = 0;
   double _autoScrollSecondsPerPage = 90;
   bool _ayahToolbarEnabled = true;
@@ -420,6 +424,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     // Any direct touch inside the Mushaf reading surface gives control back
     // to the reader immediately. This includes tapping blank page space,
     // selecting an ayah, starting a swipe, and pinch gestures.
+    _ayahLongPressRequiredForCurrentTouch = _autoScrollEnabled;
     if (_autoScrollEnabled) {
       _stopAutoScroll(interruptAnimation: true);
     }
@@ -450,6 +455,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   void _handlePointerUp(PointerEvent event) {
     _activePointers.remove(event.pointer);
+    if (_activePointers.isEmpty) {
+      _ayahLongPressRequiredForCurrentTouch = false;
+    }
     if (_activePointers.length < 2) _initialPinchDistance = null;
   }
 
@@ -1435,6 +1443,8 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                               showTranslation: _showTranslation,
                               darkPage: _darkPage,
                               selectedAyahKey: _selectedAyahKey,
+                              requireLongPressForAyah: () =>
+                                  _ayahLongPressRequiredForCurrentTouch,
                               onAyahTap: _handleAyahTap,
                               onAyahLongPress: _handleAyahLongPress,
                             );
@@ -1711,6 +1721,7 @@ class _MushafPage extends StatefulWidget {
     required this.showTranslation,
     required this.darkPage,
     required this.selectedAyahKey,
+    required this.requireLongPressForAyah,
     required this.onAyahTap,
     required this.onAyahLongPress,
   });
@@ -1722,6 +1733,7 @@ class _MushafPage extends StatefulWidget {
   final bool showTranslation;
   final bool darkPage;
   final String? selectedAyahKey;
+  final bool Function() requireLongPressForAyah;
   final ValueChanged<Verse> onAyahTap;
   final void Function(Verse verse, Offset globalPosition) onAyahLongPress;
   @override
@@ -1733,6 +1745,7 @@ class _MushafPageState extends State<_MushafPage> {
   final Map<String, Timer> _longPressTimers = {};
   final Set<String> _longPressTriggered = <String>{};
   final Map<String, Offset> _pressPositions = {};
+  final Map<String, bool> _requireHoldForCurrentPress = {};
 
   @override
   void dispose() {
@@ -1742,6 +1755,7 @@ class _MushafPageState extends State<_MushafPage> {
     for (final timer in _longPressTimers.values) {
       timer.cancel();
     }
+    _requireHoldForCurrentPress.clear();
     super.dispose();
   }
 
@@ -1753,13 +1767,17 @@ class _MushafPageState extends State<_MushafPage> {
         _longPressTimers.remove(key)?.cancel();
         _longPressTriggered.remove(key);
         _pressPositions[key] = details.globalPosition;
+        final requireHold = widget.requireLongPressForAyah();
+        _requireHoldForCurrentPress[key] = requireHold;
 
-        // Select and recolor the ayah as soon as the user touches it.
-        // Do not wait for a long press or for the gesture to time out.
-        widget.onAyahTap(verse);
+        // During auto-scroll, a short tap only pauses scrolling. The ayah is
+        // selected/recolored only if the user keeps holding until the timer
+        // fires. Outside auto-scroll, retain immediate single-tap selection.
+        if (!requireHold) {
+          widget.onAyahTap(verse);
+        }
 
-        // Keep the long-press gesture exclusively for opening the action
-        // toolbar; it must not be required for the normal selection state.
+        // A sustained hold selects the ayah and opens its contextual actions.
         _longPressTimers[key] = Timer(
           kLongPressTimeout,
           () {
@@ -1775,10 +1793,12 @@ class _MushafPageState extends State<_MushafPage> {
         _longPressTimers.remove(key)?.cancel();
         _pressPositions.remove(key);
         _longPressTriggered.remove(key);
+        _requireHoldForCurrentPress.remove(key);
       }
       ..onTapCancel = () {
         _longPressTimers.remove(key)?.cancel();
         _pressPositions.remove(key);
+        _requireHoldForCurrentPress.remove(key);
       };
     _tapRecognizers[key] = recognizer;
     return recognizer;
