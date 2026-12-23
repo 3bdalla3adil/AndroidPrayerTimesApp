@@ -102,10 +102,11 @@ void main() {
     final storage = StorageService();
     await storage.saveQuranAutoScrollSecondsPerPage(42);
     expect(await storage.loadQuranAutoScrollSecondsPerPage(), 42);
+    // The reader exposes a supported range of 30–180 seconds per page.
     await storage.saveQuranAutoScrollSecondsPerPage(2);
-    expect(await storage.loadQuranAutoScrollSecondsPerPage(), 10);
-    await storage.saveQuranAutoScrollSecondsPerPage(90);
-    expect(await storage.loadQuranAutoScrollSecondsPerPage(), 60);
+    expect(await storage.loadQuranAutoScrollSecondsPerPage(), 30);
+    await storage.saveQuranAutoScrollSecondsPerPage(240);
+    expect(await storage.loadQuranAutoScrollSecondsPerPage(), 180);
   });
 
   test('ayah toolbar preference persists with enabled default', () async {
