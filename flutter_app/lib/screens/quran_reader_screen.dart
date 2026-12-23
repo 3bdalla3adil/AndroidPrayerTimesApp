@@ -417,6 +417,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   // Pinch zoom only activates while two pointers are down; normal vertical
   // scrolling stays in the scrollable's gesture arena.
   void _handlePointerDown(PointerDownEvent event) {
+    // Any direct touch inside the Mushaf reading surface gives control back
+    // to the reader immediately. This includes tapping blank page space,
+    // selecting an ayah, starting a swipe, and pinch gestures.
+    if (_autoScrollEnabled) {
+      _stopAutoScroll(interruptAnimation: true);
+    }
     _activePointers[event.pointer] = event.position;
     if (_activePointers.length == 2) {
       final points = _activePointers.values.toList(growable: false);
@@ -945,9 +951,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   }
 
   void _handleAyahTap(Verse verse) {
-    // A single tap marks the ayah immediately. Long press remains available
-    // for the contextual action toolbar.
-    if (_autoScrollEnabled) _stopAutoScroll(interruptAnimation: true);
+    // A single tap marks/recolors the ayah immediately. If auto-scroll was
+    // active, the reader-surface pointer handler has already paused it.
+    // Keep selection independent from playback/scroll state.
     setState(() => _selectedAyahKey = verse.id);
     unawaited(_storage.saveLastMarkedAyah(
       surah: verse.surahNumber,
@@ -960,7 +966,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   void _handleAyahLongPress(Verse verse, Offset globalPosition) {
     // Long press selects the verse and opens its contextual actions, when enabled.
-    if (_autoScrollEnabled) _stopAutoScroll(interruptAnimation: true);
+    // Any active auto-scroll was paused as soon as the finger touched the page.
     setState(() => _selectedAyahKey = verse.id);
     unawaited(_storage.saveLastMarkedAyah(
       surah: verse.surahNumber,
