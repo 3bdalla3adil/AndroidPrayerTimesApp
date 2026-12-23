@@ -31,11 +31,21 @@ class NextPrayerWidgetService {
   }
 
   Future<void> setEnabled(bool enabled) async {
+    // Settings can be opened before the fire-and-forget startup sequence has
+    // initialized HomeWidget's App Group. Always select the shared suite before
+    // writing so the Runner and WidgetKit extension see the same values.
+    await initialize();
     await _storage.saveNextPrayerWidgetEnabled(enabled);
     await HomeWidget.saveWidgetData<bool>('widget_enabled', enabled);
     if (enabled) {
       await refresh();
     } else {
+      // Clear the shared schedule as well as the flag. Otherwise old prayer
+      // records can survive a disable/enable cycle and appear in a stale widget.
+      await HomeWidget.saveWidgetData<String>('prayer_schedule', '[]');
+      await HomeWidget.saveWidgetData<String>(
+        'widget_locale', LocaleController.isArabic ? 'ar' : 'en',
+      );
       if (Platform.isIOS) {
         await _syncWatch(enabled: false, schedule: '[]');
       }
@@ -70,6 +80,9 @@ class NextPrayerWidgetService {
   Future<void> refresh() async {
     if (kIsWeb || !await _storage.loadNextPrayerWidgetEnabled()) return;
     try {
+      // Ensure writes always target group.com.salawat_quran, even when refresh
+      // is triggered before the background startup initializer has completed.
+      await initialize();
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final entries = <Map<String, Object>>[];
