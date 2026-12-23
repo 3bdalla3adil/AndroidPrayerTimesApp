@@ -342,14 +342,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  @override Widget build(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     if (defaultTargetPlatform != TargetPlatform.iOS) {
       return _buildMaterialHome(context);
     }
+
+    final arabic = LocaleController.isArabic;
     final next = _next;
+    final grouped = CupertinoColors.secondarySystemGroupedBackground;
+    final accent = CupertinoColors.activeGreen;
+
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Salawat'),
+        middle: Text(arabic ? 'صلوات' : 'Salawat'),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -359,7 +365,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: () => Navigator.of(context).pushNamed(AppRoutes.more),
               child: const Icon(CupertinoIcons.ellipsis_circle),
             ),
-            const SizedBox(width: 8),
             CupertinoButton(
               key: const ValueKey('refresh-home'),
               padding: EdgeInsets.zero,
@@ -374,129 +379,318 @@ class _HomeScreenState extends State<HomeScreen> {
           slivers: [
             CupertinoSliverRefreshControl(onRefresh: () => _load(refresh: true)),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
-              sliver: SliverList(delegate: SliverChildListDelegate([
-                _PremiumWelcomeBanner(
-                  date: DateFormat('EEEE, d MMMM y').format(_now),
-                  location: _location,
-                  arabic: LocaleController.isArabic,
-                ),
-                const SizedBox(height: 18),
-                if (_error != null) CupertinoListSection.insetGrouped(children: [
-                  CupertinoListTile(leading: const Icon(CupertinoIcons.exclamationmark_triangle),
-                    title: Text(LocaleController.isArabic ? 'مواقيت الصلاة غير متاحة' : 'Prayer times unavailable'), subtitle: Text(_error!)),
-                ]),
-                if (next != null) _NextPrayer(prayer: next, now: _now),
-                if (_wirdPlan != null) ...[
-                  _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
-                  const SizedBox(height: 22),
-                ],
-                Text(
-                  LocaleController.isArabic ? 'استكشف التطبيق' : 'Explore',
-                  style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                _HomeFeatureGrid(
-                  onQuran: _continueQuran,
-                  onPrayer: () => Navigator.of(context).pushNamed(AppRoutes.prayer),
-                  onTasbih: () => Navigator.of(context).pushNamed(AppRoutes.tasbih),
-                  onDuaa: () => Navigator.of(context).pushNamed(AppRoutes.adhkar),
-                  onQibla: () => Navigator.of(context).pushNamed(AppRoutes.qibla),
-                  onCalendar: () => Navigator.of(context).pushNamed(AppRoutes.calendar),
-                  onAthan: () => _toggle(!_reminders),
-                  onSettings: () => Navigator.of(context).pushNamed(AppRoutes.settings),
-                  remindersEnabled: _reminders,
-                ),
-                const SizedBox(height: 22),
-                CupertinoListSection.insetGrouped(children: [
-                  if (_prayers.isEmpty) CupertinoListTile(
-                    leading: Icon(CupertinoIcons.time), title: Text(LocaleController.isArabic ? 'مواقيت الصلاة' : 'Prayer times'),
-                    subtitle: Text('Load your location to calculate today\'s prayers.'),
-                  ) else for (final p in _prayers) CupertinoListTile(
-                    leading: const Icon(CupertinoIcons.time), title: Text(p.name),
-                    subtitle: Text(p.arabicName, textDirection: TextDirection.rtl),
-                    trailing: Text(DateFormat('h:mm a').format(p.time)),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  Text(
+                    arabic ? 'السلام عليكم' : 'Assalamu Alaikum',
+                    style: const TextStyle(
+                      fontSize: 27,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.5,
+                    ),
                   ),
-                ]),
-                CupertinoListSection.insetGrouped(children: [
-                  CupertinoListTile(
-                    leading: const Icon(CupertinoIcons.book), title: Text(LocaleController.isArabic ? 'متابعة القراءة' : 'Continue Quran'),
-                    subtitle: Text(LocaleController.isArabic ? 'المصحف دون إنترنت' : 'Offline Mushaf'), trailing: const CupertinoListTileChevron(),
-                    onTap: _continueQuran,
+                  const SizedBox(height: 5),
+                  Text(
+                    DateFormat('EEEE, d MMMM y').format(_now),
+                    style: const TextStyle(
+                      color: CupertinoColors.secondaryLabel,
+                      fontSize: 15,
+                    ),
                   ),
-                  CupertinoListTile(
-                    leading: const Icon(CupertinoIcons.bell), title: Text(LocaleController.isArabic ? 'تنبيهات الأذان' : 'Athan reminders'),
-                    subtitle: Text(LocaleController.isArabic ? 'تشغيل الأذان عند دخول وقت الصلاة' : 'Plays the bundled Athan at prayer time'),
-                    trailing: CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(36, 36),
-                      onPressed: () => _toggle(!_reminders),
-                      child: Icon(
-                        _reminders ? CupertinoIcons.bell_fill : CupertinoIcons.bell_slash,
-                        size: 25,
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(CupertinoIcons.location, size: 15,
+                          color: CupertinoColors.secondaryLabel),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          _location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: CupertinoColors.secondaryLabel,
+                            fontSize: 14,
+                          ),
+                        ),
                       ),
+                      CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(32, 32),
+                        onPressed: () => _load(refresh: true),
+                        child: Text(arabic ? 'تحديث' : 'Update',
+                            style: const TextStyle(fontSize: 13)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  if (_error != null)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: CupertinoColors.systemRed.withOpacity(.08),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(CupertinoIcons.exclamationmark_triangle,
+                              color: CupertinoColors.systemRed),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  arabic ? 'تعذّر حساب مواقيت الصلاة' : 'Prayer times unavailable',
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _error!,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: CupertinoColors.secondaryLabel,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                CupertinoButton(
+                                  padding: const EdgeInsets.only(top: 5),
+                                  minimumSize: Size.zero,
+                                  onPressed: () => _load(refresh: true),
+                                  child: Text(arabic ? 'إعادة المحاولة' : 'Try again'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (next != null)
+                    _NextPrayer(prayer: next, now: _now)
+                  else
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: grouped,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const CupertinoActivityIndicator(),
+                          const SizedBox(width: 10),
+                          Text(arabic ? 'جارٍ حساب مواقيت الصلاة…' : 'Calculating prayer times…'),
+                        ],
+                      ),
+                    ),
+                  if (_wirdPlan != null) ...[
+                    const SizedBox(height: 14),
+                    _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
+                  ],
+                  const SizedBox(height: 24),
+                  _HomeSectionLabel(arabic ? 'العبادة والقرآن' : 'Worship & Quran'),
+                  CupertinoListSection.insetGrouped(
+                    backgroundColor: CupertinoColors.systemGroupedBackground,
+                    children: [
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.book, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'القرآن الكريم' : 'Quran'),
+                        subtitle: Text(arabic ? 'متابعة القراءة' : 'Continue reading'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: _continueQuran,
+                      ),
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.circle_grid_3x3, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'التسبيح' : 'Tasbih'),
+                        subtitle: Text(arabic ? 'الذكر اليومي' : 'Daily dhikr'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.tasbih),
+                      ),
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.heart, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'الأذكار والأدعية' : 'Duas & Adhkar'),
+                        subtitle: Text(arabic ? 'أذكار يومية' : 'Daily remembrance'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.adhkar),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _HomeSectionLabel(arabic ? 'الصلاة والتقويم' : 'Prayer & Calendar'),
+                  CupertinoListSection.insetGrouped(
+                    backgroundColor: CupertinoColors.systemGroupedBackground,
+                    children: [
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.time, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'مواقيت الصلاة' : 'Prayer times'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.prayer),
+                      ),
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.location_north, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'اتجاه القبلة' : 'Qibla'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.qibla),
+                      ),
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.calendar, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'التقويم الهجري' : 'Hijri calendar'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.calendar),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  CupertinoListSection.insetGrouped(
+                    backgroundColor: CupertinoColors.systemGroupedBackground,
+                    children: [
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.bell, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
+                        subtitle: Text(arabic ? 'التنبيه عند دخول وقت الصلاة' : 'Notify me when prayer time begins'),
+                        trailing: CupertinoSwitch(
+                          value: _reminders,
+                          onChanged: _toggle,
+                        ),
+                      ),
+                      CupertinoListTile(
+                        leading: const Icon(CupertinoIcons.moon_stars, color: CupertinoColors.activeGreen),
+                        title: Text(arabic ? 'تذكير التهجّد' : 'Tahajjud reminder'),
+                        subtitle: Text(arabic ? 'بداية الثلث الأخير من الليل' : 'Start of the last third of the night'),
+                        trailing: _tahajjudLoading
+                            ? const CupertinoActivityIndicator()
+                            : CupertinoSwitch(
+                                value: _tahajjudReminders,
+                                onChanged: _toggleTahajjud,
+                              ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Center(
+                    child: CupertinoButton(
+                      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
+                      child: Text(arabic ? 'الإعدادات' : 'Settings'),
                     ),
                   ),
                 ]),
-                CupertinoListSection.insetGrouped(children: [
-                  CupertinoListTile(
-                    leading: const Icon(CupertinoIcons.moon_stars),
-                    title: Text(LocaleController.isArabic ? 'تذكير التهجّد' : 'Tahajjud reminder'),
-                    subtitle: Text(LocaleController.isArabic ? 'تنبيه عند بداية الثلث الأخير من الليل' : 'A quiet alert at the start of the last third of the night'),
-                    trailing: _tahajjudLoading ? const CupertinoActivityIndicator() : CupertinoSwitch(value: _tahajjudReminders, onChanged: _toggleTahajjud),
-                  ),
-                  CupertinoListTile(
-                    leading: const Icon(CupertinoIcons.music_note_2),
-                    title: Text(LocaleController.isArabic ? 'القرّاء المتاحون' : 'Available Quran reciters'),
-                    subtitle: const Text('Mishary Alafasy • Abdul Basit • Mahmoud Khalil Al-Husary'),
-                    trailing: const CupertinoListTileChevron(),
-                    onTap: _continueQuran,
-                  ),
-                ]),
-              ])),
+              ),
             ),
           ],
         ),
       ),
     );
   }
+
+}
+
+class _HomeSectionLabel extends StatelessWidget {
+  const _HomeSectionLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: CupertinoColors.secondaryLabel,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
 }
 
 class _NextPrayer extends StatelessWidget {
   const _NextPrayer({required this.prayer, required this.now});
-  final PrayerEntry prayer; final DateTime now;
-  @override Widget build(BuildContext context) {
-    final d = prayer.time.difference(now);
-    final c = d.isNegative ? '00:00:00' :
-      '${d.inHours.toString().padLeft(2, '0')}:${(d.inMinutes%60).toString().padLeft(2,'0')}:${(d.inSeconds%60).toString().padLeft(2,'0')}';
+
+  final PrayerEntry prayer;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = prayer.time.difference(now);
+    final countdown = remaining.isNegative
+        ? '00:00:00'
+        : '${remaining.inHours.toString().padLeft(2, '0')}:'
+          '${(remaining.inMinutes % 60).toString().padLeft(2, '0')}:'
+          '${(remaining.inSeconds % 60).toString().padLeft(2, '0')}';
+
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.emerald, AppTheme.deepEmerald],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.antiqueGold.withValues(alpha: .55)),
-        boxShadow: [
-          BoxShadow(color: AppTheme.deepEmerald.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8)),
+        color: CupertinoColors.secondarySystemGroupedBackground,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            LocaleController.isArabic ? 'الصلاة القادمة' : 'NEXT PRAYER',
+            style: const TextStyle(
+              color: CupertinoColors.secondaryLabel,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      LocaleController.isArabic ? prayer.arabicName : prayer.name,
+                      style: const TextStyle(
+                        color: CupertinoColors.label,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (LocaleController.isArabic)
+                      Text(prayer.name,
+                          style: const TextStyle(color: CupertinoColors.secondaryLabel)),
+                  ],
+                ),
+              ),
+              Text(
+                DateFormat('h:mm a').format(prayer.time),
+                style: const TextStyle(
+                  color: CupertinoColors.activeGreen,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(CupertinoIcons.clock, size: 14,
+                  color: CupertinoColors.secondaryLabel),
+              const SizedBox(width: 6),
+              Text(
+                LocaleController.isArabic ? 'متبقي $countdown' : '$countdown remaining',
+                style: const TextStyle(
+                  color: CupertinoColors.secondaryLabel,
+                  fontSize: 13,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
-      child: Column(children: [
-        Text(LocaleController.isArabic ? 'الصلاة القادمة' : 'NEXT PRAYER', style: const TextStyle(color: CupertinoColors.white, letterSpacing: 1.4)),
-        const SizedBox(height: 8),
-        Text(prayer.arabicName, textDirection: TextDirection.rtl,
-          style: const TextStyle(color: CupertinoColors.white, fontSize: 31, fontWeight: FontWeight.w700)),
-        Text(prayer.name, style: const TextStyle(color: CupertinoColors.white)),
-        const SizedBox(height: 8),
-        Text(DateFormat('h:mm a').format(prayer.time), style: const TextStyle(color: CupertinoColors.white, fontSize: 23, fontWeight: FontWeight.w700)),
-        Text(c, style: const TextStyle(color: CupertinoColors.white, fontSize: 17)),
-      ]),
     );
   }
 }
-
 
 class _HomeFeatureGrid extends StatelessWidget {
   const _HomeFeatureGrid({
