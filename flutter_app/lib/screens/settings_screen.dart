@@ -124,14 +124,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _testSalawatSound() async {
-    try {
-      await NotificationService.playTestSalawat();
-    } catch (error) {
-      await _showError(_text('Salawat sound test failed', 'تعذّر تشغيل صوت الصلاة على النبي'), error);
-    }
-  }
-
   Future<void> _chooseSalawatReminderInterval() async {
     final selected = await showAdaptiveModalPopup<int>(
       context: context,
@@ -790,8 +782,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 AdaptiveListTile(
                   leading: const Icon(CupertinoIcons.play_circle),
                   title: Text(arabic ? 'تجربة الصوت' : 'Preview sound'),
-                  subtitle: Text(arabic ? 'تشغيل تسجيل الصلاة على النبي' : 'Play the bundled Salawat recording'),
-                  onTap: _testSalawatSound,
+                  subtitle: Text(arabic
+                      ? 'التسجيل الصوتي غير متاح في هذا الإصدار'
+                      : 'The Salawat recording is not bundled in this build yet'),
+                  // Keep the control visible but inactive until the genuine,
+                  // licensed Arabic recording is included in the app assets.
+                  onTap: null,
                 ),
                 AdaptiveListTile(
                   leading: const Icon(CupertinoIcons.timer),
