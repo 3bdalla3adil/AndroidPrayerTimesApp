@@ -4,6 +4,7 @@ import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 
 import '../services/athan_reminder_service.dart';
+import '../services/salawat_reminder_service.dart';
 import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
 import '../services/storage_service.dart';
@@ -21,6 +22,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final AthanReminderService _athan;
   bool _reminders = false;
   bool _nextPrayerWidgetEnabled = false;
+  bool _salawatRemindersEnabled = false;
+  int _salawatReminderIntervalMinutes = 60;
+  late final SalawatReminderService _salawatReminder;
   late final NextPrayerWidgetService _nextPrayerWidget;
   bool _loading = true;
   int _scheduled = 0;
@@ -54,12 +58,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _athan = AthanReminderService(PrayerService(_storage), _storage);
     _nextPrayerWidget = NextPrayerWidgetService(PrayerService(_storage), _storage);
+    _salawatReminder = SalawatReminderService(_storage);
     _load();
   }
 
   Future<void> _load() async {
     final enabled = await _storage.loadAthanRemindersEnabled();
     final nextPrayerWidgetEnabled = await _storage.loadNextPrayerWidgetEnabled();
+    final salawatEnabled = await _storage.loadSalawatRemindersEnabled();
+    final salawatInterval = await _storage.loadSalawatReminderIntervalMinutes();
     var count = 0;
     try {
       count = await NotificationService.pendingCount();
@@ -84,6 +91,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() {
       _reminders = enabled;
       _nextPrayerWidgetEnabled = nextPrayerWidgetEnabled;
+      _salawatRemindersEnabled = salawatEnabled;
+      _salawatReminderIntervalMinutes = salawatInterval;
       _scheduled = count;
       _method = savedMethod ?? city.$3 ?? 3;
       _madhab = madhab;
@@ -101,6 +110,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
+
+  Future<void> _toggleSalawatReminders(bool enabled) async {
+    try {
+      if (enabled && !await NotificationService.requestSalawatPermissions()) {
+        await _showError(_text('Notification permission is required', 'يلزم السماح بالإشعارات لتفعيل الصلاة على النبي'), null);
+        return;
+      }
+      await _salawatReminder.setEnabled(enabled);
+      if (mounted) setState(() => _salawatRemindersEnabled = enabled);
+    } catch (error) {
+      await _showError(_text('Salawat reminder update failed', 'تعذّر تحديث تذكير الصلاة على النبي'), error);
+    }
+  }
+
+  Future<void> _chooseSalawatReminderInterval() async {
+    final selected = await showAdaptiveModalPopup<int>(
+      context: context,
+      builder: (popupContext) => AdaptiveActionSheet(
+        title: Text(_text('Salawat reminder interval', 'تكرار الصلاة على النبي')),
+        message: Text(_text('Choose how often the reminder repeats.', 'اختر المدة بين التذكيرات.')),
+        actions: [
+          for (final minutes in SalawatReminderService.intervalOptions)
+            AdaptiveActionSheetAction(
+              onPressed: () => Navigator.pop(popupContext, minutes),
+              child: Text(_salawatIntervalLabel(minutes)),
+            ),
+        ],
+        cancelButton: AdaptiveActionSheetAction(onPressed: () => Navigator.pop(popupContext), child: Text(_text('Cancel', 'إلغاء'))),
+      ),
+    );
+    if (selected == null) return;
+    try {
+      await _salawatReminder.setIntervalMinutes(selected);
+      if (mounted) setState(() => _salawatReminderIntervalMinutes = selected);
+    } catch (error) {
+      await _showError(_text('Salawat reminder update failed', 'تعذّر تحديث تذكير الصلاة على النبي'), error);
+    }
+  }
+
+  String _salawatIntervalLabel(int minutes) {
+    if (minutes == 1440) return _text('Every 24 hours', 'كل ٢٤ ساعة');
+    final hours = minutes ~/ 60;
+    return LocaleController.isArabic ? 'كل $hours ${hours == 1 ? 'ساعة' : 'ساعات'}' : 'Every $hours ${hours == 1 ? 'hour' : 'hours'}';
+  }
 
   Future<void> _toggleNextPrayerWidget(bool enabled) async {
     try {
@@ -713,6 +766,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text(arabic ? 'تجربة أذان الفجر' : 'Test Fajr Athan'),
                   subtitle: Text(arabic ? 'تشغيل تسجيل الفجر المخصص' : 'Preview the dedicated Fajr recording'),
                   onTap: () => _testAthan(fajr: true),
+                ),
+              ],
+            ),
+            AdaptiveListSection.insetGrouped(
+              header: Text(arabic ? 'الصلاة على النبي ﷺ' : 'SALAWAT REMINDERS'),
+              footer: Text(arabic ? 'سيصلك تذكير صوتي بالصلاة على النبي وفق المدة التي تختارها، حتى عند إغلاق التطبيق.' : 'Receive an offline audio reminder to send blessings upon Prophet Muhammad at your chosen interval, including when the app is closed.'),
+              children: [
+                AdaptiveListTile(
+                  leading: const Icon(CupertinoIcons.waveform),
+                  title: Text(arabic ? 'تذكير الصلاة على النبي' : 'Salawat reminder'),
+                  subtitle: Text(_salawatRemindersEnabled ? _text('On • ${_salawatIntervalLabel(_salawatReminderIntervalMinutes)}', 'مفعّل • ${_salawatIntervalLabel(_salawatReminderIntervalMinutes)}') : _text('Off', 'متوقف')),
+                  trailing: AdaptiveSwitch(value: _salawatRemindersEnabled, onChanged: _toggleSalawatReminders),
+                ),
+                AdaptiveListTile(
+                  leading: const Icon(CupertinoIcons.timer),
+                  title: Text(arabic ? 'مدة التكرار' : 'Repeat interval'),
+                  subtitle: Text(_salawatIntervalLabel(_salawatReminderIntervalMinutes)),
+                  trailing: const AdaptiveListTileChevron(),
+                  onTap: _chooseSalawatReminderInterval,
                 ),
               ],
             ),
