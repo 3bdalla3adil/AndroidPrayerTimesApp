@@ -79,6 +79,30 @@ final class IOSPrayerNotificationScheduler {
         }
     }
 
+    func setSalawatReminder(enabled: Bool, intervalSeconds: TimeInterval = 3600, completion: @escaping (Result<Void, Error>) -> Void) {
+        let identifier = "salawat.periodic.reminder"
+        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+        center.removeDeliveredNotifications(withIdentifiers: [identifier])
+        guard enabled else {
+            completion(.success(()))
+            return
+        }
+        guard intervalSeconds >= 60 else {
+            completion(.failure(SchedulerError.invalidArguments))
+            return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = "الصلاة على النبي ﷺ"
+        content.body = "اللهم صل وسلم على نبينا محمد"
+        content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: "salawat.wav"))
+        if #available(iOS 15.0, *) { content.interruptionLevel = .active }
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: intervalSeconds, repeats: true)
+        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+        center.add(request) { error in
+            if let error { completion(.failure(error)) } else { completion(.success(())) }
+        }
+    }
+
     func cancelPrayerReminders(completion: @escaping (Result<Void, Error>) -> Void) {
         center.getPendingNotificationRequests { [center, prayerIdentifierPrefix, prePrayerIdentifierPrefix] requests in
             let identifiers = requests
