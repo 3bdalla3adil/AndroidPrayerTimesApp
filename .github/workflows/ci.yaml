@@ -1,12 +1,11 @@
 name: Flutter CI
 
 on:
-  # Validate changes before merge and validate the canonical integration branch
-  # after merge. Keep feature-branch pushes out of CI to control Actions usage.
+  # Validate main after direct updates. Pull requests targeting either maintained
+  # branch are validated by pull_request, avoiding duplicate runs on PR pushes.
   push:
     branches:
       - main
-      - refactor/quran-reader-architecture
   pull_request:
     branches:
       - main
@@ -17,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
+  group: flutter-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -122,19 +121,20 @@ jobs:
 
   build-ios:
     name: Build unsigned iOS IPA
-    runs-on: macos-latest
+    # macos-latest currently maps to Apple Silicon (arm64). Use the explicit
+    # Intel image to avoid the arm64 hosted-runner acquisition bottleneck.
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: flutter_app
-    env:
-      IOS_BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
-      IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
-      IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
-      IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
-      IOS_EXPORT_METHOD: ${{ vars.IOS_EXPORT_METHOD || 'ad-hoc' }}
-      IOS_SIGNING_IDENTITY: ${{ vars.IOS_SIGNING_IDENTITY || 'Apple Distribution' }}
     steps:
+      - name: Verify macOS runner architecture and Xcode
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "x86_64"
+          sw_vers
+          xcodebuild -version
       - name: Checkout
         uses: actions/checkout@v4
 
