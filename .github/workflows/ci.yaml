@@ -120,6 +120,30 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  prepare-ios-notification-sounds:
+    name: Prepare iOS notification sounds
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare source audio assets
+        run: bash tool/fetch_athan_sounds.sh
+
+      - name: Convert notification sounds to iOS WAV format
+        run: bash tool/convert_ios_notification_sounds.sh
+
+      - name: Upload prepared iOS notification sounds
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-notification-sounds
+          path: flutter_app/ios/Runner/*.wav
+          if-no-files-found: error
+          retention-days: 1
+
   build-ios:
     name: Build unsigned iOS IPA
     # macos-latest currently maps to Apple Silicon (arm64). Use the explicit
@@ -161,16 +185,14 @@ jobs:
       - name: Configure foreground location permission
         run: bash tool/configure_ios_location_permissions.sh
 
-      - name: Prepare iOS Athan notification sounds
-        run: |
-          set -euo pipefail
-          bash tool/fetch_athan_sounds.sh
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            brew install ffmpeg
-          fi
-          # The iOS project is generated earlier in this job, so the script can
-          # register the converted WAV files in Runner's Copy Bundle Resources.
-          bash tool/prepare_ios_athan_sounds.sh
+      - name: Download prepared iOS notification sounds
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-notification-sounds
+          path: flutter_app/ios/Runner
+
+      - name: Register iOS notification sounds in Xcode project
+        run: bash tool/register_ios_notification_sounds.sh
 
       - name: Install dependencies
         run: flutter pub get
