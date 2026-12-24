@@ -53,7 +53,7 @@ internal object SalawatReminderScheduler {
         manager.createNotificationChannel(NotificationChannel(
             CHANNEL_ID, "الصلاة على النبي ﷺ", NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Periodic offline Salawat reminders"
+            description = "Periodic Salawat reminders using the system notification sound"
             enableVibration(true)
         })
     }
@@ -62,7 +62,6 @@ internal object SalawatReminderScheduler {
     fun show(context: Context) {
         createChannel(context)
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val sound = Uri.parse("android.resource://${context.packageName}/${R.raw.salawat}")
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID)
             else Notification.Builder(context).setDefaults(Notification.DEFAULT_SOUND)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
