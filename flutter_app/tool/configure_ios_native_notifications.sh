@@ -77,6 +77,26 @@ if channel not in source:
               }
             }
           }
+        case "enableSalawatReminder":
+          let arguments = call.arguments as? [String: Any] ?? [:]
+          let interval = arguments["intervalSeconds"] as? Double ?? 3600
+          IOSPrayerNotificationScheduler.shared.setSalawatReminder(enabled: true, intervalSeconds: interval) { outcome in
+            DispatchQueue.main.async {
+              switch outcome {
+              case .success: result(true)
+              case .failure(let error): result(FlutterError(code: "salawat_schedule_error", message: error.localizedDescription, details: nil))
+              }
+            }
+          }
+        case "disableSalawatReminder":
+          IOSPrayerNotificationScheduler.shared.setSalawatReminder(enabled: false) { outcome in
+            DispatchQueue.main.async {
+              switch outcome {
+              case .success: result(true)
+              case .failure(let error): result(FlutterError(code: "salawat_cancel_error", message: error.localizedDescription, details: nil))
+              }
+            }
+          }
         case "cancelPrayerReminders":
           IOSPrayerNotificationScheduler.shared.cancelPrayerReminders { outcome in
             DispatchQueue.main.async {
