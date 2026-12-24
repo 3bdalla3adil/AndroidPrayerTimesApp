@@ -42,7 +42,18 @@ path = Path("ios/Runner/AppDelegate.swift")
 source = path.read_text()
 channel = "com.salawat_quran/ios_prayer_notifications"
 
-if channel not in source:
+required_methods = (
+    'requestPermissions',
+    'schedulePrayer',
+    'enableSalawatReminder',
+    'disableSalawatReminder',
+    'cancelPrayerReminders',
+)
+registered_methods = all(
+    f'case "{method}"' in source for method in required_methods
+)
+
+if not registered_methods:
     bridge = """
     if let controller = window?.rootViewController as? FlutterViewController {
       let prayerNotifications = FlutterMethodChannel(
@@ -128,6 +139,14 @@ if channel not in source:
     print("Registered native iOS prayer notification method channel.")
 else:
     print("Native iOS prayer notification method channel already registered.")
+
+# Fail the build rather than shipping a binary whose Dart method calls have no
+# native handler. This catches the MissingPluginException shown in the app.
+verified = path.read_text()
+missing = [method for method in required_methods if f'case "{method}"' not in verified]
+if missing:
+    raise SystemExit(f"iOS prayer notification bridge is incomplete: {missing}")
+print("Verified all iOS prayer and Salawat notification channel methods.")
 PY
 
 echo "Configured native iOS prayer notification scheduler."
