@@ -103,6 +103,7 @@ jobs:
           APK="build/app/outputs/flutter-apk/app-release.apk"
           test -s "$APK"
           unzip -l "$APK" | grep -Eq 'assets/flutter_assets/assets/audio/azan_fajr_makkah\.mp3|res/raw/azan_fajr_makkah\.mp3'
+          unzip -l "$APK" | grep -Eq 'assets/flutter_assets/assets/audio/salawat\.mp3|res/raw/salawat\.mp3'
 
       - name: Verify release APK
         run: |
@@ -234,7 +235,7 @@ jobs:
           fi
           test -n "$APP_PATH"
           test -d "$APP_PATH"
-          for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah; do
+          for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah salawat; do
             SOURCE="ios/Runner/$sound.wav"
             test -s "$SOURCE"
             install -m 0644 "$SOURCE" "$APP_PATH/$sound.wav"
@@ -249,6 +250,11 @@ jobs:
             APP_PATH="$(find build/ios -type d -path '*/Build/Products/Release-iphoneos/Runner.app' -print -quit)"
           fi
           test -n "$APP_PATH"
+          sound_path="$(find "$APP_PATH" -type f -name salawat.wav -print -quit)"
+          test -n "$sound_path"
+          test -s "$sound_path"
+          salawat_duration="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$sound_path")"
+          python3 -c "d=float('$salawat_duration'); assert 0 < d < 30, d"
           sound_path="$(find "$APP_PATH" -type f -name azan_fajr_makkah.wav -print -quit)"
           test -n "$sound_path"
           test -s "$sound_path"
