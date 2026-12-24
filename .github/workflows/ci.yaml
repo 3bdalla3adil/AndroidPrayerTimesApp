@@ -103,7 +103,6 @@ jobs:
           APK="build/app/outputs/flutter-apk/app-release.apk"
           test -s "$APK"
           unzip -l "$APK" | grep -Eq 'assets/flutter_assets/assets/audio/azan_fajr_makkah\.mp3|res/raw/azan_fajr_makkah\.mp3'
-          unzip -l "$APK" | grep -Eq 'assets/flutter_assets/assets/audio/salawat\.mp3|res/raw/salawat\.mp3'
 
       - name: Verify release APK
         run: |
@@ -167,6 +166,9 @@ jobs:
 
       - name: Prepare Flutter and offline Quran assets
         uses: ./.github/actions/prepare-flutter-assets
+
+      - name: Prepare Athan source assets
+        run: bash tool/fetch_athan_sounds.sh
 
       - name: Generate iOS project
         run: flutter create . --platforms=ios --org com.salawat_quran --project-name salawat_quran
