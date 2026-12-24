@@ -98,6 +98,17 @@ class NotificationService {
     _initialized = true;
   }
 
+  /// Requests notification permission without requesting exact-alarm access.
+  /// Salawat reminders are periodic convenience notifications, not alarms.
+  static Future<bool> requestSalawatPermissions() async {
+    await initialize();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return await _iosPrayerChannel.invokeMethod<bool>('requestPermissions') ?? false;
+    }
+    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    return await androidPlugin?.requestNotificationsPermission() ?? true;
+  }
+
   static Future<void> requestPermissions() async {
     await initialize();
 
