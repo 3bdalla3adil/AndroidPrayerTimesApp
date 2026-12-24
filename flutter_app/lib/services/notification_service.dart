@@ -306,6 +306,14 @@ class NotificationService {
     await _testAudioPlayer.play(AssetSource('audio/$resource.mp3'));
   }
 
+  /// Plays the bundled Salawat recording immediately from Settings.
+  static Future<void> playTestSalawat() async {
+    await _testAudioPlayer.stop();
+    await _testAudioPlayer.setReleaseMode(ReleaseMode.stop);
+    await _testAudioPlayer.setVolume(1.0);
+    await _testAudioPlayer.play(AssetSource('audio/salawat.mp3'));
+  }
+
   static Future<void> scheduleTestAthan({
     String soundId = _defaultSoundId,
   }) async {
