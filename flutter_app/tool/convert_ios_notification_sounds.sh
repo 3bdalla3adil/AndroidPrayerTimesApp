@@ -16,7 +16,7 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
 fi
 
 mkdir -p "$OUTPUT_DIR"
-for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah salawat; do
+for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah; do
   input="$AUDIO_DIR/$sound.mp3"
   output="$OUTPUT_DIR/$sound.wav"
   test -s "$input"
