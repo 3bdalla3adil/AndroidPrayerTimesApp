@@ -278,8 +278,15 @@ jobs:
           sound_path="$(find "$APP_PATH" -type f -name azan_fajr_makkah.wav -print -quit)"
           test -n "$sound_path"
           test -s "$sound_path"
-          duration="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$sound_path")"
-          python3 -c "d=float('$duration'); assert 0 < d < 30, d"
+          python3 - "$sound_path" <<'PY'
+          import sys
+          import wave
+
+          with wave.open(sys.argv[1], "rb") as sound:
+              duration = sound.getnframes() / sound.getframerate()
+              assert 0 < duration < 30, duration
+              print(f"Validated Makkah Fajr WAV duration: {duration:.2f}s")
+          PY
 
       - name: Package unsigned IPA
         run: |
