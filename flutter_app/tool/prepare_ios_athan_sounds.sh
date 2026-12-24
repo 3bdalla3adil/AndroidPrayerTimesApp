@@ -30,7 +30,7 @@ import re
 
 project = Path("ios/Runner.xcodeproj/project.pbxproj")
 text = project.read_text()
-sounds = ("azan.wav", "azan_madinah.wav", "azan_dubai.wav", "azan_fajr_madinah.wav", "azan_fajr_makkah.wav")
+sounds = ("azan.wav", "azan_madinah.wav", "azan_dubai.wav", "azan_fajr_madinah.wav", "azan_fajr_makkah.wav", "salawat.wav")
 # Find the Resources build phase directly in the complete project text.
 # Do not constrain the phase body to a single brace-free line: Xcode project
 # formatting varies between Flutter/Xcode versions.
