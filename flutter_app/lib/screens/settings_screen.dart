@@ -124,6 +124,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _testSalawatSound() async {
+    try {
+      await NotificationService.playTestSalawat();
+    } catch (error) {
+      await _showError(_text('Salawat sound test failed', 'تعذّر تشغيل صوت الصلاة على النبي'), error);
+    }
+  }
+
   Future<void> _chooseSalawatReminderInterval() async {
     final selected = await showAdaptiveModalPopup<int>(
       context: context,
@@ -778,6 +786,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text(arabic ? 'تذكير الصلاة على النبي' : 'Salawat reminder'),
                   subtitle: Text(_salawatRemindersEnabled ? _text('On • ${_salawatIntervalLabel(_salawatReminderIntervalMinutes)}', 'مفعّل • ${_salawatIntervalLabel(_salawatReminderIntervalMinutes)}') : _text('Off', 'متوقف')),
                   trailing: AdaptiveSwitch(value: _salawatRemindersEnabled, onChanged: _toggleSalawatReminders),
+                ),
+                AdaptiveListTile(
+                  leading: const Icon(CupertinoIcons.play_circle),
+                  title: Text(arabic ? 'تجربة الصوت' : 'Preview sound'),
+                  subtitle: Text(arabic ? 'تشغيل تسجيل الصلاة على النبي' : 'Play the bundled Salawat recording'),
+                  onTap: _testSalawatSound,
                 ),
                 AdaptiveListTile(
                   leading: const Icon(CupertinoIcons.timer),
