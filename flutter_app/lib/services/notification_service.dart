@@ -82,7 +82,7 @@ class NotificationService {
     final androidPlugin = _plugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
-    await androidPlugin?.requestNotificationsPermission();
+    // Permission prompts are user-initiated via requestPermissions(), not startup.
     if (androidPlugin != null) {
       await _createSoundChannels(androidPlugin);
       // Checking exact-alarm access is safe during startup; requesting it is
