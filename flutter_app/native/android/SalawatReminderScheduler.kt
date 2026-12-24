@@ -8,13 +8,11 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.net.Uri
 import android.os.Build
 
 internal object SalawatReminderScheduler {
     private const val PREFS = "salawat_reminder"
-    private const val CHANNEL_ID = "salawat_reminder_v1"
+    private const val CHANNEL_ID = "salawat_reminder_v2"
     private const val REQUEST_CODE = 7419
     private const val NOTIFICATION_ID = 7419
 
@@ -52,14 +50,10 @@ internal object SalawatReminderScheduler {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-        val sound = Uri.parse("android.resource://${context.packageName}/${R.raw.salawat}")
-        val audio = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         manager.createNotificationChannel(NotificationChannel(
             CHANNEL_ID, "الصلاة على النبي ﷺ", NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = "Periodic offline Salawat reminders"
-            setSound(sound, audio)
             enableVibration(true)
         })
     }
@@ -70,7 +64,7 @@ internal object SalawatReminderScheduler {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val sound = Uri.parse("android.resource://${context.packageName}/${R.raw.salawat}")
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID)
-            else Notification.Builder(context).setSound(sound)
+            else Notification.Builder(context).setDefaults(Notification.DEFAULT_SOUND)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val content = launch?.let { PendingIntent.getActivity(context, 7420, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
         builder.setSmallIcon(R.mipmap.ic_launcher)
