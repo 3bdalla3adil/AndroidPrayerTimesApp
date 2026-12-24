@@ -39,7 +39,7 @@ jobs:
       - name: Validate bundled Athan MP3 assets
         run: |
           set -euo pipefail
-          for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah; do
+          for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah salawat; do
             test -s "assets/audio/$sound.mp3"
             file "assets/audio/$sound.mp3"
           done
@@ -130,6 +130,7 @@ jobs:
         working-directory: flutter_app
     steps:
       - name: Verify macOS runner architecture and Xcode
+        working-directory: .
         run: |
           set -euo pipefail
           test "$(uname -m)" = "x86_64"
