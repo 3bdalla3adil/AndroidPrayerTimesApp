@@ -199,10 +199,11 @@ cp -f assets/audio/azan_madinah.mp3 android/app/src/main/res/raw/azan_madinah.mp
 cp -f assets/audio/azan_dubai.mp3 android/app/src/main/res/raw/azan_dubai.mp3
 cp -f assets/audio/azan_fajr_madinah.mp3 android/app/src/main/res/raw/azan_fajr_madinah.mp3
 cp -f assets/audio/azan_fajr_makkah.mp3 android/app/src/main/res/raw/azan_fajr_makkah.mp3
+cp -f assets/audio/salawat.mp3 android/app/src/main/res/raw/salawat.mp3
 cat > android/app/src/main/res/raw/keep.xml <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/azan,@raw/azan_madinah,@raw/azan_dubai,@raw/azan_fajr_madinah,@raw/azan_fajr_makkah" />
+    tools:keep="@raw/azan,@raw/azan_madinah,@raw/azan_dubai,@raw/azan_fajr_madinah,@raw/azan_fajr_makkah,@raw/salawat" />
 XML
 
 # 3. Add runtime permissions required by prayer, Qibla, notifications and exact scheduling.
@@ -253,6 +254,20 @@ receivers = """
 if "ScheduledNotificationReceiver" not in s:
     s = s[:app_end] + receivers + s[app_end:]
 
+salawat_receivers = '''
+    <receiver android:name="com.salawat_quran.salawat_quran.SalawatReminderReceiver" android:enabled="true" android:exported="false" />
+    <receiver android:name="com.salawat_quran.salawat_quran.SalawatReminderBootReceiver" android:enabled="true" android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.BOOT_COMPLETED" />
+            <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        </intent-filter>
+    </receiver>
+'''
+if "SalawatReminderBootReceiver" not in s:
+    app = s.find("<application")
+    app_end = s.find(">", app) + 1
+    s = s[:app_end] + salawat_receivers + s[app_end:]
+
 # Keep the Athan raw resource statically referenced so release resource
 # processing cannot discard the dynamically selected notification sound.
 if "com.salawat_quran.athan_sound_resource" not in s:
@@ -299,5 +314,9 @@ grep -n "coreLibraryDesugaringEnabled\|coreLibraryDesugaring" android/app/build.
   echo "ERROR: desugaring patch failed"
   exit 1
 }
+
+mkdir -p android/app/src/main/kotlin/com/salawat_quran/salawat_quran
+cp native/android/MainActivity.kt android/app/src/main/kotlin/com/salawat_quran/salawat_quran/MainActivity.kt
+cp native/android/SalawatReminderScheduler.kt android/app/src/main/kotlin/com/salawat_quran/salawat_quran/SalawatReminderScheduler.kt
 
 echo "Bootstrap complete."
