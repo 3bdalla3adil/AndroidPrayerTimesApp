@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'services/locale_controller.dart';
 import 'services/notification_service.dart';
+import 'services/salawat_reminder_service.dart';
 import 'services/prayer_service.dart';
 import 'services/next_prayer_widget_service.dart';
 import 'services/storage_service.dart';
@@ -29,6 +30,10 @@ Future<void> _initializePlatformServices() async {
   await _runStartupTask(
     'initialize notifications',
     NotificationService.initialize,
+  );
+  await _runStartupTask(
+    'restore Salawat reminders',
+    () => SalawatReminderService(StorageService()).sync(),
   );
   await _runStartupTask(
     'initialize next-prayer widget',
