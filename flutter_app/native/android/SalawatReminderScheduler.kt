@@ -1,7 +1,7 @@
 package com.salawat_quran.salawat_quran
 
 import android.app.AlarmManager
-import android.app.BroadcastReceiver
+import android.content.BroadcastReceiver
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
