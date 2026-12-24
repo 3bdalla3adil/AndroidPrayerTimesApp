@@ -146,6 +146,7 @@ jobs:
 
   build-ios:
     name: Build unsigned iOS IPA
+    needs: prepare-ios-notification-sounds
     # macos-latest currently maps to Apple Silicon (arm64). Use the explicit
     # Intel image to avoid the arm64 hosted-runner acquisition bottleneck.
     runs-on: macos-15-intel
