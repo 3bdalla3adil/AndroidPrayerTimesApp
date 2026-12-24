@@ -14,7 +14,7 @@ mkdir -p "$IOS_DIR"
 
 # iOS custom notification sounds must be shorter than 30 seconds. Generate
 # 29-second linear-PCM WAV clips so the system can play the Athan at delivery.
-for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah; do
+for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah salawat; do
   input="$AUDIO_DIR/$sound.mp3"
   output="$IOS_DIR/$sound.wav"
   test -s "$input"
