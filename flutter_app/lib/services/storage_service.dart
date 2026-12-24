@@ -34,6 +34,8 @@ class StorageService {
   static const _tasbihTarget = 'tasbih_target';
   static const _madhab = 'prayer_madhab';
   static const _nextPrayerWidgetEnabled = 'next_prayer_widget_enabled';
+  static const _salawatRemindersEnabled = 'salawat_reminders_enabled';
+  static const _salawatReminderIntervalMinutes = 'salawat_reminder_interval_minutes';
 
   static const _memorizedAyahs = 'quran_memorized_ayahs';
   static const _reviewAyahs = 'quran_memorization_review_ayahs';
@@ -170,6 +172,11 @@ class StorageService {
   Future<void> savePrayerCalculationMethod(int method) => prefs.setInt(_method, method);
   Future<int?> loadPrayerCalculationMethod() => prefs.getInt(_method);
   Future<int> loadPrayerMadhab() async => await prefs.getInt(_madhab) ?? 0;
+  Future<bool> loadSalawatRemindersEnabled() async => await prefs.getBool(_salawatRemindersEnabled) ?? false;
+  Future<void> saveSalawatRemindersEnabled(bool enabled) => prefs.setBool(_salawatRemindersEnabled, enabled);
+  Future<int> loadSalawatReminderIntervalMinutes() async => (await prefs.getInt(_salawatReminderIntervalMinutes) ?? 60).clamp(60, 1440);
+  Future<void> saveSalawatReminderIntervalMinutes(int minutes) => prefs.setInt(_salawatReminderIntervalMinutes, minutes.clamp(60, 1440));
+
   Future<bool> loadNextPrayerWidgetEnabled() async =>
       await prefs.getBool(_nextPrayerWidgetEnabled) ?? false;
   Future<void> saveNextPrayerWidgetEnabled(bool enabled) =>
