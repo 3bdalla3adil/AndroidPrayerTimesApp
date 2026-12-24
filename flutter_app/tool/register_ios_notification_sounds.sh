@@ -44,5 +44,5 @@ if build_records:
 if file_records:
     text = text.replace("/* End PBXFileReference section */", "\n".join(file_records) + "\n/* End PBXFileReference section */", 1)
 project.write_text(text)
-print("Registered six notification WAV files in Runner Copy Bundle Resources.")
+print("Registered five notification WAV files in Runner Copy Bundle Resources.")
 PY
