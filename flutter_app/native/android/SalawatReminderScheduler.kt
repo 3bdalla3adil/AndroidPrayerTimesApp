@@ -64,12 +64,13 @@ internal object SalawatReminderScheduler {
         })
     }
 
+    @Suppress("DEPRECATION")
     fun show(context: Context) {
         createChannel(context)
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val sound = Uri.parse("android.resource://${context.packageName}/${R.raw.salawat}")
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID)
-            else @Suppress("DEPRECATION") Notification.Builder(context).setSound(sound)
+            else Notification.Builder(context).setSound(sound)
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val content = launch?.let { PendingIntent.getActivity(context, 7420, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
         builder.setSmallIcon(R.mipmap.ic_launcher)
