@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 PROJECT="ios/Runner.xcodeproj/project.pbxproj"
 test -s "$PROJECT"
 
-for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah salawat; do
+for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah; do
   test -s "ios/Runner/$sound.wav"
 done
 
@@ -15,7 +15,7 @@ import re
 
 project = Path("ios/Runner.xcodeproj/project.pbxproj")
 text = project.read_text()
-sounds = ("azan.wav", "azan_madinah.wav", "azan_dubai.wav", "azan_fajr_madinah.wav", "azan_fajr_makkah.wav", "salawat.wav")
+sounds = ("azan.wav", "azan_madinah.wav", "azan_dubai.wav", "azan_fajr_madinah.wav", "azan_fajr_makkah.wav")
 phase_pattern = r"(isa = PBXResourcesBuildPhase;.*?files = \()(.*?)(\);)"
 phase = re.search(phase_pattern, text, re.S)
 if not phase:
