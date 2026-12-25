@@ -1451,7 +1451,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         child: Stack(
           children: [
             Positioned.fill(
-              top: _readerChromeVisible ? 48 : 0,
+              top: _readerChromeVisible ? 4 : 0,
               bottom: _readerChromeVisible && _bottomBarVisible ? 74 : 0,
               child: Listener(
                 behavior: HitTestBehavior.translucent,
