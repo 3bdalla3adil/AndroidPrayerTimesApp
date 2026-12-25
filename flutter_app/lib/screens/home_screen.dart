@@ -569,12 +569,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Center(
-                    child: CupertinoButton(
-                      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
-                      child: Text(arabic ? 'الإعدادات' : 'Settings'),
-                    ),
-                  ),
                 ]),
               ),
             ),
@@ -701,7 +695,6 @@ class _HomeFeatureGrid extends StatelessWidget {
     required this.onQibla,
     required this.onCalendar,
     required this.onAthan,
-    required this.onSettings,
     required this.remindersEnabled,
   });
 
@@ -712,7 +705,6 @@ class _HomeFeatureGrid extends StatelessWidget {
   final VoidCallback onQibla;
   final VoidCallback onCalendar;
   final VoidCallback onAthan;
-  final VoidCallback onSettings;
   final bool remindersEnabled;
 
   @override
@@ -730,7 +722,6 @@ class _HomeFeatureGrid extends StatelessWidget {
     ];
     final tools = <(String, String, IconData, VoidCallback)>[
       (arabic ? 'تنبيهات الأذان' : 'Athan alerts', remindersEnabled ? (arabic ? 'مفعّلة' : 'Enabled') : (arabic ? 'غير مفعّلة' : 'Disabled'), remindersEnabled ? CupertinoIcons.bell_fill : CupertinoIcons.bell, onAthan),
-      (arabic ? 'إعدادات التطبيق' : 'App settings', arabic ? 'اللغة والمظهر' : 'Language & appearance', CupertinoIcons.gear, onSettings),
     ];
 
     Widget row(String title, List<(String, String, IconData, VoidCallback)> items) {
