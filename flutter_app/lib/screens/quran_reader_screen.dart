@@ -1657,17 +1657,33 @@ class _AyahActionButton extends StatelessWidget {
 }
 
 class _ReaderBottomBar extends StatelessWidget {
-  const _ReaderBottomBar({required this.isPlaying, required this.autoScrollEnabled, required this.autoScrollSecondsPerPage, required this.onDecreaseAutoScroll, required this.onIncreaseAutoScroll, required this.onJump, required this.onPlayPause, required this.onAutoScroll, required this.onChooseReciter, required this.onSearch, required this.onBookmark, required this.onSettings});
+  const _ReaderBottomBar({
+    required this.isPlaying,
+    required this.autoScrollEnabled,
+    required this.autoScrollSecondsPerPage,
+    required this.onDecreaseAutoScroll,
+    required this.onIncreaseAutoScroll,
+    required this.onJump,
+    required this.onPlayPause,
+    required this.onAutoScroll,
+    required this.onChooseReciter,
+    required this.onSearch,
+    required this.onBookmark,
+    required this.onSettings,
+  });
+
   final bool isPlaying, autoScrollEnabled;
   final double autoScrollSecondsPerPage;
   final VoidCallback onDecreaseAutoScroll, onIncreaseAutoScroll;
-  final VoidCallback onJump, onPlayPause, onAutoScroll, onChooseReciter, onSearch, onBookmark, onSettings;
+  final VoidCallback onJump, onPlayPause, onAutoScroll, onChooseReciter;
+  final VoidCallback onSearch, onBookmark, onSettings;
+
   @override
   Widget build(BuildContext context) {
     final ar = LocaleController.isArabic;
     return Container(
-      height: 66,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      height: 116,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: CupertinoColors.secondarySystemGroupedBackground
             .resolveFrom(context)
@@ -1684,27 +1700,49 @@ class _ReaderBottomBar extends StatelessWidget {
           ),
         ],
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _item(context, CupertinoIcons.list_number, ar ? 'انتقال' : 'Go to', onJump),
-            _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.play_fill, ar ? 'تمرير' : 'Scroll', onAutoScroll, active: autoScrollEnabled),
-            _speedControl(context, CupertinoIcons.minus, onDecreaseAutoScroll),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text('${autoScrollSecondsPerPage.round()}s/page', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: CupertinoColors.label.resolveFrom(context))),
+      child: Column(
+        children: [
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _item(context, CupertinoIcons.list_number, ar ? 'انتقال' : 'Go to', onJump),
+                _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.play_fill, ar ? 'تمرير' : 'Scroll', onAutoScroll, active: autoScrollEnabled),
+                _item(context, isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, ar ? 'استمع' : 'Listen', onPlayPause, active: isPlaying),
+                _item(context, CupertinoIcons.person_crop_circle, ar ? 'القارئ' : 'Reciter', onChooseReciter),
+                _item(context, CupertinoIcons.search, ar ? 'بحث' : 'Search', onSearch),
+              ],
             ),
-            _speedControl(context, CupertinoIcons.plus, onIncreaseAutoScroll),
-            _item(context, isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill, ar ? 'استمع' : 'Listen', onPlayPause, active: isPlaying),
-            _item(context, CupertinoIcons.person_crop_circle, ar ? 'القارئ' : 'Reciter', onChooseReciter),
-            _item(context, CupertinoIcons.search, ar ? 'بحث' : 'Search', onSearch),
-            _item(context, CupertinoIcons.bookmark, ar ? 'حفظ' : 'Bookmark', onBookmark),
-            _item(context, CupertinoIcons.slider_horizontal_3, ar ? 'المظهر' : 'Style', onSettings),
-          ],
-        ),
+          ),
+          Container(
+            height: 1,
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            color: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .35),
+          ),
+          Expanded(
+            child: Row(
+              children: [
+                _item(context, CupertinoIcons.bookmark, ar ? 'حفظ' : 'Bookmark', onBookmark),
+                _item(context, CupertinoIcons.slider_horizontal_3, ar ? 'المظهر' : 'Style', onSettings),
+                const Spacer(),
+                _speedControl(context, CupertinoIcons.minus, onDecreaseAutoScroll),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: Text(
+                    '${autoScrollSecondsPerPage.round()}s/page',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: CupertinoColors.label.resolveFrom(context),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                _speedControl(context, CupertinoIcons.plus, onIncreaseAutoScroll),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1712,7 +1750,7 @@ class _ReaderBottomBar extends StatelessWidget {
   Widget _speedControl(BuildContext context, IconData icon, VoidCallback action) {
     return AdaptiveButton(
       padding: EdgeInsets.zero,
-      minimumSize: const Size(36, 48),
+      minimumSize: const Size(36, 44),
       onPressed: action,
       child: Icon(icon, size: 19, color: CupertinoColors.label.resolveFrom(context)),
     );
@@ -1732,7 +1770,7 @@ class _ReaderBottomBar extends StatelessWidget {
       width: 58,
       child: AdaptiveButton(
         padding: EdgeInsets.zero,
-        minimumSize: const Size(54, 54),
+        minimumSize: const Size(54, 48),
         onPressed: action,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
