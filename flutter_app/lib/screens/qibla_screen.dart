@@ -58,11 +58,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = AppTheme.emerald;
-    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
-    final surface = CupertinoColors.secondarySystemGroupedBackground
-        .resolveFrom(context);
-    final muted = CupertinoColors.secondaryLabel.resolveFrom(context);
-
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: Text(_isArabic ? 'اتجاه القبلة' : 'Qibla'),
@@ -74,23 +69,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
       ),
       child: SafeArea(
         bottom: false,
-        child: StreamBuilder<CompassEvent>(
-          stream: FlutterCompass.events,
-          builder: (context, snapshot) {
-            final rawHeading = snapshot.data?.heading;
-            final heading = rawHeading != null && rawHeading.isFinite
-                ? _normalizeDegrees(rawHeading)
-                : null;
-            final compassUnavailable = snapshot.hasError ||
-                (snapshot.connectionState == ConnectionState.active && heading == null);
-            final relative = heading == null ? 0.0 : _relativeHeading(heading);
-            final aligned = heading != null &&
-                _qiblaBearing != null &&
-                relative.abs() <= 5;
-
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-              children: [
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+          children: [
                 Container(
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
@@ -207,7 +188,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  aligned
+                                  qiblaBearing != null
                                       ? CupertinoIcons.checkmark_circle_fill
                                       : CupertinoIcons.location_north_fill,
                                   size: 16,
@@ -217,9 +198,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                 Text(
                                   _qiblaBearing == null
                                       ? (_isArabic ? 'بانتظار الموقع' : 'Set location')
-                                      : aligned
-                                          ? (_isArabic ? 'في الاتجاه' : 'Aligned')
-                                          : (_isArabic ? 'حرّك الهاتف' : 'Turn phone'),
+                                      : (_isArabic ? 'تم تحديد الاتجاه' : 'Bearing ready'),
                                   style: const TextStyle(
                                     color: CupertinoColors.white,
                                     fontSize: 12,
@@ -234,219 +213,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 22),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
-                  decoration: BoxDecoration(
-                    color: surface,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: CupertinoColors.separator
-                          .resolveFrom(context)
-                          .withValues(alpha: .35),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: heading == null
-                                  ? CupertinoColors.systemOrange
-                                  : accent,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 7),
-                          Text(
-                            heading == null
-                                ? (_isArabic
-                                    ? 'بانتظار مستشعر البوصلة'
-                                    : 'Waiting for compass sensor')
-                                : (_isArabic
-                                    ? 'البوصلة نشطة'
-                                    : 'Compass is active'),
-                            style: TextStyle(
-                              color: muted,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      Center(
-                        child: SizedBox(
-                          width: 286,
-                          height: 286,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      accent.withValues(alpha: .06),
-                                      accent.withValues(alpha: .015),
-                                      surface,
-                                    ],
-                                  ),
-                                  border: Border.all(
-                                    color: accent.withValues(alpha: .25),
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(10),
-                                child: CustomPaint(
-                                  size: const Size(266, 266),
-                                  painter: _CompassDialPainter(
-                                    accent: accent,
-                                    muted: muted,
-                                    isDark: isDark,
-                                    heading: heading ?? 0,
-                                  ),
-                                ),
-                              ),
-                              if (_qiblaBearing != null && heading != null)
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Transform.rotate(
-                                      angle: relative * math.pi / 180,
-                                      child: CustomPaint(
-                                        size: const Size(68, 112),
-                                        painter: _QiblaArrowPainter(
-                                          color: accent,
-                                          outline: isDark
-                                              ? CupertinoColors.white
-                                                  .withValues(alpha: .9)
-                                              : AppTheme.deepEmerald,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: accent,
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: Text(
-                                        _isArabic ? 'القبلة' : 'QIBLA',
-                                        style: const TextStyle(
-                                          color: CupertinoColors.white,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              else
-                                Container(
-                                  width: 76,
-                                  height: 76,
-                                  decoration: BoxDecoration(
-                                    color: surface,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: accent.withValues(alpha: .35),
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    CupertinoIcons.compass,
-                                    color: accent,
-                                    size: 40,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        heading == null
-                            ? (_isArabic
-                                ? 'فعّل البوصلة واحتفظ بالهاتف بعيدًا عن المعادن.'
-                                : 'Enable the compass and keep your phone away from metal.')
-                            : _qiblaBearing == null
-                                ? (_isArabic
-                                    ? 'احسب الاتجاه لعرض سهم القبلة.'
-                                    : 'Calculate your bearing to show the Qibla arrow.')
-                                : aligned
-                                    ? (_isArabic
-                                        ? 'أحسنت، أنت تواجه اتجاه القبلة.'
-                                        : 'You are facing the Qibla direction.')
-                                    : relative > 0
-                                        ? (_isArabic ? 'أدر الهاتف إلى اليمين بمقدار ${relative.abs().round()}° حتى يتجه السهم إلى الأعلى.' : 'Turn right ${relative.abs().round()}° until the arrow points up.')
-                                        : (_isArabic ? 'أدر الهاتف إلى اليسار بمقدار ${relative.abs().round()}° حتى يتجه السهم إلى الأعلى.' : 'Turn left ${relative.abs().round()}° until the arrow points up.'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 13,
-                          height: 1.5,
-                        ),
-                      ),
-                      if (heading != null) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          _isArabic
-                              ? 'اتجاه الهاتف: ${heading.round()}°'
-                              : 'Phone heading: ${heading.round()}°',
-                          style: TextStyle(
-                            color: muted,
-                            fontSize: 11,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (_error != null || compassUnavailable) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: CupertinoColors.systemRed
-                          .resolveFrom(context)
-                          .withValues(alpha: .09),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          CupertinoIcons.exclamationmark_circle,
-                          color: CupertinoColors.systemRed,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            _error ??
-                                (_isArabic
-                                    ? 'مستشعر البوصلة غير متاح على هذا الجهاز.'
-                                    : 'The compass sensor is unavailable on this device.'),
-                            style: const TextStyle(fontSize: 13, height: 1.4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 18),
+            const SizedBox(height: 22),
+            _QiblaLivePanel(
+              qiblaBearing: _qiblaBearing,
+              error: _error,
+              isArabic: _isArabic,
+              accent: accent,
+            ),
                 AdaptiveButton.filled(
                   onPressed: _isCalculating ? null : _calculateQibla,
                   borderRadius: BorderRadius.circular(16),
@@ -498,12 +271,271 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       ),
                     ),
                   ],
-                ),
-              ],
-            );
-          },
+                ),          ],
         ),
       ),
+    );
+  }
+}
+
+
+/// Compass sensor updates are isolated to this panel. The surrounding Qibla
+/// page (header, location action and guidance) does not rebuild at sensor rate.
+class _QiblaLivePanel extends StatelessWidget {
+  const _QiblaLivePanel({
+    required this.qiblaBearing,
+    required this.error,
+    required this.isArabic,
+    required this.accent,
+  });
+
+  final double? qiblaBearing;
+  final String? error;
+  final bool isArabic;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
+    final surface = CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context);
+    final muted = CupertinoColors.secondaryLabel.resolveFrom(context);
+
+    return StreamBuilder<CompassEvent>(
+      stream: FlutterCompass.events,
+      builder: (context, snapshot) {
+        final rawHeading = snapshot.data?.heading;
+        final heading = rawHeading != null && rawHeading.isFinite
+            ? (rawHeading % 360 + 360) % 360
+            : null;
+        final compassUnavailable = snapshot.hasError ||
+            (snapshot.connectionState == ConnectionState.active && heading == null);
+        final normalized = heading == null
+            ? 0.0
+            : ((qiblaBearing ?? 0) - heading) % 360;
+        final signed = normalized < 0 ? normalized + 360 : normalized;
+        final relative = signed > 180 ? signed - 360 : signed;
+        final aligned = heading != null &&
+            qiblaBearing != null &&
+            relative.abs() <= 5;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+                  decoration: BoxDecoration(
+                    color: surface,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: CupertinoColors.separator
+                          .resolveFrom(context)
+                          .withValues(alpha: .35),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: heading == null
+                                  ? CupertinoColors.systemOrange
+                                  : accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            heading == null
+                                ? (isArabic
+                                    ? 'بانتظار مستشعر البوصلة'
+                                    : 'Waiting for compass sensor')
+                                : (isArabic
+                                    ? 'البوصلة نشطة'
+                                    : 'Compass is active'),
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Center(
+                        child: SizedBox(
+                          width: 286,
+                          height: 286,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      accent.withValues(alpha: .06),
+                                      accent.withValues(alpha: .015),
+                                      surface,
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: accent.withValues(alpha: .25),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: CustomPaint(
+                                  size: const Size(266, 266),
+                                  painter: _CompassDialPainter(
+                                    accent: accent,
+                                    muted: muted,
+                                    isDark: isDark,
+                                    heading: heading ?? 0,
+                                  ),
+                                ),
+                              ),
+                              if (qiblaBearing != null && heading != null)
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Transform.rotate(
+                                      angle: relative * math.pi / 180,
+                                      child: CustomPaint(
+                                        size: const Size(68, 112),
+                                        painter: _QiblaArrowPainter(
+                                          color: accent,
+                                          outline: isDark
+                                              ? CupertinoColors.white
+                                                  .withValues(alpha: .9)
+                                              : AppTheme.deepEmerald,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: accent,
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        isArabic ? 'القبلة' : 'QIBLA',
+                                        style: const TextStyle(
+                                          color: CupertinoColors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Container(
+                                  width: 76,
+                                  height: 76,
+                                  decoration: BoxDecoration(
+                                    color: surface,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: accent.withValues(alpha: .35),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    CupertinoIcons.compass,
+                                    color: accent,
+                                    size: 40,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        heading == null
+                            ? (isArabic
+                                ? 'فعّل البوصلة واحتفظ بالهاتف بعيدًا عن المعادن.'
+                                : 'Enable the compass and keep your phone away from metal.')
+                            : qiblaBearing == null
+                                ? (isArabic
+                                    ? 'احسب الاتجاه لعرض سهم القبلة.'
+                                    : 'Calculate your bearing to show the Qibla arrow.')
+                                : aligned
+                                    ? (isArabic
+                                        ? 'أحسنت، أنت تواجه اتجاه القبلة.'
+                                        : 'You are facing the Qibla direction.')
+                                    : relative > 0
+                                        ? (isArabic ? 'أدر الهاتف إلى اليمين بمقدار ${relative.abs().round()}° حتى يتجه السهم إلى الأعلى.' : 'Turn right ${relative.abs().round()}° until the arrow points up.')
+                                        : (isArabic ? 'أدر الهاتف إلى اليسار بمقدار ${relative.abs().round()}° حتى يتجه السهم إلى الأعلى.' : 'Turn left ${relative.abs().round()}° until the arrow points up.'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 13,
+                          height: 1.5,
+                        ),
+                      ),
+                      if (heading != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          isArabic
+                              ? 'اتجاه الهاتف: ${heading.round()}°'
+                              : 'Phone heading: ${heading.round()}°',
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 11,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (error != null || compassUnavailable) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: CupertinoColors.systemRed
+                          .resolveFrom(context)
+                          .withValues(alpha: .09),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          CupertinoIcons.exclamationmark_circle,
+                          color: CupertinoColors.systemRed,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            error ??
+                                (isArabic
+                                    ? 'مستشعر البوصلة غير متاح على هذا الجهاز.'
+                                    : 'The compass sensor is unavailable on this device.'),
+                            style: const TextStyle(fontSize: 13, height: 1.4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+          ],
+        );
+      },
     );
   }
 }
