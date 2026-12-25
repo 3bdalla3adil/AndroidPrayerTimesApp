@@ -202,6 +202,7 @@ SWIFT
 ruby <<'RUBY'
 require 'xcodeproj'
 require 'yaml'
+require 'cfpropertylist'
 
 # Keep the widget extension version aligned with the Flutter app version.
 app_version = YAML.load_file('pubspec.yaml')['version'].to_s
@@ -286,5 +287,24 @@ if thin_binary
 end
 
 project.save
-puts 'Configured WidgetKit Lock Screen extension and App Group entitlements.'
+
+# Register the widget's custom URL scheme with the containing Flutter app.
+runner_info_path = 'ios/Runner/Info.plist'
+if File.exist?(runner_info_path)
+  info = CFPropertyList.native_types(CFPropertyList::List.new(file: runner_info_path))
+  url_types = info['CFBundleURLTypes'] ||= []
+  unless url_types.any? { |entry| Array(entry['CFBundleURLSchemes']).include?('salawatquran') }
+    url_types << {
+      'CFBundleURLName' => 'com.salawatquran.app',
+      'CFBundleURLSchemes' => ['salawatquran']
+    }
+  end
+  plist = CFPropertyList::List.new
+  plist.value = CFPropertyList.guess(info)
+  plist.save(runner_info_path, CFPropertyList::List::FORMAT_XML)
+else
+  abort "Runner Info.plist not found at #{runner_info_path}"
+end
+
+puts 'Configured WidgetKit Lock Screen extension, App Group entitlements, and prayer deep link.'
 RUBY
