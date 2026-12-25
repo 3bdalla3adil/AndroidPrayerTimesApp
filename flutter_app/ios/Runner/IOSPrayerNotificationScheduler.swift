@@ -42,7 +42,7 @@ final class IOSPrayerNotificationScheduler {
         let content = UNMutableNotificationContent()
         content.title = (arguments["title"] as? String) ?? "حان وقت الصلاة"
         content.body = prayerName
-        content.userInfo = ["kind": "prayer", "prayerName": prayerName]
+        content.userInfo = ["kind": "prayer", "prayerName": prayerName, "payload": "prayer:\(prayerName)"]
         if #available(iOS 15.0, *) {
             content.interruptionLevel = .timeSensitive
         }
