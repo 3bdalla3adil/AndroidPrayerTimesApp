@@ -38,10 +38,10 @@ class _TasbihScreenState extends State<TasbihScreen> {
 
   Future<void> _increment() async {
     if (_count >= _target) return;
-    // Use the platform's native selection haptic on every successful tap.
-    await HapticFeedback.selectionClick();
     final next = _count + 1;
+    // Update immediately; haptic feedback must not delay the visible counter.
     setState(() => _count = next);
+    await HapticFeedback.selectionClick();
     await _storage.saveTasbih(next, _target);
     if (next == _target && mounted) {
       await showAdaptiveDialog<void>(
