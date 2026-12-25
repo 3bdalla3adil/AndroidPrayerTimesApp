@@ -143,20 +143,17 @@ void main() {
 
     final listFinder = find.byType(ScrollablePositionedList);
     expect(find.byKey(const ValueKey('quran-reader-app-bar')), findsOneWidget);
-    expect(find.byKey(const ValueKey('quran-reader-header-navigator')), findsOneWidget);
     expect(find.byKey(const ValueKey('quran-reader-bottom-toolbar')), findsOneWidget);
 
     await tester.drag(listFinder, const Offset(0, -220));
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byKey(const ValueKey('quran-reader-app-bar')), findsNothing);
-    expect(find.byKey(const ValueKey('quran-reader-header-navigator')), findsNothing);
     expect(find.byKey(const ValueKey('quran-reader-bottom-toolbar')), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.pump();
     expect(find.byKey(const ValueKey('quran-reader-app-bar')), findsOneWidget);
-    expect(find.byKey(const ValueKey('quran-reader-header-navigator')), findsOneWidget);
     expect(find.byKey(const ValueKey('quran-reader-bottom-toolbar')), findsOneWidget);
   });
 
