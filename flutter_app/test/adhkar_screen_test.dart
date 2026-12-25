@@ -62,9 +62,10 @@ void main() {
 
     expect(find.text('TODAY’S JOURNEY'), findsOneWidget);
     expect(find.byKey(const ValueKey('adhkar-progress-hero')), findsOneWidget);
-    expect(find.text('0 / 73'), findsOneWidget);
+    expect(find.text('0 / 110'), findsOneWidget);
     expect(find.text('repetitions'), findsOneWidget);
     expect(find.text('Astaghfirullah'), findsOneWidget);
+    expect(find.text('20 adhkar'), findsOneWidget);
 
     await tester.tap(
       find.ancestor(
@@ -74,7 +75,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 73'), findsOneWidget);
+    expect(find.text('1 / 110'), findsOneWidget);
     expect(find.text('1 / 3'), findsOneWidget);
     expect(await StorageService().loadAdhkarProgress(), {'0': 1});
   });
@@ -111,7 +112,7 @@ void main() {
       MaterialApp(home: AdhkarScreen(now: () => now)),
     );
     await tester.pumpAndSettle();
-    expect(find.text('2 / 73'), findsOneWidget);
+    expect(find.text('2 / 110'), findsOneWidget);
     expect(find.text('repetitions'), findsOneWidget);
 
     now = DateTime(2026, 11, 8, 0, 1);
