@@ -157,6 +157,37 @@ void main() {
     expect(find.byKey(const ValueKey('quran-reader-bottom-toolbar')), findsOneWidget);
   });
 
+  testWidgets('auto-scroll survives manual swipes and stops on a single tap',
+      (tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await mountReader(tester);
+
+    final listFinder = find.byType(ScrollablePositionedList);
+    await tester.tap(find.text('تمرير'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byIcon(CupertinoIcons.pause_circle_fill), findsOneWidget);
+
+    await tester.drag(listFinder, const Offset(0, -260));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pump();
+
+    expect(
+      find.byIcon(CupertinoIcons.pause_circle_fill),
+      findsOneWidget,
+      reason: 'A manual swipe should hand over the viewport temporarily, not stop auto-scroll.',
+    );
+
+    await tester.tap(listFinder);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.byIcon(CupertinoIcons.pause_circle_fill),
+      findsNothing,
+      reason: 'A deliberate single tap should pause auto-scroll.',
+    );
+  });
+
   testWidgets('Quran reader continuously scrolls across page boundaries',
       (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
