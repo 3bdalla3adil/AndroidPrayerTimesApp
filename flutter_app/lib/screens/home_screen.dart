@@ -76,8 +76,28 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   PrayerEntry? get _next {
-    for (final p in _prayers) { if (p.time.isAfter(_now)) return p; }
-    return null;
+    for (final prayer in _prayers) {
+      if (prayer.time.isAfter(_now)) return prayer;
+    }
+    // Today's schedule has finished: the next prayer is tomorrow's Fajr,
+    // not an empty home-screen card until the schedule is refreshed.
+    if (_prayers.isEmpty) return null;
+    final fajr = _prayers.first;
+    final tomorrowFajr = DateTime(
+      _now.year,
+      _now.month,
+      _now.day + 1,
+      fajr.time.hour,
+      fajr.time.minute,
+      fajr.time.second,
+      fajr.time.millisecond,
+      fajr.time.microsecond,
+    );
+    return PrayerEntry(
+      name: fajr.name,
+      arabicName: fajr.arabicName,
+      time: tomorrowFajr,
+    );
   }
 
   Future<void> _toggle(bool enabled) async {
