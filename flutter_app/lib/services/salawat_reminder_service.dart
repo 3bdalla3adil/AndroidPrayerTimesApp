@@ -13,8 +13,27 @@ class SalawatReminderService {
   static const _iosChannel = MethodChannel('com.salawat_quran/ios_prayer_notifications');
 
   Future<void> setEnabled(bool enabled) async {
+    final previous = await _storage.loadSalawatRemindersEnabled();
+    if (previous == enabled) {
+      await sync();
+      return;
+    }
+
+    // Persist optimistically so sync() reads the requested state, but roll
+    // back if the native scheduler rejects the request. The Settings switch
+    // must never claim a reminder is enabled when no OS reminder was created.
     await _storage.saveSalawatRemindersEnabled(enabled);
-    await sync();
+    try {
+      await sync();
+    } catch (_) {
+      await _storage.saveSalawatRemindersEnabled(previous);
+      try {
+        await sync();
+      } catch (_) {
+        // Preserve the original scheduling error for the UI.
+      }
+      rethrow;
+    }
   }
 
   Future<void> setIntervalMinutes(int minutes) async {
