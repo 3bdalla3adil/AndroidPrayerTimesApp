@@ -24,6 +24,20 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     ('اللهم صل وسلم على نبينا محمد', 'Allahumma salli wa sallim ala nabiyyina Muhammad', 10),
     ('حسبي الله لا إله إلا هو عليه توكلت', 'Hasbiyallahu la ilaha illa Huwa, alayhi tawakkaltu', 7),
     ('سبحان الله والحمد لله والله أكبر', 'SubhanAllah, Alhamdulillah, Allahu Akbar', 33),
+    ('أعوذ بكلمات الله التامات من شر ما خلق', 'A’udhu bi kalimatillahit-tammati min sharri ma khalaq', 3),
+    ('بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم', 'Bismillahilladhi la yadurru ma’asmihi shay’un fil-ardi wa la fis-sama’i wa huwas-sami’ul-alim', 3),
+    ('رضيت بالله ربًا وبالإسلام دينًا وبمحمد ﷺ نبيًا', 'Raditu billahi rabban, wa bil-islami dinan, wa bi-Muhammadin nabiyyan', 3),
+    ('يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين', 'Ya Hayyu ya Qayyum, bi-rahmatika astagheeth; aslih li sha’ni kullahu', 1),
+    ('اللهم إني أسألك العفو والعافية في الدنيا والآخرة', 'Allahumma inni as’aluka al-’afwa wal-’afiyah fid-dunya wal-akhirah', 1),
+    ('اللهم إني أسألك علمًا نافعًا ورزقًا طيبًا وعملًا متقبلًا', 'Allahumma inni as’aluka ilman nafi’an, wa rizqan tayyiban, wa amalan mutaqabbalan', 1),
+    ('سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته', 'SubhanAllahi wa bihamdihi, adada khalqihi wa rida nafsihi wa zinata arshihi wa midada kalimatihi', 3),
+    ('لا حول ولا قوة إلا بالله', 'La hawla wa la quwwata illa billah', 10),
+    ('اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت', 'Allahumma anta Rabbi, la ilaha illa Anta, khalaqtani wa ana abduka... (Sayyid al-Istighfar)', 1),
+    ('اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور', 'Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilaykan-nushur', 1),
+    ('اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير', 'Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu, wa ilaykal-masir', 1),
+    ('قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', 'Surah Al-Ikhlas', 3),
+    ('قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ', 'Surah Al-Falaq', 3),
+    ('قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ', 'Surah An-Nas', 3),
   ];
 
   final _storage = StorageService();
