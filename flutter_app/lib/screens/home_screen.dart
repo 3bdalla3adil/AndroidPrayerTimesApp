@@ -43,7 +43,14 @@ class _HomeScreenState extends State<HomeScreen> {
     _load();
     _loadWirdPlan();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) _clock.value = DateTime.now();
+      if (!mounted) return;
+      final now = DateTime.now();
+      _clock.value = now;
+      // Rebuild the page only when its calendar date changes; the countdown
+      // itself updates through the isolated ValueListenableBuilder above.
+      if (now.year != _now.year || now.month != _now.month || now.day != _now.day) {
+        setState(() => _now = now);
+      }
     });
   }
   @override void dispose() {
