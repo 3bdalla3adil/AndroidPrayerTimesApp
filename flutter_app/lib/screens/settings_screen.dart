@@ -771,23 +771,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             AdaptiveListSection.insetGrouped(
               header: Text(arabic ? 'الصلاة على النبي ﷺ' : 'SALAWAT REMINDERS'),
-              footer: Text(arabic ? 'سيصلك تذكير صوتي بالصلاة على النبي وفق المدة التي تختارها، حتى عند إغلاق التطبيق.' : 'Receive an offline audio reminder to send blessings upon Prophet Muhammad at your chosen interval, including when the app is closed.'),
+              footer: Text(arabic ? 'سيصلك إشعار للتذكير بالصلاة على النبي وفق المدة التي تختارها، حتى عند إغلاق التطبيق. يعتمد صوت الإشعار على إعدادات جهازك.' : 'Receive a notification reminder to send blessings upon Prophet Muhammad at your chosen interval, including when the app is closed. Its sound follows your device notification settings.'),
               children: [
                 AdaptiveListTile(
                   leading: const Icon(CupertinoIcons.waveform),
                   title: Text(arabic ? 'تذكير الصلاة على النبي' : 'Salawat reminder'),
                   subtitle: Text(_salawatRemindersEnabled ? _text('On • ${_salawatIntervalLabel(_salawatReminderIntervalMinutes)}', 'مفعّل • ${_salawatIntervalLabel(_salawatReminderIntervalMinutes)}') : _text('Off', 'متوقف')),
                   trailing: AdaptiveSwitch(value: _salawatRemindersEnabled, onChanged: _toggleSalawatReminders),
-                ),
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.play_circle),
-                  title: Text(arabic ? 'تجربة الصوت' : 'Preview sound'),
-                  subtitle: Text(arabic
-                      ? 'التسجيل الصوتي غير متاح في هذا الإصدار'
-                      : 'The Salawat recording is not bundled in this build yet'),
-                  // Keep the control visible but inactive until the genuine,
-                  // licensed Arabic recording is included in the app assets.
-                  onTap: null,
                 ),
                 AdaptiveListTile(
                   leading: const Icon(CupertinoIcons.timer),
