@@ -323,8 +323,8 @@ class _AdhkarProgressCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             arabic
-                ? 'تقدمك محفوظ على هذا الجهاز ويبدأ من جديد كل يوم'
-                : 'Your progress is saved on this device and starts fresh each day.',
+                ? 'تقدمك محفوظ على هذا الجهاز ويتجدد يوميًا. أعداد التكرار أهداف تنظيمية، وليست كلها أعدادًا مخصوصة في السنة.'
+                : 'Progress is saved on this device and resets daily. Counts are tracking goals, not all prescribed Sunnah numbers.',
             textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
               color: AppTheme.warmIvory.withValues(alpha: .84),
