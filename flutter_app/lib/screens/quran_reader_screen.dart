@@ -1774,7 +1774,7 @@ class _ReaderBottomBar extends StatelessWidget {
         ? const Color(0xFF176B52)
         : CupertinoColors.label.resolveFrom(context);
     return SizedBox(
-      width: 58,
+      width: 56,
       child: AdaptiveButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(54, 48),
