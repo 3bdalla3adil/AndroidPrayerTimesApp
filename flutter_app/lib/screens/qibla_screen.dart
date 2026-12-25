@@ -50,11 +50,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   double _normalizeDegrees(double value) => (value % 360 + 360) % 360;
 
-  double _relativeHeading(double deviceHeading) {
-    final value = _normalizeDegrees((_qiblaBearing ?? 0) - deviceHeading);
-    return value > 180 ? value - 360 : value;
-  }
-
   @override
   Widget build(BuildContext context) {
     final accent = AppTheme.emerald;
