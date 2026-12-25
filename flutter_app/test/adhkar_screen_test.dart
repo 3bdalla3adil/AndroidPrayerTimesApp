@@ -124,7 +124,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 73'), findsOneWidget);
+    expect(find.text('1 / 110'), findsOneWidget);
     expect(find.text('repetitions'), findsOneWidget);
     expect(
       await storage.loadAdhkarProgress(date: DateTime(2026, 11, 7)),
