@@ -81,8 +81,15 @@ abstract final class AppRoutes {
   }
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final requestedName = settings.name ?? home;
+    final uri = Uri.tryParse(requestedName);
+    final routeName = uri != null &&
+            uri.scheme == 'salawatquran' &&
+            uri.host == 'prayer'
+        ? prayer
+        : requestedName;
     final builder = (_) => screenForRoute(
-          settings.name ?? home,
+          routeName,
           arguments: settings.arguments,
         );
     if (defaultTargetPlatform == TargetPlatform.iOS) {
