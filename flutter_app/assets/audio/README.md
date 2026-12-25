@@ -13,9 +13,6 @@ The iOS notification version is generated as a 29-second WAV clip because iOS cu
 **Licensing note:** The source repository does not expose an explicit license file. Attribution is included, but permission for redistribution should be confirmed with the recording's rights holder before publishing a public app release.
 
 
-## Salawat reminder
+## Salawat reminders
 
-- Intended asset: `salawat.mp3`
-- Intended recording: **محمد طارق – اللهم صلِّ على محمد**
-- The genuine Arabic recording has not yet been added because an authorized downloadable source has not been verified.
-- The Salawat reminder notification can be enabled independently and currently uses the operating system's default notification sound. The in-app audio preview remains disabled until the recording is bundled.
+Salawat reminders use the operating system's notification sound. No separate Salawat MP3 asset is bundled.
