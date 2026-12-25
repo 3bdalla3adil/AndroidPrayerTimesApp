@@ -1395,7 +1395,51 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       backgroundColor: background,
       navigationBar: _readerChromeVisible ? CupertinoNavigationBar(
         key: const ValueKey('quran-reader-app-bar'),
-        middle: Text(LocaleController.isArabic ? 'القرآن الكريم' : 'The Holy Quran', style: const TextStyle(fontWeight: FontWeight.w700)),
+        middle: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                LocaleController.isArabic ? 'الجزء ${_arabicNumber(_currentPageJuz)}' : 'Juz $_currentPageJuz',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                LocaleController.isArabic ? 'القرآن الكريم' : 'The Holy Quran',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+              ),
+            ),
+            const SizedBox(width: 8),
+            AdaptiveButton(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              minimumSize: const Size(30, 32),
+              onPressed: _openSurahNavigator,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      LocaleController.isArabic
+                          ? quran.getSurahNameArabic(_currentPageSurah)
+                          : quran.getSurahName(_currentPageSurah),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(CupertinoIcons.chevron_down, size: 10),
+                ],
+              ),
+            ),
+          ],
+        ),
         trailing: AdaptiveButton(
           padding: EdgeInsets.zero,
           onPressed: () => setState(() => _bottomBarVisible = !_bottomBarVisible),
@@ -1464,22 +1508,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                     },
                   ),
                 ),
-              ),
-            ),
-            if (_readerChromeVisible)
-              Positioned(
-              key: const ValueKey('quran-reader-header-navigator'),
-              top: 0,
-              left: 4,
-              right: 4,
-              height: 44,
-              child: _MushafNavigationStrip(
-                page: _readerPage,
-                surah: _currentPageSurah,
-                juz: _currentPageJuz,
-                onPrevious: () => _scrollToPage(_readerPage - 1),
-                onNext: () => _scrollToPage(_readerPage + 1),
-                onChooseSurah: _openSurahNavigator,
               ),
             ),
             if (_readerChromeVisible && _bottomBarVisible)
@@ -1608,11 +1636,11 @@ class _AyahActionButton extends StatelessWidget {
 }
 
 class _ReaderBottomBar extends StatelessWidget {
-  const _ReaderBottomBar({required this.isPlaying, required this.autoScrollEnabled, required this.autoScrollSecondsPerPage, required this.onDecreaseAutoScroll, required this.onIncreaseAutoScroll, required this.onPrevious, required this.onNext, required this.onJump, required this.onPlayPause, required this.onAutoScroll, required this.onChooseReciter, required this.onSearch, required this.onBookmark, required this.onSettings});
+  const _ReaderBottomBar({required this.isPlaying, required this.autoScrollEnabled, required this.autoScrollSecondsPerPage, required this.onDecreaseAutoScroll, required this.onIncreaseAutoScroll, required this.onJump, required this.onPlayPause, required this.onAutoScroll, required this.onChooseReciter, required this.onSearch, required this.onBookmark, required this.onSettings});
   final bool isPlaying, autoScrollEnabled;
   final double autoScrollSecondsPerPage;
   final VoidCallback onDecreaseAutoScroll, onIncreaseAutoScroll;
-  final VoidCallback onPrevious, onNext, onJump, onPlayPause, onAutoScroll, onChooseReciter, onSearch, onBookmark, onSettings;
+  final VoidCallback onJump, onPlayPause, onAutoScroll, onChooseReciter, onSearch, onBookmark, onSettings;
   @override
   Widget build(BuildContext context) {
     final ar = LocaleController.isArabic;
@@ -1641,8 +1669,6 @@ class _ReaderBottomBar extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _item(context, CupertinoIcons.chevron_up, ar ? 'السابق' : 'Previous', onPrevious),
-            _item(context, CupertinoIcons.chevron_down, ar ? 'التالي' : 'Next', onNext),
             _item(context, CupertinoIcons.list_number, ar ? 'انتقال' : 'Go to', onJump),
             _item(context, autoScrollEnabled ? CupertinoIcons.pause_circle_fill : CupertinoIcons.play_fill, ar ? 'تمرير' : 'Scroll', onAutoScroll, active: autoScrollEnabled),
             _speedControl(context, CupertinoIcons.minus, onDecreaseAutoScroll),
@@ -2102,102 +2128,6 @@ String _arabicNumber(int value) {
       .split('')
       .map((digit) => arabic[western.indexOf(digit)])
       .join();
-}
-
-class _MushafNavigationStrip extends StatelessWidget {
-  const _MushafNavigationStrip({
-    required this.page,
-    required this.surah,
-    required this.juz,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onChooseSurah,
-  });
-
-  final int page;
-  final int surah;
-  final int juz;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-  final VoidCallback onChooseSurah;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = CupertinoColors.label.resolveFrom(context);
-    final border = CupertinoColors.separator.resolveFrom(context);
-    final arabic = LocaleController.isArabic;
-    return Row(
-      children: [
-        AdaptiveButton(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          minimumSize: const Size(32, 40),
-          onPressed: onPrevious,
-          child: Icon(CupertinoIcons.chevron_left, color: foreground),
-        ),
-        Expanded(child: _pill(arabic ? 'الجزء $juz' : 'Juz $juz', border, foreground)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          // Keep the page numeral isolated from the surrounding RTL layout.
-          // Otherwise Flutter's bidi algorithm can visually reorder it.
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Text(
-              page.toString(),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 19, color: foreground),
-            ),
-          ),
-        ),
-        Expanded(
-          child: AdaptiveButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 40),
-            onPressed: onChooseSurah,
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                border: Border.all(color: border.withValues(alpha: .65)),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      arabic ? quran.getSurahNameArabic(surah) : quran.getSurahName(surah),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: foreground, fontSize: 14),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(CupertinoIcons.chevron_down, size: 12, color: foreground),
-                ],
-              ),
-            ),
-          ),
-        ),
-        AdaptiveButton(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          minimumSize: const Size(32, 40),
-          onPressed: onNext,
-          child: Icon(CupertinoIcons.chevron_right, color: foreground),
-        ),
-      ],
-    );
-  }
-
-  Widget _pill(String label, Color border, Color foreground) => Container(
-    alignment: Alignment.center,
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-    decoration: BoxDecoration(
-      border: Border.all(color: border.withValues(alpha: .65)),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: foreground, fontSize: 14)),
-  );
 }
 
 class _MushafPagePlaceholder extends StatelessWidget {
