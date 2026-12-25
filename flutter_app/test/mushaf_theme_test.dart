@@ -8,7 +8,7 @@ void main() {
     test('defines a warm paper palette and a readable maximum page width', () {
       expect(MushafTheme.paper, const Color(0xFFF7F1E5));
       expect(MushafTheme.ink, const Color(0xFF28251F));
-      expect(MushafTheme.maxPageWidth, 620);
+      expect(MushafTheme.maxPageWidth, 900);
       expect(MushafTheme.darkPaper, isNot(MushafTheme.paper));
     });
 
