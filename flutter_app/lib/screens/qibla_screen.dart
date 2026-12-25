@@ -58,6 +58,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   Widget build(BuildContext context) {
     final accent = AppTheme.emerald;
+    final muted = CupertinoColors.secondaryLabel.resolveFrom(context);
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: Text(_isArabic ? 'اتجاه القبلة' : 'Qibla'),
@@ -188,7 +189,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  qiblaBearing != null
+                                  _qiblaBearing != null
                                       ? CupertinoIcons.checkmark_circle_fill
                                       : CupertinoIcons.location_north_fill,
                                   size: 16,
