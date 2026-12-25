@@ -55,11 +55,15 @@ registered_methods = all(
 
 if not registered_methods:
     bridge = """
-    if let controller = window?.rootViewController as? FlutterViewController {
-      let prayerNotifications = FlutterMethodChannel(
-        name: "com.salawat_quran/ios_prayer_notifications",
-        binaryMessenger: controller.binaryMessenger
-      )
+    // The root view controller may not exist yet during didFinishLaunching.
+    // Register against Flutter's registrar to avoid silently skipping the channel.
+    guard let registrar = self.registrar(forPlugin: "IOSPrayerNotificationScheduler") else {
+      fatalError("Unable to register iOS prayer notification channel")
+    }
+    let prayerNotifications = FlutterMethodChannel(
+      name: "com.salawat_quran/ios_prayer_notifications",
+      binaryMessenger: registrar.messenger()
+    )
       prayerNotifications.setMethodCallHandler { call, result in
         switch call.method {
         case "requestPermissions":
@@ -123,7 +127,6 @@ if not registered_methods:
           result(FlutterMethodNotImplemented)
         }
       }
-    }
 """
     # Flutter 3.47's generated AppDelegate can omit the old plugin-registration
     # statement. The WatchConnectivity setup already uses the launch-return hook.
