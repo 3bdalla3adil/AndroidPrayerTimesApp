@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 
@@ -37,6 +38,8 @@ class _TasbihScreenState extends State<TasbihScreen> {
 
   Future<void> _increment() async {
     if (_count >= _target) return;
+    // Use the platform's native selection haptic on every successful tap.
+    await HapticFeedback.selectionClick();
     final next = _count + 1;
     setState(() => _count = next);
     await _storage.saveTasbih(next, _target);
