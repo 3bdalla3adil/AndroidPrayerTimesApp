@@ -1531,8 +1531,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                         autoScrollSecondsPerPage: _autoScrollSecondsPerPage,
                         onDecreaseAutoScroll: () => _changeAutoScrollSpeed(-15),
                         onIncreaseAutoScroll: () => _changeAutoScrollSpeed(15),
-                        onPrevious: () => _scrollToPage(_readerPage - 1),
-                        onNext: () => _scrollToPage(_readerPage + 1),
                         onJump: _openNavigator, onPlayPause: _toggleRecitation, onAutoScroll: _toggleAutoScroll,
                         onChooseReciter: _chooseReciter, onSearch: _searchQuran, onBookmark: _bookmarkCurrentPage, onSettings: _openReaderSettings,
                       ),
