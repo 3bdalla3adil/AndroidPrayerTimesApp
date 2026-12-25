@@ -291,7 +291,9 @@ project.save
 # Register the widget's custom URL scheme with the containing Flutter app.
 runner_info_path = 'ios/Runner/Info.plist'
 if File.exist?(runner_info_path)
-  info = CFPropertyList.native_types(CFPropertyList::List.new(file: runner_info_path))
+  parsed_plist = CFPropertyList::List.new(file: runner_info_path)
+  info = CFPropertyList.native_types(parsed_plist.value)
+  abort "Runner Info.plist must contain a top-level dictionary" unless info.is_a?(Hash)
   url_types = info['CFBundleURLTypes'] ||= []
   unless url_types.any? { |entry| Array(entry['CFBundleURLSchemes']).include?('salawatquran') }
     url_types << {
