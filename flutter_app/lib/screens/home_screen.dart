@@ -27,6 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final TahajjudReminderService _tahajjud;
   List<PrayerEntry> _prayers = const [];
   DateTime _now = DateTime.now();
+  final ValueNotifier<DateTime> _clock = ValueNotifier(DateTime.now());
   String _location = LocaleController.isArabic ? 'الموقع الحالي' : 'Current location';
   String? _error;
   bool _reminders = false;
@@ -42,10 +43,14 @@ class _HomeScreenState extends State<HomeScreen> {
     _load();
     _loadWirdPlan();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
+      if (mounted) _clock.value = DateTime.now();
     });
   }
-  @override void dispose() { _timer?.cancel(); super.dispose(); }
+  @override void dispose() {
+    _timer?.cancel();
+    _clock.dispose();
+    super.dispose();
+  }
 
   Future<void> _load({bool refresh = false}) async {
     try {
@@ -75,18 +80,18 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadWirdPlan();
   }
 
-  PrayerEntry? get _next {
+  PrayerEntry? _nextAt(DateTime now) {
     for (final prayer in _prayers) {
-      if (prayer.time.isAfter(_now)) return prayer;
+      if (prayer.time.isAfter(now)) return prayer;
     }
     // Today's schedule has finished: the next prayer is tomorrow's Fajr,
     // not an empty home-screen card until the schedule is refreshed.
     if (_prayers.isEmpty) return null;
     final fajr = _prayers.first;
     final tomorrowFajr = DateTime(
-      _now.year,
-      _now.month,
-      _now.day + 1,
+      now.year,
+      now.month,
+      now.day + 1,
       fajr.time.hour,
       fajr.time.minute,
       fajr.time.second,
@@ -168,7 +173,6 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 
   Widget _buildMaterialHome(BuildContext context) {
-    final next = _next;
     final arabic = LocaleController.isArabic;
     final colorScheme = material.Theme.of(context).colorScheme;
 
@@ -249,7 +253,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     subtitle: Text(_error!),
                   ),
                 ),
-              if (next != null) _NextPrayer(prayer: next, now: _now),
+              ValueListenableBuilder<DateTime>(
+                valueListenable: _clock,
+                builder: (context, now, _) {
+                  final next = _nextAt(now);
+                  return next == null
+                      ? const SizedBox.shrink()
+                      : _NextPrayer(prayer: next, now: now);
+                },
+              ),
               if (_wirdPlan != null) ...[
                 const SizedBox(height: 16),
                 _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
@@ -369,7 +381,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final arabic = LocaleController.isArabic;
-    final next = _next;
     final grouped = CupertinoColors.secondarySystemGroupedBackground;
     final accent = CupertinoColors.activeGreen;
 
@@ -488,22 +499,29 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     )
-                  else if (next != null)
-                    _NextPrayer(prayer: next, now: _now)
                   else
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: grouped,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          const CupertinoActivityIndicator(),
-                          const SizedBox(width: 10),
-                          Text(arabic ? 'جارٍ حساب مواقيت الصلاة…' : 'Calculating prayer times…'),
-                        ],
-                      ),
+                    ValueListenableBuilder<DateTime>(
+                      valueListenable: _clock,
+                      builder: (context, now, _) {
+                        final next = _nextAt(now);
+                        if (next != null) {
+                          return _NextPrayer(prayer: next, now: now);
+                        }
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: grouped,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              const CupertinoActivityIndicator(),
+                              const SizedBox(width: 10),
+                              Text(arabic ? 'جارٍ حساب مواقيت الصلاة…' : 'Calculating prayer times…'),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                   if (_wirdPlan != null) ...[
                     const SizedBox(height: 14),
