@@ -475,8 +475,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         _stopAutoScroll(interruptAnimation: true);
         scheduleMicrotask(() => _skipAyahSelectionForAutoScrollTap = false);
       }
-      _ayahLongPressRequiredForCurrentTouch = false;
       _multiTouchGesture = false;
+      // Keep the touch-mode snapshot alive until recognizers have processed
+      // this pointer-up (notably the marker's GestureDetector onTap).
+      scheduleMicrotask(() {
+        if (_activePointers.isEmpty) {
+          _ayahLongPressRequiredForCurrentTouch = false;
+        }
+      });
     }
     if (_activePointers.length < 2) _initialPinchDistance = null;
   }
@@ -981,7 +987,8 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   void _handleAyahTap(Verse verse) {
     // While auto-scroll is active, a short tap is a pause command only.
     // Selection remains reserved for manual mode or a deliberate long hold.
-    if (_skipAyahSelectionForAutoScrollTap) return;
+    if (_skipAyahSelectionForAutoScrollTap ||
+        _ayahLongPressRequiredForCurrentTouch) return;
     setState(() => _selectedAyahKey = verse.id);
     unawaited(_storage.saveLastMarkedAyah(
       surah: verse.surahNumber,
