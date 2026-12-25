@@ -56,6 +56,10 @@ class DailyWirdService {
       : _prefs = preferences ?? SharedPreferencesAsync();
   final SharedPreferencesAsync _prefs;
 
+  // Serialize read-modify-write operations so rapid ayah taps cannot overwrite
+  // each other's progress snapshots.
+  Future<void> _recordQueue = Future<void>.value();
+
   static const _unitKey = 'daily_wird_unit';
   static const _amountKey = 'daily_wird_amount';
   static const _nextSurahKey = 'daily_wird_next_surah';
@@ -206,7 +210,13 @@ class DailyWirdService {
 
   /// Records exactly one ayah as read. Repeated taps on the same ayah are
   /// idempotent; skipped ayahs are not counted automatically.
-  Future<void> recordAyahRead(int surah, int ayah) async {
+  Future<void> recordAyahRead(int surah, int ayah) {
+    final operation = _recordQueue.then((_) => _recordAyahRead(surah, ayah));
+    _recordQueue = operation.catchError((Object _) {});
+    return operation;
+  }
+
+  Future<void> _recordAyahRead(int surah, int ayah) async {
     if (surah < 1 || surah > 114 || ayah < 1 || ayah > quran.getVerseCount(surah)) return;
     final plan = await loadToday();
     if (plan.completed) return;
