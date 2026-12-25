@@ -135,7 +135,9 @@ class LocationService {
         'ID' => 20,
         'MA' => 21,
         'TN' => 18,
-        'DZ' => 19,
+        // Algeria's regional preset is not exposed by adhan_dart. Use the
+        // supported Egyptian parameters rather than persisting unsupported 19.
+        'DZ' => 5,
         'FR' => 12,
         _ => 3,
       };
