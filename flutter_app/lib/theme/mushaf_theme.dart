@@ -16,9 +16,9 @@ class MushafTheme {
   static const darkOlive = Color(0xFFC8BE9E);
   static const darkBorder = Color(0xFF756D58);
 
-  static const maxPageWidth = 620.0;
-  static const minHorizontalInset = 8.0;
-  static const contentHorizontalPadding = 16.0;
+  static const maxPageWidth = 900.0;
+  static const minHorizontalInset = 3.0;
+  static const contentHorizontalPadding = 10.0;
 }
 
 /// A restrained double-rule frame that gives the rendered ayah text a
@@ -73,7 +73,7 @@ class MushafPageFrame extends StatelessWidget {
                 border: Border.all(color: ornament.withValues(alpha: .32), width: .55),
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+                padding: const EdgeInsets.fromLTRB(5, 7, 5, 5),
                 child: child,
               ),
             ),
