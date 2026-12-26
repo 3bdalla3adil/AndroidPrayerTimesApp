@@ -196,16 +196,16 @@ abstract final class HizbQuarterLabels {
     if (part == null) return null;
     if (arabic) {
       return switch (part) {
-        1 => '۞ ربع الحزب',
-        2 => '۞ نصف الحزب',
-        3 => '۞ ثلاثة أرباع الحزب',
+        1 => 'ربع الحزب ١/٤',
+        2 => 'نصف الحزب ١/٢',
+        3 => 'ثلاثة أرباع الحزب ٣/٤',
         _ => null,
       };
     }
     return switch (part) {
-      1 => '۞ 1/4 Hizb',
-      2 => '۞ 1/2 Hizb',
-      3 => '۞ 3/4 Hizb',
+      1 => '1/4 Hizb',
+      2 => '1/2 Hizb',
+      3 => '3/4 Hizb',
       _ => null,
     };
   }
