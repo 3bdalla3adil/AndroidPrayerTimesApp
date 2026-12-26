@@ -1497,7 +1497,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
           children: [
             Positioned.fill(
               top: _readerChromeVisible ? 4 : 0,
-              bottom: _readerChromeVisible && _bottomBarVisible ? 124 + MediaQuery.paddingOf(context).bottom : 0,
+              bottom: _readerChromeVisible && _bottomBarVisible ? 140 + MediaQuery.paddingOf(context).bottom : 0,
               child: Listener(
                 behavior: HitTestBehavior.translucent,
                 onPointerDown: _handlePointerDown,
@@ -1572,7 +1572,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                         onClose: _exitMemorizationMode,
                       )
                     : _ReaderBottomBar(
-                        isPlaying: _isRecitationPlaying, autoScrollEnabled: _autoScrollEnabled,
+                        isPlaying: _isRecitationPlaying,
+                        isLoading: _isRecitationLoading,
+                        reciterName: _reciters[_selectedReciter] ?? _selectedReciter,
+                        playbackLabel: _recitationQueue.isEmpty
+                            ? ''
+                            : '${_recitationQueue[_recitationIndex].surahNumber}:${_recitationQueue[_recitationIndex].ayahNumber}  •  ${_recitationIndex + 1}/${_recitationQueue.length}',
+                        autoScrollEnabled: _autoScrollEnabled,
                         autoScrollSecondsPerPage: _autoScrollSecondsPerPage,
                         onDecreaseAutoScroll: () => _changeAutoScrollSpeed(-15),
                         onIncreaseAutoScroll: () => _changeAutoScrollSpeed(15),
@@ -1681,6 +1687,9 @@ class _AyahActionButton extends StatelessWidget {
 class _ReaderBottomBar extends StatelessWidget {
   const _ReaderBottomBar({
     required this.isPlaying,
+    required this.isLoading,
+    required this.reciterName,
+    required this.playbackLabel,
     required this.autoScrollEnabled,
     required this.autoScrollSecondsPerPage,
     required this.onDecreaseAutoScroll,
@@ -1694,7 +1703,8 @@ class _ReaderBottomBar extends StatelessWidget {
     required this.onSettings,
   });
 
-  final bool isPlaying, autoScrollEnabled;
+  final bool isPlaying, isLoading, autoScrollEnabled;
+  final String reciterName, playbackLabel;
   final double autoScrollSecondsPerPage;
   final VoidCallback onDecreaseAutoScroll, onIncreaseAutoScroll;
   final VoidCallback onJump, onPlayPause, onAutoScroll, onChooseReciter;
@@ -1704,7 +1714,7 @@ class _ReaderBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ar = LocaleController.isArabic;
     return Container(
-      height: 116,
+      height: 132,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: CupertinoColors.secondarySystemGroupedBackground
@@ -1724,6 +1734,30 @@ class _ReaderBottomBar extends StatelessWidget {
       ),
       child: Column(
         children: [
+          SizedBox(
+            height: 18,
+            child: Row(
+              children: [
+                if (isLoading) const CupertinoActivityIndicator(radius: 7),
+                if (isLoading) const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    playbackLabel.isEmpty
+                        ? reciterName
+                        : '$reciterName  •  $playbackLabel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
