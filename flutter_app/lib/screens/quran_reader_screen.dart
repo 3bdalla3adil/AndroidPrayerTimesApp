@@ -159,6 +159,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
   int _recitationIndex = 0;
   int _recitationPage = 1;
   int _recitationGeneration = 0;
+  bool _continueAcrossPages = true;
   // EveryAyah per-ayah audio folders. Keep the list limited to reciters
   // with established complete-Hafs ayah file naming on this source.
   static const _reciters = <String, String>{
@@ -254,6 +255,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       return;
     }
     final generation = ++_recitationGeneration;
+    _continueAcrossPages = true;
     setState(() => _isRecitationLoading = true);
     try {
       final data = await _loadPage(_readerPage, prefetch: false);
@@ -296,7 +298,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   Future<void> _playRecitationVerse(int generation) async {
     if (!mounted || generation != _recitationGeneration || _recitationIndex >= _recitationQueue.length) return;
-    await _recitationPlayer.play(UrlSource(_recitationUrl(_recitationQueue[_recitationIndex])));
+    final verse = _recitationQueue[_recitationIndex];
+    setState(() => _selectedAyahKey = verse.id);
+    _saveReadingPosition(verse);
+    await _recitationPlayer.play(UrlSource(_recitationUrl(verse)));
   }
 
   Future<void> _playNextRecitationVerse() async {
@@ -304,8 +309,17 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     _saveReadingPosition(_recitationQueue[_recitationIndex]);
     final generation = _recitationGeneration;
     if (_recitationIndex + 1 >= _recitationQueue.length) {
-      // Continue with the next Mushaf page instead of stopping at the end of
-      // the page where playback began. Only one page is fetched at a time.
+      if (!_continueAcrossPages) {
+        if (mounted && generation == _recitationGeneration) {
+          setState(() {
+            _isRecitationPlaying = false;
+            _recitationQueue = const <Verse>[];
+            _recitationIndex = 0;
+          });
+        }
+        return;
+      }
+      // Continue page-by-page for normal Mushaf playback.
       await _loadNextRecitationPage(generation);
       return;
     }
@@ -1045,6 +1059,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   Future<void> _playSpecificAyah(Verse verse) async {
     final generation = ++_recitationGeneration;
+    _continueAcrossPages = false;
     setState(() {
       _isRecitationLoading = true;
       _recitationQueue = <Verse>[verse];
