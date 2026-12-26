@@ -1949,6 +1949,7 @@ class _MushafPageState extends State<_MushafPage> {
           revelationType: LocaleController.isArabic
               ? (isMakkah ? 'مكيّة' : 'مدنيّة')
               : (isMakkah ? 'Meccan' : 'Medinan'),
+          verseCount: quran.getVerseCount(surah),
           color: green,
           border: divider,
         ));
@@ -2054,6 +2055,33 @@ class _MushafPageState extends State<_MushafPage> {
     }
   }
 }
+
+class _SurahMetaChip extends StatelessWidget {
+  const _SurahMetaChip({
+    required this.text,
+    required this.color,
+    required this.border,
+  });
+
+  final String text;
+  final Color color;
+  final Color border;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          border: Border.all(color: border.withValues(alpha: .75)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          text,
+          maxLines: 1,
+          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+      );
+}
+
 class _AyahMarker extends StatelessWidget {
   const _AyahMarker({
     required this.number,
@@ -2092,10 +2120,13 @@ class _AyahMarker extends StatelessWidget {
             _arabicNumber(number),
             textDirection: TextDirection.rtl,
             style: TextStyle(
-              fontFamily: kQuranFont,
-              fontSize: 11,
+              // Plain numerals avoid the Uthmani font's built-in ornamental
+              // ayah-number glyph, which otherwise creates a second ring.
+              fontFamily: 'serif',
+              fontSize: 11.5,
+              height: 1,
               color: markerColor,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -2109,12 +2140,14 @@ class _SurahHeader extends StatelessWidget {
   const _SurahHeader({
     required this.arabic,
     required this.revelationType,
+    required this.verseCount,
     required this.color,
     required this.border,
   });
 
   final String arabic;
   final String revelationType;
+  final int verseCount;
   final Color color;
   final Color border;
 
@@ -2131,55 +2164,39 @@ class _SurahHeader extends StatelessWidget {
             horizontal: BorderSide(color: border.withValues(alpha: .85), width: .8),
           ),
         ),
-        child: Column(
-          children: [
-            Container(
-              width: 42,
-              height: 1,
-              color: border.withValues(alpha: .8),
-            ),
-            const SizedBox(height: 7),
-            Directionality(
-              textDirection: TextDirection.rtl,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      arabic,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: kQuranFont,
-                        fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-                        fontSize: 25,
-                        height: 1.5,
-                        color: color,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  arabic,
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: kQuranFont,
+                    fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
+                    fontSize: 25,
+                    height: 1.5,
+                    color: color,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(width: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: border.withValues(alpha: .75)),
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: Text(
-                      revelationType,
-                      style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 7),
-            Container(
-              width: 42,
-              height: 1,
-              color: border.withValues(alpha: .8),
-            ),
-          ],
+              const SizedBox(width: 10),
+              _SurahMetaChip(text: revelationType, color: color, border: border),
+              const SizedBox(width: 6),
+              _SurahMetaChip(
+                text: LocaleController.isArabic
+                    ? '\${_arabicNumber(verseCount)} آية'
+                    : '\${verseCount} ayahs',
+                color: color,
+                border: border,
+              ),
+            ],
+          ),
         ),
       ),
     );
