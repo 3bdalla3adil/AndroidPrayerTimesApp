@@ -3,14 +3,14 @@ import 'package:salawat_quran/services/notification_service.dart';
 
 void main() {
   group('NotificationService sound selection', () {
-    test('uses the dedicated Madinah Fajr sound for Fajr', () {
+    test('uses the dedicated Masjid al-Haram Makkah Fajr sound', () {
       expect(
         NotificationService.soundForPrayer('Fajr', 'dubai'),
-        'fajr_madinah',
+        'fajr_makkah',
       );
       expect(
         NotificationService.soundForPrayer('fajr', 'default'),
-        'fajr_madinah',
+        'fajr_makkah',
       );
     });
 
@@ -33,6 +33,7 @@ void main() {
         'azan_madinah',
         'azan_dubai',
         'azan_fajr_madinah',
+        'azan_fajr_makkah',
       });
     });
   });

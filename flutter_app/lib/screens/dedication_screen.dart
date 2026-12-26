@@ -29,13 +29,13 @@ class _DedicationScreenState extends State<DedicationScreen>
   Widget build(BuildContext context) {
     final isArabic = LocaleController.isArabic;
     return AdaptivePageScaffold(
-      backgroundColor: const Color(0xFF071F1A),
+      backgroundColor: AppTheme.midnightGreen,
       navigationBar: CupertinoNavigationBar(
-        backgroundColor: const Color(0xEE071F1A),
+        backgroundColor: AppTheme.midnightGreen.withValues(alpha: 0.93),
         border: null,
         middle: Text(
           isArabic ? 'إهداء وتقدير' : 'A Gift of Gratitude',
-          style: const TextStyle(color: Color(0xFFF7E8BD)),
+          style: const TextStyle(color: AppTheme.goldHighlight),
         ),
         previousPageTitle: isArabic ? 'المزيد' : 'More',
       ),
@@ -44,33 +44,61 @@ class _DedicationScreenState extends State<DedicationScreen>
           padding: const EdgeInsets.fromLTRB(20, 26, 20, 36),
           children: [
             const SizedBox(height: 8),
-            Icon(
-              CupertinoIcons.gift_fill,
-              size: 38,
-              color: AppTheme.antiqueGold,
-              semanticLabel: isArabic ? 'هدية تقدير' : 'Gift of appreciation',
-            ),
-            const SizedBox(height: 14),
-            Text(
-              isArabic ? 'كلمات من القلب' : 'A Note from the Heart',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFFF7E8BD),
-                fontSize: 25,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppTheme.deepEmerald, AppTheme.midnightGreen],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(AppTheme.radiusHero),
+                border: Border.all(
+                  color: AppTheme.antiqueGold.withValues(alpha: .55),
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isArabic
-                  ? 'إهداء متواضع يحمل أصدق معاني الاحترام والامتنان'
-                  : 'A humble dedication, offered with sincere respect and gratitude',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFFD2C8AF),
-                fontSize: 14,
-                height: 1.6,
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppTheme.goldHighlight.withValues(alpha: .14),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.gift_fill,
+                      color: AppTheme.goldHighlight,
+                      size: 25,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isArabic ? 'كلمات من القلب' : 'A Note from the Heart',
+                          style: const TextStyle(
+                            color: AppTheme.goldHighlight,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          isArabic
+                              ? 'إهداء متواضع يحمل أصدق معاني الاحترام والامتنان'
+                              : 'A humble dedication, offered with sincere respect and gratitude',
+                          style: const TextStyle(
+                            color: AppTheme.warmIvory,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 28),
@@ -100,9 +128,9 @@ class _DedicationScreenState extends State<DedicationScreen>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF1C5948),
-                      Color(0xFF103C32),
-                      Color(0xFF0C2C25),
+                      AppTheme.emeraldLight,
+                      AppTheme.deepEmerald,
+                      AppTheme.darkSurface,
                     ],
                   ),
                   borderRadius: BorderRadius.circular(28),
@@ -121,7 +149,7 @@ class _DedicationScreenState extends State<DedicationScreen>
                           : 'To my dear father-in-law, and the cherished father of my beloved,',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Color(0xFFFFE7A3),
+                        color: AppTheme.goldHighlight,
                         fontSize: 21,
                         fontWeight: FontWeight.w700,
                         height: 1.7,
@@ -136,7 +164,7 @@ class _DedicationScreenState extends State<DedicationScreen>
                       textDirection:
                           isArabic ? TextDirection.rtl : TextDirection.ltr,
                       style: const TextStyle(
-                        color: Color(0xFFF5F0E4),
+                        color: AppTheme.warmIvory,
                         fontSize: 17,
                         height: 2.0,
                         letterSpacing: 0.05,
@@ -155,7 +183,7 @@ class _DedicationScreenState extends State<DedicationScreen>
                       isArabic ? 'بكل احترام وامتنان' : 'With respect and gratitude',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Color(0xFFFFE7A3),
+                        color: AppTheme.goldHighlight,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.3,
@@ -172,7 +200,7 @@ class _DedicationScreenState extends State<DedicationScreen>
                   : 'May Allah protect him, bless him, and reward him with goodness.',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0xFFD2C8AF),
+                color: AppTheme.warmMuted,
                 fontSize: 14,
                 height: 1.8,
                 fontStyle: FontStyle.italic,
