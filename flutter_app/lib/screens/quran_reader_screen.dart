@@ -2190,8 +2190,8 @@ class _SurahHeader extends StatelessWidget {
               const SizedBox(width: 6),
               _SurahMetaChip(
                 text: LocaleController.isArabic
-                    ? '\${_arabicNumber(verseCount)} آية'
-                    : '\${verseCount} ayahs',
+                    ? '${_arabicNumber(verseCount)} آية'
+                    : '$verseCount ayahs',
                 color: color,
                 border: border,
               ),
