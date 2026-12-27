@@ -1,4 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -12,6 +15,12 @@ void main() {
   late PrayerService service;
 
   setUp(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('flutter_timezone'),
+      (call) async => {'identifier': 'UTC', 'name': 'UTC'},
+    );
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     storage = StorageService();
     service = PrayerService(storage);
     tz_data.initializeTimeZones();
@@ -29,7 +38,12 @@ void main() {
     expect(prayers.map((entry) => entry.arabicName).toList(), [
       'الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء',
     ]);
-    expect(prayers.every((entry) => entry.time.isUtc), isTrue);
+    // TZDateTime remains a zoned value even when its configured zone is UTC.
+    // Validate the effective offset rather than DateTime.isUtc.
+    expect(
+      prayers.every((entry) => entry.time.timeZoneOffset == Duration.zero),
+      isTrue,
+    );
     expect(prayers.every((entry) => entry.time.year == 2026), isTrue);
     for (var i = 1; i < prayers.length; i++) {
       expect(prayers[i].time.isAfter(prayers[i - 1].time), isTrue);

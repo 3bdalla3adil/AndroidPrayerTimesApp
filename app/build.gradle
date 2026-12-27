@@ -33,6 +33,58 @@ def quranAssetsDir = file("src/main/assets/quran")
 def quranPagesDir = file("src/main/assets/quran/pages")
 def quranPageMeta = file("src/main/assets/quran/page-index.json")
 
+/**
+ * Download build-time Quran data resiliently. GitHub raw/archive endpoints can
+ * briefly return 5xx/429 responses; never leave a partial file that a later
+ * Gradle invocation could mistake for a valid asset.
+ */
+def downloadWithRetries = { String sourceUrl, File destination, long minimumBytes,
+                            int connectTimeout, int readTimeout ->
+    destination.parentFile.mkdirs()
+    def temporaryFile = new File(destination.parentFile, destination.name + ".download")
+    Exception lastFailure = null
+
+    for (int attempt = 1; attempt <= 5; attempt++) {
+        temporaryFile.delete()
+        java.net.HttpURLConnection connection = null
+        try {
+            connection = (java.net.HttpURLConnection) new URL(sourceUrl).openConnection()
+            connection.connectTimeout = connectTimeout
+            connection.readTimeout = readTimeout
+            connection.setRequestProperty("User-Agent", "AndroidPrayerTimesApp-QuranBuilder/2.3")
+            connection.setRequestProperty("Accept", "*/*")
+
+            connection.inputStream.withCloseable { input ->
+                temporaryFile.withOutputStream { output -> input.transferTo(output) }
+            }
+
+            if (!temporaryFile.isFile() || temporaryFile.length() < minimumBytes) {
+                throw new IOException("Downloaded file is incomplete: ${sourceUrl}")
+            }
+            if (destination.name.endsWith(".json")) {
+                new groovy.json.JsonSlurper().parse(temporaryFile)
+            }
+            if (destination.exists() && !destination.delete()) {
+                throw new IOException("Could not replace ${destination}")
+            }
+            if (!temporaryFile.renameTo(destination)) {
+                throw new IOException("Could not move downloaded file into place: ${destination}")
+            }
+            return
+        } catch (Exception failure) {
+            lastFailure = failure
+            temporaryFile.delete()
+            if (attempt < 5) {
+                logger.warn("Quran asset download attempt ${attempt}/5 failed (${failure.message}); retrying.")
+                Thread.sleep(1000L * (1L << (attempt - 1)))
+            }
+        } finally {
+            if (connection != null) connection.disconnect()
+        }
+    }
+    throw new GradleException("Unable to download valid Quran asset from ${sourceUrl} after 5 attempts", lastFailure)
+}
+
 tasks.register("generateQuranAssets") {
     outputs.dir(quranAssetsDir)
     doLast {
@@ -45,20 +97,9 @@ tasks.register("generateQuranAssets") {
                 return
             }
 
-            def url = new URL(
-                    "https://raw.githubusercontent.com/semarketir/quranjson/master/source/surah/surah_" +
+            def url = "https://raw.githubusercontent.com/semarketir/quranjson/master/source/surah/surah_" +
                     chapter + ".json"
-            )
-            def connection = url.openConnection()
-            connection.connectTimeout = 15000
-            connection.readTimeout = 30000
-            connection.setRequestProperty("User-Agent", "AndroidPrayerTimesApp-QuranBuilder/1.0")
-
-            target.withOutputStream { output ->
-                connection.inputStream.withCloseable { input ->
-                    input.transferTo(output)
-                }
-            }
+            downloadWithRetries(url, target, 100L, 15000, 30000)
         }
     }
 }
@@ -70,14 +111,8 @@ tasks.register("generateQuranPageAssets") {
         quranPagesDir.mkdirs()
         def zipFile = new File(temporaryDir, "madinah-mushaf-json.zip")
         if (!zipFile.exists() || zipFile.length() < 1000) {
-            def url = new URL("https://github.com/ouryhamdalaye/madinah-mushaf-json/archive/refs/heads/main.zip")
-            def connection = url.openConnection()
-            connection.connectTimeout = 30000
-            connection.readTimeout = 120000
-            connection.setRequestProperty("User-Agent", "AndroidPrayerTimesApp-QuranBuilder/2.2")
-            zipFile.withOutputStream { output ->
-                connection.inputStream.withCloseable { input -> input.transferTo(output) }
-            }
+            def url = "https://github.com/ouryhamdalaye/madinah-mushaf-json/archive/refs/heads/main.zip"
+            downloadWithRetries(url, zipFile, 1000L, 30000, 120000)
         }
 
         def starts = [:]
