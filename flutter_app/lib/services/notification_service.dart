@@ -16,12 +16,13 @@ class NotificationService {
     'com.salawat_quran/ios_prayer_notifications',
   );
 
-  static const _defaultSoundId = 'default';
-  static const _fajrSoundId = 'fajr_makkah';
+  static const _defaultSoundId = 'classic';
+  static const briefPlaybackMode = 'brief';
+  static const fullPlaybackMode = 'full';
   // Android notification channels are immutable after creation, including their
   // sound. Use a versioned channel namespace so older installs receive fresh
   // sound-enabled channels after upgrading the app.
-  static const _channelVersion = 'v3';
+  static const _channelVersion = 'v4';
   static const int prayerIdBase = 1000;
   static const int prePrayerIdBase = 2000;
   static const int maxScheduledPrayerIds = 120;
@@ -33,26 +34,43 @@ class NotificationService {
   // Add another entry only after its audio file is added to assets/audio,
   // Android res/raw and the iOS Runner resources.
   static const soundLabels = <String, String>{
-    'default': 'Athan — Default',
-    'madinah': 'Athan — Madinah',
-    'dubai': 'Athan — Dubai',
-    'fajr_madinah': 'Fajr Athan — Madinah',
-    'fajr_makkah': 'Fajr Athan — Makkah (Masjid al-Haram)',
+    'classic': 'Athan — Classic (CC0)',
+    'traditional': 'Athan — Traditional (CC0)',
   };
 
   static const soundResources = <String, String>{
-    'default': 'azan',
-    'madinah': 'azan_madinah',
-    'dubai': 'azan_dubai',
-    'fajr_madinah': 'azan_fajr_madinah',
-    'fajr_makkah': 'azan_fajr_makkah',
+    'classic': 'azan_classic',
+    'traditional': 'azan_traditional',
   };
 
-  static String soundForPrayer(String prayerName, String normalSoundId) =>
-      prayerName.toLowerCase() == 'fajr' ? _fajrSoundId : normalSoundId;
+  static const playbackModeLabels = <String, String>{
+    briefPlaybackMode: 'Brief Athan (notification sound)',
+    fullPlaybackMode: 'Full Athan on Android / iOS alarm clip',
+  };
 
-  static String _soundResource(String soundId) =>
-      soundResources[soundId] ?? soundResources[_defaultSoundId]!;
+  // The selected recitation is used consistently for all prayers. Fajr is no
+  // longer silently forced to a different recording behind the user's choice.
+  static String soundForPrayer(String prayerName, String selectedSoundId) =>
+      soundResources.containsKey(selectedSoundId) ? selectedSoundId : _defaultSoundId;
+
+  static String _soundResource(String soundId, {bool brief = false}) {
+    final resource = soundResources[soundId] ?? soundResources[_defaultSoundId]!;
+    return brief ? '${resource}_brief' : resource;
+  }
+
+  static String _channelIdForSound(String soundId, String playbackMode) =>
+      'athan_prayer_${_channelVersion}_${playbackMode}_$soundId';
+
+  /// Requests Apple's AlarmKit permission for full-mode prayer alarms.
+  /// iOS still limits the custom alarm clip to a short recording.
+  static Future<bool> requestFullAthanAlarmPermission() async {
+    await initialize();
+    if (defaultTargetPlatform != TargetPlatform.iOS) return true;
+    return await _iosPrayerChannel.invokeMethod<bool>(
+          'requestFullAthanAlarmPermission',
+        ) ??
+        false;
+  }
 
   static Future<void> initialize() async {
     if (_initialized) return;
@@ -109,55 +127,81 @@ class NotificationService {
     return await androidPlugin?.requestNotificationsPermission() ?? true;
   }
 
-  static Future<void> requestPermissions() async {
+  static Future<void> requestPermissions({
+    bool requireNotifications = true,
+    bool requireSound = true,
+  }) async {
     await initialize();
 
     final androidPlugin = _plugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
     if (androidPlugin != null) {
-      await androidPlugin.requestNotificationsPermission();
+      final notificationsGranted = await androidPlugin.requestNotificationsPermission();
+      if (notificationsGranted == false) {
+        throw StateError('Allow notifications for Salawat in Android Settings to hear Athan at prayer time.');
+      }
       final exact = await androidPlugin.canScheduleExactNotifications();
       if (exact != true) {
         await androidPlugin.requestExactAlarmsPermission();
       }
       _exactAlarmReady =
           await androidPlugin.canScheduleExactNotifications() ?? false;
+      if (!_exactAlarmReady) {
+        throw StateError(
+          'Enable Alarms & reminders for Salawat in Android Settings so prayer-time Athan can play on schedule.',
+        );
+      }
     }
 
     if (defaultTargetPlatform == TargetPlatform.iOS) {
-      await _iosPrayerChannel.invokeMethod<bool>('requestPermissions');
+      if (requireNotifications) {
+        final granted = await _iosPrayerChannel.invokeMethod<bool>('requestPermissions') ?? false;
+        if (!granted) {
+          throw StateError('Allow notifications for Salawat in iPhone Settings to receive prayer-time alerts.');
+        }
+      }
+      if (requireSound) {
+        final soundEnabled = await _iosPrayerChannel.invokeMethod<bool>('notificationSoundEnabled') ?? false;
+        if (!soundEnabled) {
+          throw StateError('Enable Sounds for Salawat in iPhone Settings to hear the brief Athan.');
+        }
+      }
     }
   }
-
-  static String _channelIdForSound(String soundId) =>
-      'athan_prayer_${_channelVersion}_$soundId';
 
   static Future<void> _createSoundChannels(
     AndroidFlutterLocalNotificationsPlugin androidPlugin,
   ) async {
     for (final entry in soundResources.entries) {
-      await androidPlugin.createNotificationChannel(
-        AndroidNotificationChannel(
-          _channelIdForSound(entry.key),
-          'Prayer Times — ${soundLabels[entry.key] ?? entry.key}',
-          description: 'Prayer notifications with Athan audio',
-          importance: Importance.max,
-          playSound: true,
-          sound: RawResourceAndroidNotificationSound(entry.value),
-          enableVibration: true,
-          audioAttributesUsage: AudioAttributesUsage.alarm,
-        ),
-      );
+      for (final mode in const [briefPlaybackMode, fullPlaybackMode]) {
+        final resource = _soundResource(entry.key, brief: mode == briefPlaybackMode);
+        await androidPlugin.createNotificationChannel(
+          AndroidNotificationChannel(
+            _channelIdForSound(entry.key, mode),
+            'Prayer Times — ${soundLabels[entry.key] ?? entry.key} — ${mode == briefPlaybackMode ? 'Brief' : 'Full'}',
+            description: 'Prayer notifications with ${mode == briefPlaybackMode ? 'a short' : 'the full'} Athan recording',
+            importance: Importance.max,
+            playSound: true,
+            sound: RawResourceAndroidNotificationSound(resource),
+            enableVibration: true,
+            audioAttributesUsage: AudioAttributesUsage.alarm,
+          ),
+        );
+      }
     }
   }
 
-  static AndroidNotificationDetails _androidDetails(String soundId) {
-    final resource = _soundResource(soundId);
-    final channelId = _channelIdForSound(soundId);
+  static AndroidNotificationDetails _androidDetails(
+    String soundId, {
+    required String playbackMode,
+  }) {
+    final brief = playbackMode != fullPlaybackMode;
+    final resource = _soundResource(soundId, brief: brief);
+    final channelId = _channelIdForSound(soundId, brief ? briefPlaybackMode : fullPlaybackMode);
     return AndroidNotificationDetails(
       channelId,
-      'Prayer Times',
+      'Prayer Times — ${brief ? 'Brief Athan' : 'Full Athan'}',
       channelDescription: 'Offline prayer and Athan reminders',
       importance: Importance.max,
       priority: Priority.max,
@@ -178,7 +222,7 @@ class NotificationService {
       interruptionLevel: InterruptionLevel.timeSensitive,
       // iOS notification sounds are generated as under 30 seconds WAV clips because
       // Apple falls back to the default sound for custom sounds >= 30s.
-      sound: '${_soundResource(soundId)}.wav',
+      sound: '${_soundResource(soundId, brief: true)}.caf',
     );
   }
 
@@ -201,10 +245,14 @@ class NotificationService {
     );
   }
 
-  static NotificationDetails _details(String soundId, {bool withSound = true}) {
+  static NotificationDetails _details(
+    String soundId, {
+    bool withSound = true,
+    String playbackMode = briefPlaybackMode,
+  }) {
     if (!withSound) return _silentDetails();
     return NotificationDetails(
-      android: _androidDetails(soundId),
+      android: _androidDetails(soundId, playbackMode: playbackMode),
       iOS: _iosDetails(soundId),
     );
   }
@@ -232,6 +280,7 @@ class NotificationService {
     String soundId = _defaultSoundId,
     bool withSound = true,
     String title = 'حان وقت الصلاة',
+    String playbackMode = briefPlaybackMode,
   }) async {
     await initialize();
     if (!_exactAlarmReady) {
@@ -255,7 +304,9 @@ class NotificationService {
           'title': title,
           'timestampMilliseconds': time.toUtc().millisecondsSinceEpoch.toDouble(),
           'withSound': withSound,
-          'soundName': withSound ? '${_soundResource(soundId)}.wav' : '',
+          'soundName': withSound ? '${_soundResource(soundId, brief: true)}.caf' : '',
+          'alarmSoundName': withSound ? '${_soundResource(soundId, brief: true)}.caf' : '',
+          'playbackMode': playbackMode,
           'isPreReminder': id >= prePrayerIdBase,
         },
       );
@@ -267,7 +318,11 @@ class NotificationService {
       title: title,
       body: prayerName,
       scheduledDate: scheduled,
-      notificationDetails: _details(soundId, withSound: withSound),
+      notificationDetails: _details(
+        soundId,
+        withSound: withSound,
+        playbackMode: playbackMode,
+      ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       payload: 'prayer:$prayerName',
     );
@@ -282,12 +337,14 @@ class NotificationService {
     required String prayerName,
     required DateTime time,
     required String soundId,
+    String playbackMode = briefPlaybackMode,
   }) => schedulePrayer(
         id: id,
         prayerName: prayerName,
         time: time,
         soundId: soundId,
         withSound: true,
+        playbackMode: playbackMode,
       );
 
   /// Schedules the exact same notification/sound path used by prayer alarms,
@@ -295,11 +352,17 @@ class NotificationService {
   /// Plays the selected Athan immediately for the Settings test button.
   /// This bypasses the OS notification scheduler, so the test validates the
   /// actual bundled recording even while the app is in the foreground.
-  static Future<void> playTestAthan({String soundId = _defaultSoundId}) async {
+  static Future<void> playTestAthan({
+    String soundId = _defaultSoundId,
+    String playbackMode = fullPlaybackMode,
+  }) async {
     // Use the same bundled asset selected for scheduled notifications, but play
     // it through the foreground audio player so users can test it immediately.
     // Explicitly restore full volume and stop any previous test before replaying.
-    final resource = _soundResource(soundId);
+    final resource = _soundResource(
+      soundId,
+      brief: playbackMode == briefPlaybackMode,
+    );
     await _testAudioPlayer.stop();
     await _testAudioPlayer.setReleaseMode(ReleaseMode.stop);
     await _testAudioPlayer.setVolume(1.0);
@@ -316,6 +379,7 @@ class NotificationService {
 
   static Future<void> scheduleTestAthan({
     String soundId = _defaultSoundId,
+    String playbackMode = briefPlaybackMode,
   }) async {
     await initialize();
     final testTime =
@@ -325,14 +389,13 @@ class NotificationService {
       title: 'اختبار الأذان',
       body: 'سيتم تشغيل صوت الأذان الآن',
       scheduledDate: testTime,
-      notificationDetails: _details(soundId),
+      notificationDetails: _details(soundId, playbackMode: playbackMode),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       payload: 'athan_test:$soundId',
     );
   }
 
-  static Future<void> scheduleTestFajrAthan() =>
-      scheduleTestAthan(soundId: _fajrSoundId);
+  static Future<void> scheduleTestFajrAthan() => scheduleTestAthan();
 
   static Future<void> cancelTahajjudReminders() async {
     await initialize();

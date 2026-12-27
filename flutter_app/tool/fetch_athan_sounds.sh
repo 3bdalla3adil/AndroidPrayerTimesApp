@@ -3,45 +3,63 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 AUDIO_DIR="$ROOT/assets/audio"
-ANDROID_RAW_DIR="$ROOT/../app/src/main/res/raw"
-ANDROID_ATHAN_SOURCE="$ANDROID_RAW_DIR/azan.mp3"
-
 mkdir -p "$AUDIO_DIR"
 
-download() {
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  if [[ "$(uname -s)" == "Linux" ]]; then
+    sudo apt-get update
+    sudo apt-get install -y --no-install-recommends ffmpeg
+  elif [[ "$(uname -s)" == "Darwin" ]]; then
+    brew install ffmpeg
+  else
+    echo "ffmpeg is required to prepare Athan audio." >&2
+    exit 1
+  fi
+fi
+
+download_cc0_recording() {
   local name="$1"
+  local url="$2"
   local out="$AUDIO_DIR/$name"
-
-  if [[ -s "$out" ]]; then
-    echo "Athan audio already present: $out"
-    return
-  fi
-
-  if [[ -s "$ANDROID_ATHAN_SOURCE" ]]; then
-    echo "Using bundled Android Athan asset: $ANDROID_ATHAN_SOURCE"
-    cp "$ANDROID_ATHAN_SOURCE" "$out"
-    test -s "$out"
-    return
-  fi
-
-  echo "Missing bundled Android Athan asset: $ANDROID_ATHAN_SOURCE" >&2
-  exit 1
+  if [[ -s "$out" ]]; then return; fi
+  local source
+  source="$(mktemp)"
+  curl --fail --location --retry 5 --retry-delay 2 \
+    --user-agent "SalawatQuran/1.0 (open-source prayer-time audio assets)" \
+    "$url" -o "$source"
+  ffmpeg -nostdin -hide_banner -loglevel error -y \
+    -i "$source" -vn -ac 1 -ar 22050 -b:a 64k -codec:a libmp3lame "$out"
+  test -s "$out"
+  rm -f "$source"
 }
 
-# Prefer the repo's existing Android raw asset as the canonical Athan clip so the
-# Flutter app and Android app stay in sync.
-download "azan.mp3"
-download "azan_madinah.mp3"
-download "azan_dubai.mp3"
-download "azan_fajr_madinah.mp3"
-download "azan_fajr_makkah.mp3"
+# These are separate CC0 recordings, not duplicated files with regional labels.
+download_cc0_recording "azan_classic.mp3" \
+  "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg"
+download_cc0_recording "azan_traditional.mp3" \
+  "https://upload.wikimedia.org/wikipedia/commons/a/a9/Muslim_calling_to_prayer.ogg"
 
-for f in "$AUDIO_DIR/azan.mp3" "$AUDIO_DIR/azan_madinah.mp3" "$AUDIO_DIR/azan_dubai.mp3" "$AUDIO_DIR/azan_fajr_madinah.mp3" "$AUDIO_DIR/azan_fajr_makkah.mp3"; do
-  size="$(wc -c < "$f" | tr -d ' ')"
-  [[ "$size" -gt 10000 ]] || {
-    echo "Invalid audio file: $f" >&2
+# Create compact 28-second variants for notification sounds. Full recordings
+# remain available for Android alarm channels and in-app playback; iOS system alerts use short clips.
+for name in azan_classic azan_traditional; do
+  input="$AUDIO_DIR/$name.mp3"
+  brief="$AUDIO_DIR/${name}_brief.mp3"
+  test -s "$input"
+  if [[ ! -s "$brief" ]]; then
+    ffmpeg -nostdin -hide_banner -loglevel error -y \
+      -i "$input" -t 28 -vn -ac 1 -ar 22050 -b:a 48k -codec:a libmp3lame "$brief"
+  fi
+  test -s "$brief"
+  duration="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$input")"
+  awk -v duration="$duration" 'BEGIN { exit !(duration > 30) }' || {
+    echo "Full Athan recording must exceed 30 seconds: $input ($duration s)" >&2
+    exit 1
+  }
+  brief_duration="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$brief")"
+  awk -v duration="$brief_duration" 'BEGIN { exit !(duration < 30) }' || {
+    echo "Brief notification sound must be under 30 seconds: $brief ($brief_duration s)" >&2
     exit 1
   }
 done
 
-echo "Athan sounds are ready."
+echo "Prepared two distinct full Athan recordings and two short notification clips."

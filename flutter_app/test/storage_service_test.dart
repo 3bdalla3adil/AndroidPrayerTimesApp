@@ -83,6 +83,14 @@ void main() {
     });
   });
 
+  test('persists brief and full Athan playback mode', () async {
+    expect(await storage.loadAthanPlaybackMode(), 'brief');
+    await storage.saveAthanPlaybackMode('full');
+    expect(await storage.loadAthanPlaybackMode(), 'full');
+    await storage.saveAthanPlaybackMode('invalid');
+    expect(await storage.loadAthanPlaybackMode(), 'brief');
+  });
+
   test('persists location and calculation preferences', () async {
     await storage.savePrayerCity(
       country: 'Saudi Arabia',

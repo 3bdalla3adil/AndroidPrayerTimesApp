@@ -4,24 +4,25 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 AUDIO_DIR="$ROOT/assets/audio"
 OUTPUT_DIR="$ROOT/ios/Runner"
+SOUNDS=(azan_classic azan_traditional)
 
-if ! command -v ffmpeg >/dev/null 2>&1; then
-  if [[ "$(uname -s)" == "Linux" ]]; then
-    sudo apt-get update
-    sudo apt-get install -y --no-install-recommends ffmpeg
-  else
-    echo "ffmpeg is required; install it before running this script." >&2
-    exit 1
-  fi
-fi
-
+command -v ffmpeg >/dev/null 2>&1 || {
+  echo "ffmpeg is required; run tool/fetch_athan_sounds.sh first." >&2
+  exit 1
+}
 mkdir -p "$OUTPUT_DIR"
-for sound in azan azan_madinah azan_dubai azan_fajr_madinah azan_fajr_makkah; do
-  input="$AUDIO_DIR/$sound.mp3"
-  output="$OUTPUT_DIR/$sound.wav"
-  test -s "$input"
+
+for sound in "${SOUNDS[@]}"; do
+  brief_input="$AUDIO_DIR/${sound}_brief.mp3"
+  output="$OUTPUT_DIR/${sound}_brief.caf"
+  test -s "$AUDIO_DIR/$sound.mp3"
+  test -s "$brief_input"
+
+  # One 28-second IMA4 CAF is shared by local notifications and AlarmKit.
+  # This avoids bundling a separate uncompressed WAV copy on iOS.
   ffmpeg -nostdin -hide_banner -loglevel error -y \
-    -i "$input" -t 29 -ar 22050 -ac 1 -c:a pcm_s16le "$output"
+    -i "$brief_input" -t 28 -ar 22050 -ac 1 -c:a adpcm_ima_qt -f caf "$output"
+
   test -s "$output"
-  echo "Prepared $sound.wav ($(wc -c < "$output" | tr -d ' ') bytes)"
+  echo "Prepared $sound iOS alarm clip: $(wc -c < "$output" | tr -d ' ') bytes"
 done

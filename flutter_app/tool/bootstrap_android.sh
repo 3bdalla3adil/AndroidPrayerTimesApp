@@ -194,15 +194,14 @@ PY
 # 2b. Install the bundled Athan recording as an Android notification sound.
 bash tool/fetch_athan_sounds.sh
 mkdir -p android/app/src/main/res/raw
-cp -f assets/audio/azan.mp3 android/app/src/main/res/raw/azan.mp3
-cp -f assets/audio/azan_madinah.mp3 android/app/src/main/res/raw/azan_madinah.mp3
-cp -f assets/audio/azan_dubai.mp3 android/app/src/main/res/raw/azan_dubai.mp3
-cp -f assets/audio/azan_fajr_madinah.mp3 android/app/src/main/res/raw/azan_fajr_madinah.mp3
-cp -f assets/audio/azan_fajr_makkah.mp3 android/app/src/main/res/raw/azan_fajr_makkah.mp3
+for sound in azan_classic azan_traditional; do
+  cp -f "assets/audio/$sound.mp3" "android/app/src/main/res/raw/$sound.mp3"
+  cp -f "assets/audio/${sound}_brief.mp3" "android/app/src/main/res/raw/${sound}_brief.mp3"
+done
 cat > android/app/src/main/res/raw/keep.xml <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/azan,@raw/azan_madinah,@raw/azan_dubai,@raw/azan_fajr_madinah,@raw/azan_fajr_makkah" />
+    tools:keep="@raw/azan_classic,@raw/azan_classic_brief,@raw/azan_traditional,@raw/azan_traditional_brief" />
 XML
 
 # 3. Add runtime permissions required by prayer, Qibla, notifications and exact scheduling.
@@ -272,7 +271,7 @@ if "SalawatReminderBootReceiver" not in s:
 if "com.salawat_quran.athan_sound_resource" not in s:
     app = s.find("<application")
     app_end = s.find(">", app) + 1
-    metadata = '\n        <meta-data android:name="com.salawat_quran.athan_sound_resource" android:resource="@raw/azan" />\n'
+    metadata = '\n        <meta-data android:name="com.salawat_quran.athan_sound_resource" android:resource="@raw/azan_classic" />\n'
     s = s[:app_end] + metadata + s[app_end:]
 p.write_text(s)
 PY

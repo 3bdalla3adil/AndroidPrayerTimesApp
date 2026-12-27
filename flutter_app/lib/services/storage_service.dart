@@ -28,6 +28,7 @@ class StorageService {
   static const _tahajjudReminders = 'tahajjud_reminders_enabled';
   static const _athanPrayers = 'athan_enabled_prayers';
   static const _athanSound = 'athan_sound';
+  static const _athanPlaybackMode = 'athan_playback_mode';
   static const _preReminderMinutes = 'pre_prayer_reminder_minutes';
   static const _prayerAdjustments = 'prayer_time_adjustments';
   static const _tasbihCount = 'tasbih_count';
@@ -238,8 +239,13 @@ class StorageService {
   Future<void> saveTahajjudRemindersEnabled(bool enabled) => prefs.setBool(_tahajjudReminders, enabled);
   Future<void> saveAthanRemindersEnabled(bool enabled) => prefs.setBool(_athanReminders, enabled);
 
-  Future<String> loadAthanSound() async => await prefs.getString(_athanSound) ?? 'default';
+  Future<String> loadAthanSound() async => await prefs.getString(_athanSound) ?? 'classic';
   Future<void> saveAthanSound(String soundId) => prefs.setString(_athanSound, soundId);
+
+  Future<String> loadAthanPlaybackMode() async =>
+      (await prefs.getString(_athanPlaybackMode)) == 'full' ? 'full' : 'brief';
+  Future<void> saveAthanPlaybackMode(String mode) =>
+      prefs.setString(_athanPlaybackMode, mode == 'full' ? 'full' : 'brief');
 
   Future<int> loadPrePrayerReminderMinutes() async =>
       (await prefs.getInt(_preReminderMinutes) ?? 0).clamp(0, 30);

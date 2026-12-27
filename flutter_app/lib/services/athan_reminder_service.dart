@@ -24,7 +24,11 @@ class AthanReminderService {
 
   Future<int> enable() async {
     await NotificationService.initialize();
-    await NotificationService.requestPermissions();
+    final playbackMode = await _storage.loadAthanPlaybackMode();
+    await NotificationService.requestPermissions(
+      requireNotifications: playbackMode != NotificationService.fullPlaybackMode,
+      requireSound: playbackMode != NotificationService.fullPlaybackMode,
+    );
     final count = await _schedule();
     await _storage.saveAthanRemindersEnabled(true);
     return count;
@@ -43,6 +47,7 @@ class AthanReminderService {
     final enabledPrayers = await _storage.loadEnabledPrayerNames();
     final preMinutes = await _storage.loadPrePrayerReminderMinutes();
     final soundId = await _storage.loadAthanSound();
+    final playbackMode = await _storage.loadAthanPlaybackMode();
     final daysToSchedule = preMinutes > 0 ? preReminderDaysToSchedule : normalDaysToSchedule;
 
     for (var day = 0; day < daysToSchedule; day++) {
@@ -59,6 +64,7 @@ class AthanReminderService {
           prayerName: prayer.name,
           time: prayer.time,
           soundId: NotificationService.soundForPrayer(prayer.name, soundId),
+          playbackMode: playbackMode,
         );
         if (scheduled) count++;
 
