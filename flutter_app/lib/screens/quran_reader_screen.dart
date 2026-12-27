@@ -1303,11 +1303,29 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     // auto-scroll should not cause controls to flash between pages.
     if (notification is ScrollStartNotification &&
         notification.dragDetails != null) {
-      _isManualScrollInProgress = true;
+      if (!_isManualScrollInProgress) {
+        _isManualScrollInProgress = true;
+        // Invalidate the in-flight page animation immediately. The user's
+        // drag owns the viewport until the gesture ends; auto-scroll then
+        // starts a fresh animation from the page now visible.
+        if (_autoScrollEnabled) ++_autoScrollGeneration;
+      }
       _hideReaderChromeDuringScroll();
     } else if (notification is ScrollEndNotification) {
+      final endedManualGesture = _isManualScrollInProgress;
       _isManualScrollInProgress = false;
       _scheduleReaderChromeRestore();
+      if (endedManualGesture && _autoScrollEnabled && mounted) {
+        final generation = ++_autoScrollGeneration;
+        scheduleMicrotask(() {
+          if (mounted &&
+              _autoScrollEnabled &&
+              !_isManualScrollInProgress &&
+              generation == _autoScrollGeneration) {
+            unawaited(_runAutoScroll(generation));
+          }
+        });
+      }
     }
     return false;
   }
@@ -1911,14 +1929,13 @@ class _MushafPageState extends State<_MushafPage> {
         final requireHold = widget.requireLongPressForAyah();
         _requireHoldForCurrentPress[key] = requireHold;
 
-        // During auto-scroll, a short tap only pauses scrolling. The ayah is
-        // selected/recolored only if the user keeps holding until the timer
-        // fires. Outside auto-scroll, retain immediate single-tap selection.
-        if (!requireHold) {
-          widget.onAyahTap(verse);
-        }
-
-        // A sustained hold selects the ayah and opens its contextual actions.
+        // Do not select on pointer-down: a finger may be starting a scroll.
+        // Selection happens only after TapGestureRecognizer wins the gesture
+        // arena and calls onTap. A drag is cancelled by the scroll recognizer
+        // and therefore never changes the ayah color.
+        //
+        // During auto-scroll, a short tap remains a pause-only action; a
+        // sustained hold selects the ayah and opens its contextual actions.
         _longPressTimers[key] = Timer(
           kLongPressTimeout,
           () {
@@ -1933,8 +1950,11 @@ class _MushafPageState extends State<_MushafPage> {
       ..onTap = () {
         _longPressTimers.remove(key)?.cancel();
         _pressPositions.remove(key);
-        _longPressTriggered.remove(key);
-        _requireHoldForCurrentPress.remove(key);
+        final wasLongPress = _longPressTriggered.remove(key);
+        final requiredHold = _requireHoldForCurrentPress.remove(key) ?? false;
+        if (!wasLongPress && !requiredHold) {
+          widget.onAyahTap(verse);
+        }
       }
       ..onTapCancel = () {
         _longPressTimers.remove(key)?.cancel();
