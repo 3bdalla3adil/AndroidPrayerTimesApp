@@ -175,7 +175,7 @@ void main() {
     final originalColors = verseSpans()
         .map((span) => span.style?.color)
         .toList(growable: false);
-    await tester.drag(richTextFinder, const Offset(0, -180));
+    await tester.drag(firstVerseFinder, const Offset(0, -180));
     await pumpReaderFrames(tester, frames: 8);
 
     expect(
