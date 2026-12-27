@@ -146,10 +146,14 @@ void main() {
       (widget) =>
           widget is RichText && widget.text.toPlainText().contains(verseText),
     );
-    expect(richTextFinder, findsOneWidget);
+    // The lightweight test source intentionally returns the same fixture
+    // verse for every requested page, so several cached pages can contain
+    // identical RichText widgets. Inspect the first rendered occurrence.
+    expect(richTextFinder, findsWidgets);
+    final firstVerseFinder = richTextFinder.first;
 
     Color verseColor() {
-      final richText = tester.widget<RichText>(richTextFinder);
+      final richText = tester.widget<RichText>(firstVerseFinder);
       final root = richText.text as TextSpan;
       final verseSpan = root.children!
           .whereType<TextSpan>()
