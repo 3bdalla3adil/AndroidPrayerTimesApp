@@ -152,22 +152,35 @@ void main() {
     expect(richTextFinder, findsWidgets);
     final firstVerseFinder = richTextFinder.first;
 
-    Color verseColor() {
+    List<TextSpan> verseSpans() {
       final richText = tester.widget<RichText>(firstVerseFinder);
-      final root = richText.text as TextSpan;
-      final verseSpan = root.children!
-          .whereType<TextSpan>()
-          .firstWhere((span) => span.text?.contains(verseText) ?? false);
-      return verseSpan.style!.color!;
+      final matches = <TextSpan>[];
+
+      void visit(InlineSpan span) {
+        if (span is! TextSpan) return;
+        if (span.text?.contains(verseText) ?? false) {
+          matches.add(span);
+        }
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          visit(child);
+        }
+      }
+
+      visit(richText.text);
+      expect(matches, isNotEmpty,
+          reason: 'The rendered ayah must have a styled text span.');
+      return matches;
     }
 
-    final originalColor = verseColor();
+    final originalColors = verseSpans()
+        .map((span) => span.style?.color)
+        .toList(growable: false);
     await tester.drag(richTextFinder, const Offset(0, -180));
     await pumpReaderFrames(tester, frames: 8);
 
     expect(
-      verseColor(),
-      originalColor,
+      verseSpans().map((span) => span.style?.color).toList(),
+      originalColors,
       reason: 'A drag must scroll the Mushaf without selecting/recoloring its ayah.',
     );
   });
