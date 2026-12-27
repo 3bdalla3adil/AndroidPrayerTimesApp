@@ -136,6 +136,38 @@ void main() {
     expect(await storage.loadLastQuranPage(), 1);
   });
 
+  testWidgets('manual scrolling does not select or recolor an ayah',
+      (tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await mountReader(tester);
+
+    final verseText = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
+    final richTextFinder = find.byWidgetPredicate(
+      (widget) =>
+          widget is RichText && widget.text.toPlainText().contains(verseText),
+    );
+    expect(richTextFinder, findsOneWidget);
+
+    Color verseColor() {
+      final richText = tester.widget<RichText>(richTextFinder);
+      final root = richText.text as TextSpan;
+      final verseSpan = root.children!
+          .whereType<TextSpan>()
+          .firstWhere((span) => span.text?.contains(verseText) ?? false);
+      return verseSpan.style!.color!;
+    }
+
+    final originalColor = verseColor();
+    await tester.drag(richTextFinder, const Offset(0, -180));
+    await pumpReaderFrames(tester, frames: 8);
+
+    expect(
+      verseColor(),
+      originalColor,
+      reason: 'A drag must scroll the Mushaf without selecting/recoloring its ayah.',
+    );
+  });
+
   testWidgets('reader chrome hides during manual scrolling and returns when idle',
       (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
