@@ -95,27 +95,33 @@ jobs:
           dart run flutter_native_splash:create --path=flutter_native_splash_android.yaml
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi
 
       - name: Verify Fajr Makkah sound is packaged in APK
         run: |
           set -euo pipefail
-          APK="build/app/outputs/flutter-apk/app-release.apk"
-          test -s "$APK"
-          unzip -l "$APK" | grep -Eq 'assets/flutter_assets/assets/audio/azan_fajr_makkah\.mp3|res/raw/azan_fajr_makkah\.mp3'
+          APK_DIR="build/app/outputs/flutter-apk"
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            APK="$APK_DIR/app-$abi-release.apk"
+            test -s "$APK"
+            unzip -l "$APK" | grep -Eq 'assets/flutter_assets/assets/audio/azan_fajr_makkah\.mp3|res/raw/azan_fajr_makkah\.mp3'
+          done
 
       - name: Verify release APK
         run: |
           set -euo pipefail
-          APK="build/app/outputs/flutter-apk/app-release.apk"
-          test -s "$APK"
-          unzip -t "$APK"
+          APK_DIR="build/app/outputs/flutter-apk"
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            APK="$APK_DIR/app-$abi-release.apk"
+            test -s "$APK"
+            unzip -t "$APK"
+          done
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: salawat-quran-release-apk
-          path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+          path: flutter_app/build/app/outputs/flutter-apk/*-release.apk
           if-no-files-found: error
           retention-days: 1
 
@@ -341,17 +347,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s dist/android/app-release.apk
-          test -s dist/ios/salawat-quran-unsigned.ipa
-          unzip -t dist/android/app-release.apk
-          unzip -t dist/ios/salawat-quran-unsigned.ipa
+          set -euo pipefail
           mkdir -p dist/package
-          cp dist/android/app-release.apk dist/package/salawat-quran-release.apk
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            APK="dist/android/app-$abi-release.apk"
+            test -s "$APK"
+            unzip -t "$APK"
+            cp "$APK" "dist/package/salawat-quran-$abi.apk"
+          done
+          test -s dist/ios/salawat-quran-unsigned.ipa
+          unzip -t dist/ios/salawat-quran-unsigned.ipa
           cp dist/ios/salawat-quran-unsigned.ipa dist/package/salawat-quran-unsigned.ipa
           cat > dist/package/README.txt <<'EOF'
           Salawat Quran mobile build artifacts
-          - salawat-quran-release.apk: Android release APK
-          - salawat-quran-unsigned.ipa: unsigned iOS IPA; signing is required before normal device installation
+          Android APKs are split by CPU architecture to avoid shipping unused native libraries:
+          - salawat-quran-arm64-v8a.apk: recommended for modern Android phones.
+          - salawat-quran-armeabi-v7a.apk: legacy 32-bit ARM devices.
+          - salawat-quran-x86_64.apk: x86_64 devices and emulators.
+          Install only the APK matching the device architecture.
+          - salawat-quran-unsigned.ipa: unsigned iOS IPA; signing is required before normal device installation.
           EOF
           cd dist/package
           zip -qry ../salawat-quran-mobile-release.zip .
