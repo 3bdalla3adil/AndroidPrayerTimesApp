@@ -39,7 +39,7 @@ jobs:
           test -n "$run_id" || { echo "::error::No successful main-branch Flutter CI run found."; exit 1; }
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
 
-      - name: Download verified Android APK
+      - name: Download verified Android APKs
         uses: actions/download-artifact@v4
         with:
           name: salawat-quran-release-apk
@@ -61,20 +61,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apk="$(find downloaded/android -type f -name '*.apk' -print -quit)"
-          ipa="$(find downloaded/ios -type f -name '*.ipa' -print -quit)"
-          test -n "$apk" && test -s "$apk"
-          test -n "$ipa" && test -s "$ipa"
-          unzip -t "$apk"
-          unzip -t "$ipa"
           mkdir -p dist
-          cp "$apk" dist/salawat-quran.apk
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            apk="downloaded/android/app-$abi-release.apk"
+            test -s "$apk"
+            unzip -t "$apk"
+            cp "$apk" "dist/salawat-quran-$abi.apk"
+          done
+          ipa="$(find downloaded/ios -type f -name '*.ipa' -print -quit)"
+          test -n "$ipa" && test -s "$ipa"
+          unzip -t "$ipa"
           cp "$ipa" dist/salawat-quran-unsigned.ipa
           cat > dist/README.txt <<'EOF'
           Salawat — public mobile downloads
 
-          Android:
-          Download salawat-quran.apk and open it on your Android device to install.
+          Android APKs are architecture-specific to reduce download and installed size:
+          - salawat-quran-arm64-v8a.apk: recommended for most modern Android phones.
+          - salawat-quran-armeabi-v7a.apk: older 32-bit ARM devices.
+          - salawat-quran-x86_64.apk: x86_64 devices and emulators.
+          Install only the APK matching your device CPU architecture.
 
           iOS:
           salawat-quran-unsigned.ipa is an unsigned build. It must be signed and provisioned before normal installation on an iPhone.
@@ -90,7 +95,9 @@ jobs:
           body: |
             Public mobile downloads for Salawat.
 
-            - **Android APK:** download and install on a compatible Android device.
+            - **Android arm64-v8a APK:** recommended for most modern Android phones.
+            - **Android armeabi-v7a APK:** for legacy 32-bit ARM devices.
+            - **Android x86_64 APK:** for x86_64 devices and emulators.
             - **Unsigned iOS IPA:** requires signing and provisioning before normal iPhone installation.
 
             These files are published after the Flutter CI workflow succeeds. Direct asset links are public and do not require a GitHub account.
@@ -98,7 +105,9 @@ jobs:
           make_latest: false
           overwrite_files: true
           files: |
-            dist/salawat-quran.apk
+            dist/salawat-quran-arm64-v8a.apk
+            dist/salawat-quran-armeabi-v7a.apk
+            dist/salawat-quran-x86_64.apk
             dist/salawat-quran-unsigned.ipa
             dist/README.txt
         env:
