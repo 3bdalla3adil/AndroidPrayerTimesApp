@@ -23,6 +23,18 @@ No prayer-time API is required. Prayer times are calculated on-device from coord
 
 Adhan Dart provides astronomical prayer calculations for Flutter/iOS, and Geolocator provides the optional device-location fix. citeturn1search0turn1search4
 
+## Athan audio and alarms
+
+Before running `flutter pub get` locally, prepare the two distinct CC0 Athan recordings and their short notification clips:
+
+```bash
+bash tool/fetch_athan_sounds.sh
+```
+
+Android full mode uses the complete recording as its notification-channel sound; brief mode uses the generated 28-second clip. On iOS, brief notifications and AlarmKit share compact CAF clips. iOS 26+ can use AlarmKit for a system-level alarm with a short custom sound. iOS does not guarantee automatic multi-minute playback while the app is locked; full recordings remain available for in-app playback.
+
+The app requests Android notification and exact-alarm access, iOS notification sound access for brief mode, and AlarmKit authorization when full mode is selected on iOS 26+.
+
 ## iOS build
 
 The repository CI creates the iOS platform project and builds an unsigned IPA artifact. A signed App Store/TestFlight IPA requires Apple signing credentials. Flutter's official release flow uses Xcode and flutter build ipa. citeturn0search8

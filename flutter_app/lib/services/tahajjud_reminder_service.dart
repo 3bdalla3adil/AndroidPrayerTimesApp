@@ -14,7 +14,7 @@ class TahajjudReminderService {
 
   Future<int> enable() async {
     await NotificationService.initialize();
-    await NotificationService.requestPermissions();
+    await NotificationService.requestPermissions(requireSound: false);
     final count = await _schedule();
     await _storage.saveTahajjudRemindersEnabled(true);
     return count;

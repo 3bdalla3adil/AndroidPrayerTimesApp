@@ -48,6 +48,8 @@ required_methods = (
     'enableSalawatReminder',
     'disableSalawatReminder',
     'cancelPrayerReminders',
+    'requestFullAthanAlarmPermission',
+    'notificationSoundEnabled',
 )
 registered_methods = all(
     f'case "{method}"' in source for method in required_methods
@@ -73,6 +75,28 @@ if not registered_methods:
               case .success(let granted): result(granted)
               case .failure(let error): result(FlutterError(
                 code: "permission_error", message: error.localizedDescription, details: nil
+              ))
+              }
+            }
+          }
+        case "notificationSoundEnabled":
+          IOSPrayerNotificationScheduler.shared.notificationSoundEnabled { outcome in
+            DispatchQueue.main.async {
+              switch outcome {
+              case .success(let enabled): result(enabled)
+              case .failure(let error): result(FlutterError(
+                code: "notification_sound_status_error", message: error.localizedDescription, details: nil
+              ))
+              }
+            }
+          }
+        case "requestFullAthanAlarmPermission":
+          IOSPrayerNotificationScheduler.shared.requestFullAthanAlarmPermission { outcome in
+            DispatchQueue.main.async {
+              switch outcome {
+              case .success(let granted): result(granted)
+              case .failure(let error): result(FlutterError(
+                code: "alarm_permission_error", message: error.localizedDescription, details: nil
               ))
               }
             }
@@ -152,4 +176,22 @@ if missing:
 print("Verified all iOS prayer and Salawat notification channel methods.")
 PY
 
-echo "Configured native iOS prayer notification scheduler."
+# AlarmKit is available on iOS 26+. The usage description is required
+# before the app can request authorization to schedule full Athan alarms.
+python3 <<'PY'
+import plistlib
+from pathlib import Path
+
+path = Path("ios/Runner/Info.plist")
+with path.open("rb") as stream:
+    info = plistlib.load(stream)
+info["NSAlarmKitUsageDescription"] = (
+    "Salawat schedules a short custom prayer-time alarm sound. "
+    "You can stop the alarm from the Lock Screen."
+)
+with path.open("wb") as stream:
+    plistlib.dump(info, stream, sort_keys=False)
+print("Configured NSAlarmKitUsageDescription.")
+PY
+
+echo "Configured native iOS prayer notifications and optional AlarmKit support."

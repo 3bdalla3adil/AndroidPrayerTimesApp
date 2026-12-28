@@ -33,7 +33,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Set<String> _enabledPrayers = StorageService.prayerNames.toSet();
   Map<String, int> _adjustments = {};
   int _preReminderMinutes = 0;
-  String _athanSound = 'default';
+  String _athanSound = 'classic';
+  String _athanPlaybackMode = NotificationService.briefPlaybackMode;
   double _quranFontSize = 28;
   bool _quranTranslation = false;
   bool _quranAyahToolbarEnabled = true;
@@ -81,6 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final adjustments = await _storage.loadPrayerTimeAdjustments();
     final preReminderMinutes = await _storage.loadPrePrayerReminderMinutes();
     final athanSound = await _storage.loadAthanSound();
+    final athanPlaybackMode = await _storage.loadAthanPlaybackMode();
     final quranFontSize = await _storage.loadQuranFontSize();
     final quranTranslation = await _storage.loadQuranShowTranslation();
     final quranAyahToolbarEnabled = await _storage.loadQuranAyahToolbarEnabled();
@@ -99,7 +101,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _enabledPrayers = enabledPrayers;
       _adjustments = adjustments;
       _preReminderMinutes = preReminderMinutes;
-      _athanSound = NotificationService.soundLabels.containsKey(athanSound) ? athanSound : 'default';
+      _athanSound = NotificationService.soundLabels.containsKey(athanSound) ? athanSound : 'classic';
+      _athanPlaybackMode = athanPlaybackMode;
       _quranFontSize = quranFontSize.clamp(20, 38).toDouble();
       _quranTranslation = quranTranslation;
       _quranAyahToolbarEnabled = quranAyahToolbarEnabled;
@@ -387,17 +390,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _refreshSchedules();
   }
 
-  Future<void> _testAthan({bool fajr = false}) async {
+  Future<void> _chooseAthanPlaybackMode() async {
+    final selected = await showAdaptiveModalPopup<String>(
+      context: context,
+      builder: (popupContext) => AdaptiveActionSheet(
+        title: Text(_text('Athan playback', 'طريقة تشغيل الأذان')),
+        message: Text(_text(
+          'Brief uses a short notification sound. Full plays the full recording on Android; iOS 26 uses an AlarmKit alert with a short clip while locked. The full recording can be previewed in the app.',
+          'المختصر يستخدم صوت إشعار قصيرًا. الكامل يشغّل التسجيل كاملًا في Android، بينما يستخدم iOS 26 مقطعًا قصيرًا في منبّه النظام عند قفل الهاتف. يمكن تجربة التسجيل الكامل داخل التطبيق.',
+        )),
+        actions: [
+          for (final entry in NotificationService.playbackModeLabels.entries)
+            AdaptiveActionSheetAction(
+              onPressed: () => Navigator.pop(popupContext, entry.key),
+              child: Text(entry.value),
+            ),
+        ],
+        cancelButton: AdaptiveActionSheetAction(
+          onPressed: () => Navigator.pop(popupContext),
+          child: Text(_text('Cancel', 'إلغاء')),
+        ),
+      ),
+    );
+    if (selected == null || selected == _athanPlaybackMode) return;
+    if (selected == NotificationService.fullPlaybackMode) {
+      try {
+        final authorized = await NotificationService.requestFullAthanAlarmPermission();
+        if (!authorized) {
+          await _showError(
+            _text('Full Athan alarm unavailable', 'المنبّه الكامل غير متاح'),
+            _text(
+              'System-level prayer alarms require iOS 26 and AlarmKit permission. Older iOS versions can use brief notification sounds; full-length audio is available for in-app playback.',
+              'يتطلب الأذان الكامل في الخلفية iOS 26 والسماح باستخدام AlarmKit. تظل أصوات الإشعارات المختصرة متاحة في إصدارات iOS الأقدم.',
+            ),
+          );
+          return;
+        }
+      } catch (error) {
+        await _showError(_text('Could not enable full Athan', 'تعذّر تفعيل الأذان الكامل'), error);
+        return;
+      }
+    }
+    await _storage.saveAthanPlaybackMode(selected);
+    if (mounted) setState(() => _athanPlaybackMode = selected);
+    await _refreshSchedules();
+  }
+
+  Future<void> _testAthan() async {
     try {
-      final soundId = fajr
-          ? NotificationService.soundForPrayer('Fajr', _athanSound)
-          : _athanSound;
-      await NotificationService.playTestAthan(soundId: soundId);
+      final soundId = _athanSound;
+      await NotificationService.playTestAthan(
+        soundId: soundId,
+        playbackMode: _athanPlaybackMode,
+      );
       if (!mounted) return;
       await showAdaptiveDialog<void>(
         context: context,
         builder: (dialogContext) => AdaptiveAlertDialog(
-          title: Text(fajr ? _text('Fajr Athan playing', 'يُشغّل أذان الفجر') : _text('Athan playing', 'يُشغّل الأذان')),
+          title: Text(_text('Athan playing', 'يُشغّل الأذان')),
           content: Text(_text('The selected Athan should play immediately. Check device volume and Silent Mode / Do Not Disturb if you cannot hear it.', 'من المفترض تشغيل الأذان الآن. تحقق من مستوى الصوت ووضع الصامت أو عدم الإزعاج إذا لم تسمعه.')),
           actions: [
             AdaptiveDialogAction(
@@ -747,25 +797,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             AdaptiveListSection.insetGrouped(
               header: Text(arabic ? 'صوت الأذان' : 'ATHAN AUDIO'),
+              footer: Text(arabic
+                  ? 'قد يحد iOS الأقدم من مدة صوت الإشعار إلى 30 ثانية. يتطلب الأذان الكامل في الخلفية iOS 26 وسماح المنبّه.'
+                  : 'iOS notification and AlarmKit custom sounds use short clips. iOS 26 AlarmKit can alert through Silent Mode and Focus, but iOS cannot guarantee automatic full-length Athan playback while the app is locked.'),
               children: [
                 AdaptiveListTile(
                   leading: const Icon(CupertinoIcons.music_note),
                   title: Text(arabic ? 'صوت الأذان' : 'Athan sound'),
-                  subtitle: Text(NotificationService.soundLabels[_athanSound] ?? 'Athan — Default'),
+                  subtitle: Text(NotificationService.soundLabels[_athanSound] ?? 'Athan — Classic (CC0)'),
                   trailing: const AdaptiveListTileChevron(),
                   onTap: _chooseAthanSound,
+                ),
+                AdaptiveListTile(
+                  leading: const Icon(CupertinoIcons.waveform),
+                  title: Text(arabic ? 'طريقة التشغيل' : 'Playback mode'),
+                  subtitle: Text(NotificationService.playbackModeLabels[_athanPlaybackMode] ?? 'Brief Athan'),
+                  trailing: const AdaptiveListTileChevron(),
+                  onTap: _chooseAthanPlaybackMode,
                 ),
                 AdaptiveListTile(
                   leading: const Icon(CupertinoIcons.play_circle),
                   title: Text(arabic ? 'تجربة صوت الأذان' : 'Test Athan'),
                   subtitle: Text(arabic ? 'تشغيل الصوت المختار' : 'Preview the selected recording'),
                   onTap: _testAthan,
-                ),
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.sun_max),
-                  title: Text(arabic ? 'تجربة أذان الفجر' : 'Test Fajr Athan'),
-                  subtitle: Text(arabic ? 'تشغيل تسجيل الفجر المخصص' : 'Preview the dedicated Fajr recording'),
-                  onTap: () => _testAthan(fajr: true),
                 ),
               ],
             ),
