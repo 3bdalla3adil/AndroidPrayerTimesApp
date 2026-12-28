@@ -317,9 +317,10 @@ jobs:
           sound_path="$(find "$APP_PATH" -type f -name azan_classic_brief.caf -print -quit)"
           test -n "$sound_path"
           test -s "$sound_path"
-          duration="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$sound_path")"
-          awk -v duration="$duration" 'BEGIN { exit !(duration > 0 && duration < 30) }'
-          echo "Validated shared Classic notification/AlarmKit CAF duration: $duration seconds."
+          # The Linux preparation job validates the CAF duration before upload.
+          # Keep this macOS packaging check independent of FFmpeg/ffprobe availability.
+          test "$(stat -f%z "$sound_path")" -gt 1024
+          echo "Verified the prepared Classic notification/AlarmKit CAF is bundled."
 
       - name: Verify Classic AlarmKit sound clip is bundled
         run: |
@@ -331,9 +332,9 @@ jobs:
           test -n "$APP_PATH"
           sound_path="$APP_PATH/azan_classic_brief.caf"
           test -s "$sound_path"
-          duration="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$sound_path")"
-          awk -v duration="$duration" 'BEGIN { exit !(duration < 30) }'
-          echo "Validated Classic AlarmKit CAF duration: $duration seconds."
+          # Duration is validated in prepare-ios-notification-sounds before artifact upload.
+          test "$(stat -f%z "$sound_path")" -gt 1024
+          echo "Verified the prepared Classic AlarmKit CAF is bundled."
 
       - name: Package unsigned IPA
         run: |
