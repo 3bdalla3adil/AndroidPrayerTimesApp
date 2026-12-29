@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../models/prayer_entry.dart';
 import 'notification_service.dart';
 import 'prayer_service.dart';
@@ -16,28 +18,46 @@ class AthanReminderService {
   static const preReminderDaysToSchedule = 6;
   static const prePrayerIdBase = 2000;
 
-  Future<void> sync({bool refreshLocation = false}) async {
-    if (!await _storage.loadAthanRemindersEnabled()) return;
-    await NotificationService.initialize();
-    await _schedule(refreshLocation: refreshLocation);
+  // Settings can be changed rapidly (sound, then playback mode). Serialize
+  // cancel-and-reschedule operations so two refreshes cannot race and attempt
+  // to create the same AlarmKit identifiers at the same time.
+  static Future<void> _scheduleTail = Future<void>.value();
+
+  Future<T> _serialized<T>(Future<T> Function() action) async {
+    final previous = _scheduleTail;
+    final release = Completer<void>();
+    _scheduleTail = release.future;
+    await previous;
+    try {
+      return await action();
+    } finally {
+      release.complete();
+    }
   }
 
-  Future<int> enable() async {
-    await NotificationService.initialize();
-    final playbackMode = await _storage.loadAthanPlaybackMode();
-    await NotificationService.requestPermissions(
-      requireNotifications: playbackMode != NotificationService.fullPlaybackMode,
-      requireSound: playbackMode != NotificationService.fullPlaybackMode,
-    );
-    final count = await _schedule();
-    await _storage.saveAthanRemindersEnabled(true);
-    return count;
-  }
+  Future<void> sync({bool refreshLocation = false}) =>
+      _serialized(() async {
+        if (!await _storage.loadAthanRemindersEnabled()) return;
+        await NotificationService.initialize();
+        await _schedule(refreshLocation: refreshLocation);
+      });
 
-  Future<void> disable() async {
-    await _storage.saveAthanRemindersEnabled(false);
-    await NotificationService.cancelPrayerReminders();
-  }
+  Future<int> enable() => _serialized(() async {
+        await NotificationService.initialize();
+        final playbackMode = await _storage.loadAthanPlaybackMode();
+        await NotificationService.requestPermissions(
+          requireNotifications: playbackMode != NotificationService.fullPlaybackMode,
+          requireSound: playbackMode != NotificationService.fullPlaybackMode,
+        );
+        final count = await _schedule();
+        await _storage.saveAthanRemindersEnabled(true);
+        return count;
+      });
+
+  Future<void> disable() => _serialized(() async {
+        await _storage.saveAthanRemindersEnabled(false);
+        await NotificationService.cancelPrayerReminders();
+      });
 
   Future<int> _schedule({bool refreshLocation = false}) async {
     await NotificationService.cancelPrayerReminders();
