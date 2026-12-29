@@ -51,11 +51,17 @@ required_methods = (
     'requestFullAthanAlarmPermission',
     'notificationSoundEnabled',
 )
+# Do not mistake method names in another channel or switch statement
+# for a registered handler on the exact channel used by Dart.
+registered_channel = (
+    f'name: "{channel}"' in source
+    and 'setMethodCallHandler' in source
+)
 registered_methods = all(
     f'case "{method}"' in source for method in required_methods
 )
 
-if not registered_methods:
+if not (registered_channel and registered_methods):
     bridge = """
     // The root view controller may not exist yet during didFinishLaunching.
     // Register against Flutter's registrar to avoid silently skipping the channel.
@@ -171,9 +177,16 @@ else:
 # native handler. This catches the MissingPluginException shown in the app.
 verified = path.read_text()
 missing = [method for method in required_methods if f'case "{method}"' not in verified]
-if missing:
-    raise SystemExit(f"iOS prayer notification bridge is incomplete: {missing}")
-print("Verified all iOS prayer and Salawat notification channel methods.")
+channel_registered = (
+    f'name: "{channel}"' in verified
+    and 'setMethodCallHandler' in verified
+)
+if missing or not channel_registered:
+    raise SystemExit(
+        "iOS prayer notification bridge is incomplete: "
+        f"missing_methods={missing}, channel_registered={channel_registered}"
+    )
+print("Verified the exact iOS prayer notification channel and all required methods.")
 PY
 
 # AlarmKit is available on iOS 26+. The usage description is required
