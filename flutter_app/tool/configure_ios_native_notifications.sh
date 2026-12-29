@@ -36,6 +36,7 @@ project.save
 RUBY
 
 python3 <<'PY'
+import re
 from pathlib import Path
 
 path = Path("ios/Runner/AppDelegate.swift")
@@ -53,10 +54,25 @@ required_methods = (
 )
 # Do not mistake method names in another channel or switch statement
 # for a registered handler on the exact channel used by Dart.
-registered_channel = (
-    f'name: "{channel}"' in source
-    and 'setMethodCallHandler' in source
-)
+def channel_is_registered(text: str) -> bool:
+    # Accept both an inline literal and a Swift constant/variable passed by
+    # name to FlutterMethodChannel, while requiring the actual method handler.
+    channel_names = {channel}
+    for match in re.finditer(
+        r'\\b(?:let|var)\\s+(\\w+)\\s*(?::[^=]+)?=\\s*"([^"]+)"',
+        text,
+    ):
+        if match.group(2) == channel:
+            channel_names.add(match.group(1))
+    for name in channel_names:
+        if re.search(
+            rf'FlutterMethodChannel\\s*\\([\\s\\S]{{0,500}}?name:\\s*(?:"{re.escape(channel)}"|{re.escape(name)}\\b)',
+            text,
+        ) and 'setMethodCallHandler' in text:
+            return True
+    return False
+
+registered_channel = channel_is_registered(source)
 registered_methods = all(
     f'case "{method}"' in source for method in required_methods
 )
@@ -177,10 +193,7 @@ else:
 # native handler. This catches the MissingPluginException shown in the app.
 verified = path.read_text()
 missing = [method for method in required_methods if f'case "{method}"' not in verified]
-channel_registered = (
-    f'name: "{channel}"' in verified
-    and 'setMethodCallHandler' in verified
-)
+channel_registered = channel_is_registered(verified)
 if missing or not channel_registered:
     raise SystemExit(
         "iOS prayer notification bridge is incomplete: "
