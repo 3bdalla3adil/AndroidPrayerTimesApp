@@ -38,6 +38,18 @@ RUBY
 python3 <<'PY'
 from pathlib import Path
 
+path = Path("ios/Runner/AppDelegate.swift")
+source = path.read_text()
+channel = "com.salawat_quran/ios_prayer_notifications"
+required_methods = (
+    "requestPermissions",
+    "schedulePrayer",
+    "enableSalawatReminder",
+    "disableSalawatReminder",
+    "cancelPrayerReminders",
+    "requestFullAthanAlarmPermission",
+    "notificationSoundEnabled",
+)
 
 registered_channel = (
     channel in source
