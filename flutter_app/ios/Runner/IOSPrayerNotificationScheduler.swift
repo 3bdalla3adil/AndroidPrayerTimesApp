@@ -222,7 +222,11 @@ final class IOSPrayerNotificationScheduler {
     @MainActor
     private func cancelAlarmKitPrayerReminders() {
         for day in 0..<12 {
-            for prayerIndex in 0..<5 {
+            // Prayer IDs reserve ten slots per day. The prayer-time array also
+            // contains Sunrise, so Isha can use index 5; cancelling only 0..<5
+            // left that AlarmKit alarm behind. Switching sound/mode then tried
+            // to schedule an ID that was still active.
+            for prayerIndex in 0..<10 {
                 let id = 1_000 + day * 10 + prayerIndex
                 try? AlarmManager.shared.cancel(id: alarmKitIdentifier(for: id))
             }
