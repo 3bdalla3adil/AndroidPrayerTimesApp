@@ -7,19 +7,21 @@ import 'package:flutter/material.dart' as material;
 class AppTheme {
   const AppTheme._();
 
-  static const midnightGreen = Color(0xFF071F1A);
-  static const deepEmerald = Color(0xFF104B3D);
-  static const emerald = Color(0xFF176B52);
-  static const emeraldLight = Color(0xFF2E8065);
-  static const softMint = Color(0xFFE8F3ED);
-  static const antiqueGold = Color(0xFFC7A45A);
-  static const goldHighlight = Color(0xFFF7E8BD);
-  static const warmMuted = Color(0xFFD2C8AF);
-  static const warmIvory = Color(0xFFFAF8F1);
-  static const parchment = Color(0xFFF2EBDD);
-  static const darkSurface = Color(0xFF102B24);
-  static const darkCard = Color(0xFF15372E);
-  static const darkText = Color(0xFFF4F0E5);
+  // Shared palette follows the printed Uthmani Mushaf: warm parchment,
+  // dark ink, restrained olive and antique-gold accents.
+  static const midnightGreen = Color(0xFF292923);
+  static const deepEmerald = Color(0xFF65704F);
+  static const emerald = Color(0xFF65704F);
+  static const emeraldLight = Color(0xFF858B6C);
+  static const softMint = Color(0xFFEDE7D8);
+  static const antiqueGold = Color(0xFFB99A58);
+  static const goldHighlight = Color(0xFFB99A58);
+  static const warmMuted = Color(0xFFD1C3A5);
+  static const warmIvory = Color(0xFFF7F1E5);
+  static const parchment = Color(0xFFF7F1E5);
+  static const darkSurface = Color(0xFF292923);
+  static const darkCard = Color(0xFF34342C);
+  static const darkText = Color(0xFFF1EBDD);
 
   // Shared layout scale. Screens should use these values instead of inventing
   // local spacing and corner radii.
@@ -58,15 +60,15 @@ class AppTheme {
   );
 
   static const groupedBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFF5F2E9),
+    color: Color(0xFFF7F1E5),
     darkColor: midnightGreen,
   );
   static const barBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFFCFAF4),
+    color: Color(0xFFF7F1E5),
     darkColor: darkSurface,
   );
   static const cardBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFFFFEFA),
+    color: Color(0xFFF7F1E5),
     darkColor: darkCard,
   );
   static const subtleAccent = CupertinoDynamicColor.withBrightness(
