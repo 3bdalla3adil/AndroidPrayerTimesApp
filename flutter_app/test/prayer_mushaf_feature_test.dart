@@ -33,7 +33,6 @@ void main() {
     });
 
     test('Athan voice, playback mode and advance reminder persist', () async {
-      SharedPreferences.setMockInitialValues({});
       final storage = StorageService();
       await storage.saveAthanSound('traditional');
       await storage.saveAthanPlaybackMode('full');
@@ -44,7 +43,6 @@ void main() {
     });
 
     test('per-prayer time adjustments can be saved and reset', () async {
-      SharedPreferences.setMockInitialValues({});
       final storage = StorageService();
       await storage.savePrayerTimeAdjustments({'Fajr': -10, 'Isha': 15});
       expect(await storage.loadPrayerTimeAdjustments(), {'Fajr': -10, 'Isha': 15});
@@ -53,7 +51,6 @@ void main() {
     });
 
     test('next-prayer widget enablement persists', () async {
-      SharedPreferences.setMockInitialValues({});
       final storage = StorageService();
       await storage.saveNextPrayerWidgetEnabled(true);
       expect(await storage.loadNextPrayerWidgetEnabled(), isTrue);
