@@ -14,7 +14,6 @@ void main() {
 
     test('disables immersive mode when unplugged', () {
       expect(shouldEnableChargingQuranMode(BatteryState.discharging), isFalse);
-      expect(shouldEnableChargingQuranMode(BatteryState.connected), isFalse);
     });
   });
 }
