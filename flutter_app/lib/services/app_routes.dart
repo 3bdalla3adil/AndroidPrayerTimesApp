@@ -44,9 +44,6 @@ abstract final class AppRoutes {
       GlobalKey<NavigatorState>();
 
   static final Map<String, Widget Function(Object?)> _screenBuilders = {
-    // Flutter may request '/' before the configured '/home' initial route.
-    // Treat the root as the same home screen so Back never reveals a fallback.
-    '/': (_) => const HomeScreen(),
     home: (_) => const HomeScreen(),
     quran: (_) => const QuranScreen(),
     prayer: (_) => const PrayerScreen(),
