@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:battery_plus/battery_plus.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,6 +123,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       ref.read(readerProvider.notifier).setTranslationEnabled(value);
 
   bool _bottomBarVisible = true;
+  final Battery _battery = Battery();
+  StreamSubscription<BatteryState>? _batteryStateSubscription;
+  Timer? _chargingClockTimer;
+  DateTime _chargingNow = DateTime.now();
+  bool _chargingMode = false;
+  bool? _darkPageBeforeCharging;
   bool _readerChromeVisible = true;
   Timer? _chromeVisibilityTimer;
   bool _autoScrollEnabled = false;
@@ -222,6 +230,65 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       _playNextRecitationVerse();
     });
     _loadInitialPage();
+    _initializeChargingQuranMode();
+  }
+
+  Future<void> _initializeChargingQuranMode() async {
+    try {
+      final state = await _battery.batteryState;
+      if (!mounted) return;
+      await _updateChargingQuranMode(state == BatteryState.charging ||
+          state == BatteryState.full);
+      _batteryStateSubscription = _battery.onBatteryStateChanged.listen((next) {
+        unawaited(_updateChargingQuranMode(
+          next == BatteryState.charging || next == BatteryState.full,
+        ));
+      });
+    } catch (error) {
+      debugPrint('Charging Quran mode could not read battery state: $error');
+    }
+  }
+
+  Future<void> _updateChargingQuranMode(bool charging) async {
+    if (!mounted || charging == _chargingMode) return;
+    if (charging) {
+      _darkPageBeforeCharging = _darkPage;
+      setState(() {
+        _chargingMode = true;
+        _darkPage = true;
+        _readerChromeVisible = false;
+        _bottomBarVisible = false;
+        _chargingNow = DateTime.now();
+      });
+      _chargingClockTimer?.cancel();
+      _chargingClockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() => _chargingNow = DateTime.now());
+      });
+      await SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      await WakelockPlus.enable();
+    } else {
+      _chargingClockTimer?.cancel();
+      await WakelockPlus.disable();
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      await SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.portraitUp,
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _chargingMode = false;
+        _darkPage = _darkPageBeforeCharging ?? _darkPage;
+        _readerChromeVisible = true;
+        _bottomBarVisible = true;
+      });
+    }
+  }
+
+  void _exitChargingQuranMode() {
+    unawaited(_updateChargingQuranMode(false));
   }
 
   @override
@@ -1573,6 +1640,54 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                 ),
               ),
             ),
+            if (_chargingMode)
+              Positioned(
+                top: 8,
+                left: 12,
+                right: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC071F1A),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0x66D8C18A), width: 1),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x44000000), blurRadius: 18, offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(CupertinoIcons.moon_stars_fill, color: Color(0xFFE0C98F), size: 17),
+                      const SizedBox(width: 9),
+                      const Expanded(
+                        child: Text(
+                          'القرآن الكريم',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: Color(0xFFF2E8CF), fontSize: 15, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Text(
+                        '${_chargingNow.hour.toString().padLeft(2, '0')}:${_chargingNow.minute.toString().padLeft(2, '0')}',
+                        style: const TextStyle(
+                          color: Color(0xFFE0C98F),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w300,
+                          letterSpacing: 2,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      CupertinoButton(
+                        padding: const EdgeInsets.all(4),
+                        minimumSize: Size.zero,
+                        onPressed: _exitChargingQuranMode,
+                        child: const Icon(CupertinoIcons.xmark_circle, color: Color(0xFFE0C98F), size: 19),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             if (_readerChromeVisible && _bottomBarVisible)
               Positioned(
                 key: const ValueKey('quran-reader-bottom-toolbar'),
