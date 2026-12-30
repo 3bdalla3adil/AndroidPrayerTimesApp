@@ -44,6 +44,9 @@ abstract final class AppRoutes {
       GlobalKey<NavigatorState>();
 
   static final Map<String, Widget Function(Object?)> _screenBuilders = {
+    // Flutter may request '/' before the configured '/home' initial route.
+    // Treat the root as the same home screen so Back never reveals a fallback.
+    '/': (_) => const HomeScreen(),
     home: (_) => const HomeScreen(),
     quran: (_) => const QuranScreen(),
     prayer: (_) => const PrayerScreen(),
@@ -80,14 +83,27 @@ abstract final class AppRoutes {
         : screenBuilder(arguments);
   }
 
+  /// Converts native widget URLs and Flutter route names into one of the
+  /// canonical screen routes. Supports both salawatquran://prayer and
+  /// salawatquran:///prayer, as well as the plain /prayer route.
+  static String canonicalRouteName(String requestedName) {
+    if (requestedName == '/') return home;
+
+    final uri = Uri.tryParse(requestedName);
+    if (uri != null && uri.scheme.toLowerCase() == 'salawatquran') {
+      final host = uri.host.toLowerCase();
+      final path = uri.path;
+      if (host == 'prayer' || path == prayer || path == 'prayer') {
+        return prayer;
+      }
+    }
+
+    return requestedName;
+  }
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final requestedName = settings.name ?? home;
-    final uri = Uri.tryParse(requestedName);
-    final routeName = uri != null &&
-            uri.scheme == 'salawatquran' &&
-            uri.host == 'prayer'
-        ? prayer
-        : requestedName;
+    final routeName = canonicalRouteName(requestedName);
     final builder = (_) => screenForRoute(
           routeName,
           arguments: settings.arguments,
