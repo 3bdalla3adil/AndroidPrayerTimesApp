@@ -15,6 +15,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../services/storage_service.dart';
+import '../services/charging_quran_mode.dart';
 import '../repositories/quran_repository.dart';
 import '../models/quran_page.dart';
 import '../models/verse.dart';
@@ -237,11 +238,10 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     try {
       final state = await _battery.batteryState;
       if (!mounted) return;
-      await _updateChargingQuranMode(state == BatteryState.charging ||
-          state == BatteryState.full);
+      await _updateChargingQuranMode(shouldEnableChargingQuranMode(state));
       _batteryStateSubscription = _battery.onBatteryStateChanged.listen((next) {
         unawaited(_updateChargingQuranMode(
-          next == BatteryState.charging || next == BatteryState.full,
+          shouldEnableChargingQuranMode(next),
         ));
       });
     } catch (error) {
