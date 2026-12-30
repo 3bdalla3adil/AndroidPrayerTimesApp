@@ -7,19 +7,21 @@ import 'package:flutter/material.dart' as material;
 class AppTheme {
   const AppTheme._();
 
-  static const midnightGreen = Color(0xFF071F1A);
-  static const deepEmerald = Color(0xFF104B3D);
-  static const emerald = Color(0xFF176B52);
-  static const emeraldLight = Color(0xFF2E8065);
-  static const softMint = Color(0xFFE8F3ED);
-  static const antiqueGold = Color(0xFFC7A45A);
-  static const goldHighlight = Color(0xFFF7E8BD);
-  static const warmMuted = Color(0xFFD2C8AF);
-  static const warmIvory = Color(0xFFFAF8F1);
-  static const parchment = Color(0xFFF2EBDD);
-  static const darkSurface = Color(0xFF102B24);
-  static const darkCard = Color(0xFF15372E);
-  static const darkText = Color(0xFFF4F0E5);
+  // Shared palette follows the printed Uthmani Mushaf: warm parchment,
+  // dark ink, restrained olive and antique-gold accents.
+  static const midnightGreen = Color(0xFF292923);
+  static const deepEmerald = Color(0xFF65704F);
+  static const emerald = Color(0xFF65704F);
+  static const emeraldLight = Color(0xFF858B6C);
+  static const softMint = Color(0xFFEDE7D8);
+  static const antiqueGold = Color(0xFFB99A58);
+  static const goldHighlight = Color(0xFFB99A58);
+  static const warmMuted = Color(0xFFD1C3A5);
+  static const warmIvory = Color(0xFFF7F1E5);
+  static const parchment = Color(0xFFF7F1E5);
+  static const darkSurface = Color(0xFF292923);
+  static const darkCard = Color(0xFF34342C);
+  static const darkText = Color(0xFFF1EBDD);
 
   // Shared layout scale. Screens should use these values instead of inventing
   // local spacing and corner radii.
@@ -58,15 +60,15 @@ class AppTheme {
   );
 
   static const groupedBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFF5F2E9),
+    color: Color(0xFFF7F1E5),
     darkColor: midnightGreen,
   );
   static const barBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFFCFAF4),
+    color: Color(0xFFF7F1E5),
     darkColor: darkSurface,
   );
   static const cardBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFFFFEFA),
+    color: Color(0xFFF7F1E5),
     darkColor: darkCard,
   );
   static const subtleAccent = CupertinoDynamicColor.withBrightness(
@@ -75,7 +77,7 @@ class AppTheme {
   );
   static const iconTint = CupertinoDynamicColor.withBrightness(
     color: deepEmerald,
-    darkColor: Color(0xFFD8C18A),
+    darkColor: Color(0xFFC8BE9E),
   );
   static const mutedText = CupertinoDynamicColor.withBrightness(
     color: Color(0xFF68756E),
@@ -208,9 +210,9 @@ class AppTheme {
         colorScheme: material.ColorScheme.fromSeed(
           seedColor: emeraldLight,
           brightness: material.Brightness.dark,
-          primary: const Color(0xFF9AD8BC),
+          primary: const Color(0xFFC8BE9E),
           onPrimary: midnightGreen,
-          secondary: const Color(0xFFD8BC78),
+          secondary: const Color(0xFFB99A58),
           onSecondary: midnightGreen,
           surface: darkSurface,
           onSurface: darkText,
@@ -243,7 +245,7 @@ class AppTheme {
           ),
         ),
         iconTheme: const material.IconThemeData(
-          color: Color(0xFFD8C18A),
+          color: Color(0xFFC8BE9E),
           size: 22,
         ),
         appBarTheme: const material.AppBarTheme(
@@ -264,7 +266,7 @@ class AppTheme {
           ),
         ),
         listTileTheme: const material.ListTileThemeData(
-          iconColor: Color(0xFFD8C18A),
+          iconColor: Color(0xFFC8BE9E),
           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
           minLeadingWidth: 28,
         ),
@@ -295,12 +297,12 @@ class AppTheme {
           ),
           focusedBorder: material.OutlineInputBorder(
             borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: Color(0xFFD8C18A), width: 1.5),
+            borderSide: const BorderSide(color: Color(0xFFC8BE9E), width: 1.5),
           ),
         ),
         outlinedButtonTheme: material.OutlinedButtonThemeData(
           style: material.OutlinedButton.styleFrom(
-            foregroundColor: Color(0xFFD8C18A),
+            foregroundColor: Color(0xFFC8BE9E),
             minimumSize: const Size(48, 48),
             side: const BorderSide(color: Color(0x55D8C18A)),
             shape: RoundedRectangleBorder(
@@ -310,7 +312,7 @@ class AppTheme {
         ),
         textButtonTheme: material.TextButtonThemeData(
           style: material.TextButton.styleFrom(
-            foregroundColor: Color(0xFFD8C18A),
+            foregroundColor: Color(0xFFC8BE9E),
             minimumSize: const Size(44, 44),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(radiusControl),

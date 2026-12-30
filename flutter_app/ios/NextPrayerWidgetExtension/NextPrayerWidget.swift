@@ -120,7 +120,7 @@ private struct NextPrayerWidgetView: View {
                 }
             }
         }
-        .foregroundStyle(family == .accessoryRectangular ? .white : Color.primary)
+        .foregroundStyle(family == .accessoryRectangular ? Color(red: 0.39, green: 0.44, blue: 0.31) : Color(red: 0.16, green: 0.15, blue: 0.12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(family == .accessoryRectangular ? 2 : 12)
         .widgetURL(URL(string: "salawatquran://prayer"))
@@ -139,7 +139,7 @@ private struct NextPrayerWidgetView: View {
             if family == .accessoryRectangular {
                 Color.clear
             } else {
-                Color(red: 0.04, green: 0.16, blue: 0.13)
+                Color(red: 0.969, green: 0.945, blue: 0.898)
             }
         }
     }

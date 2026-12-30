@@ -344,14 +344,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const material.Divider(height: 1),
                     material.SwitchListTile(
-                      secondary: const Icon(material.Icons.notifications_active_outlined),
-                      title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
-                      subtitle: Text(arabic ? 'تشغيل الأذان عند دخول وقت الصلاة' : 'Play Athan at each prayer time'),
-                      value: _reminders,
-                      onChanged: _toggle,
-                    ),
-                    const material.Divider(height: 1),
-                    material.SwitchListTile(
                       secondary: const Icon(material.Icons.nights_stay_outlined),
                       title: Text(arabic ? 'تذكير التهجّد' : 'Tahajjud reminder'),
                       subtitle: Text(arabic ? 'تنبيه عند بداية الثلث الأخير من الليل' : 'A quiet alert at the last third of the night'),
@@ -591,15 +583,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   CupertinoListSection.insetGrouped(
                     backgroundColor: CupertinoColors.systemGroupedBackground,
                     children: [
-                      CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.bell, color: CupertinoColors.activeGreen),
-                        title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
-                        subtitle: Text(arabic ? 'التنبيه عند دخول وقت الصلاة' : 'Notify me when prayer time begins'),
-                        trailing: CupertinoSwitch(
-                          value: _reminders,
-                          onChanged: _toggle,
-                        ),
-                      ),
                       CupertinoListTile(
                         leading: const Icon(CupertinoIcons.moon_stars, color: CupertinoColors.activeGreen),
                         title: Text(arabic ? 'تذكير التهجّد' : 'Tahajjud reminder'),
