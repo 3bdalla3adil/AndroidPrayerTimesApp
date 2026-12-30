@@ -207,7 +207,7 @@ class NotificationService {
       priority: Priority.max,
       playSound: true,
       sound: RawResourceAndroidNotificationSound(resource),
-      audioAttributesUsage: AudioAttributesUsage.alarm,
+      audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
       enableVibration: true,
       visibility: NotificationVisibility.public,
       category: AndroidNotificationCategory.alarm,
