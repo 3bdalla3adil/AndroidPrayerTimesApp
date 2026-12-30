@@ -154,6 +154,7 @@ jobs:
             flutter_app/assets/audio/azan_classic_brief.mp3
             flutter_app/assets/audio/azan_traditional.mp3
             flutter_app/assets/audio/azan_traditional_brief.mp3
+            flutter_app/assets/audio/salawat_notification.mp3
           if-no-files-found: error
           retention-days: 1
 
@@ -292,7 +293,7 @@ jobs:
           fi
           test -n "$APP_PATH"
           test -d "$APP_PATH"
-          for sound in azan_classic_brief azan_traditional_brief; do
+          for sound in azan_classic_brief azan_traditional_brief salawat_notification; do
             SOURCE="ios/Runner/$sound.caf"
             test -s "$SOURCE"
             install -m 0644 "$SOURCE" "$APP_PATH/$sound.caf"
