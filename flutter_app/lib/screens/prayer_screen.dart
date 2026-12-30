@@ -14,7 +14,9 @@ import '../services/prayer_service.dart';
 import '../services/storage_service.dart';
 import '../services/locale_controller.dart';
 import '../services/next_prayer_widget_service.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/mushaf_theme.dart';
 
 class PrayerScreen extends StatefulWidget {
   const PrayerScreen({super.key});
@@ -31,6 +33,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
   String _location = 'Location not set';
   String? _message;
   bool _reminders = false;
+  Set<String> _enabledPrayers = StorageService.prayerNames.toSet();
+  int _preReminderMinutes = 0;
+  String _athanSound = 'classic';
+  String _athanMode = NotificationService.briefPlaybackMode;
+  bool _widgetEnabled = false;
   Timer? _timer;
 
   @override
@@ -54,11 +61,21 @@ class _PrayerScreenState extends State<PrayerScreen> {
       final prayers = await _service.today(refreshLocation: refresh);
       final location = await StorageService().loadLocation();
       final reminders = await StorageService().loadAthanRemindersEnabled();
+      final enabledPrayers = await StorageService().loadEnabledPrayerNames();
+      final preReminder = await StorageService().loadPrePrayerReminderMinutes();
+      final sound = await StorageService().loadAthanSound();
+      final mode = await StorageService().loadAthanPlaybackMode();
+      final widgetEnabled = await StorageService().loadNextPrayerWidgetEnabled();
       if (!mounted) return;
       setState(() {
         _prayers = prayers;
         _location = location.$3 ?? 'Current location';
         _reminders = reminders;
+        _enabledPrayers = enabledPrayers;
+        _preReminderMinutes = preReminder;
+        _athanSound = NotificationService.soundLabels.containsKey(sound) ? sound : 'classic';
+        _athanMode = mode;
+        _widgetEnabled = widgetEnabled;
         _message = null;
       });
       await _athan.sync(refreshLocation: refresh);
@@ -71,10 +88,154 @@ class _PrayerScreenState extends State<PrayerScreen> {
   }
 
   PrayerEntry? get _next {
-    for (final p in _prayers) {
-      if (p.time.isAfter(_now)) return p;
+    for (final prayer in _prayers) {
+      if (prayer.time.isAfter(_now)) return prayer;
     }
-    return null;
+    if (_prayers.isEmpty) return null;
+    final fajr = _prayers.first;
+    return PrayerEntry(
+      name: fajr.name,
+      arabicName: fajr.arabicName,
+      time: DateTime(_now.year, _now.month, _now.day + 1,
+          fajr.time.hour, fajr.time.minute, fajr.time.second),
+    );
+  }
+
+  String _prayerLabel(String name) {
+    if (!LocaleController.isArabic) return name;
+    return switch (name) {
+      'Fajr' => 'الفجر',
+      'Dhuhr' => 'الظهر',
+      'Asr' => 'العصر',
+      'Maghrib' => 'المغرب',
+      'Isha' => 'العشاء',
+      _ => name,
+    };
+  }
+
+  Future<void> _togglePrayer(String prayer, bool enabled) async {
+    final next = {..._enabledPrayers};
+    if (enabled) { next.add(prayer); } else { next.remove(prayer); }
+    if (next.isEmpty) {
+      setState(() => _message = LocaleController.isArabic
+          ? 'يجب إبقاء صلاة واحدة على الأقل مفعّلة'
+          : 'At least one prayer must remain enabled.');
+      return;
+    }
+    await StorageService().saveEnabledPrayerNames(next);
+    if (mounted) setState(() => _enabledPrayers = next);
+    if (_reminders) await _athan.sync();
+  }
+
+  Future<void> _choosePreReminder() async {
+    final selected = await showAdaptiveModalPopup<int>(
+      context: context,
+      builder: (popupContext) => AdaptiveActionSheet(
+        title: Text(LocaleController.isArabic ? 'تذكير قبل الصلاة' : 'Pre-prayer reminder'),
+        actions: [
+          for (final minutes in const [0, 5, 10, 15, 20, 30])
+            AdaptiveActionSheetAction(
+              onPressed: () => Navigator.pop(popupContext, minutes),
+              child: Text(minutes == 0
+                  ? (LocaleController.isArabic ? 'متوقف' : 'Off')
+                  : (LocaleController.isArabic ? 'قبل الصلاة بـ $minutes دقيقة' : '$minutes minutes before')),
+            ),
+        ],
+        cancelButton: AdaptiveActionSheetAction(
+          onPressed: () => Navigator.pop(popupContext),
+          child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
+        ),
+      ),
+    );
+    if (selected == null) return;
+    await StorageService().savePrePrayerReminderMinutes(selected);
+    if (mounted) setState(() => _preReminderMinutes = selected);
+    if (_reminders) await _athan.sync();
+  }
+
+  Future<void> _chooseAthanSound() async {
+    final selected = await showAdaptiveModalPopup<String>(
+      context: context,
+      builder: (popupContext) => AdaptiveActionSheet(
+        title: Text(LocaleController.isArabic ? 'صوت الأذان' : 'Athan voice'),
+        actions: [
+          for (final entry in NotificationService.soundLabels.entries)
+            AdaptiveActionSheetAction(
+              onPressed: () => Navigator.pop(popupContext, entry.key),
+              child: Text(entry.value),
+            ),
+        ],
+        cancelButton: AdaptiveActionSheetAction(
+          onPressed: () => Navigator.pop(popupContext),
+          child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
+        ),
+      ),
+    );
+    if (selected == null || selected == _athanSound) return;
+    await StorageService().saveAthanSound(selected);
+    if (mounted) setState(() => _athanSound = selected);
+    if (_reminders) await _athan.sync();
+  }
+
+  Future<void> _chooseAthanMode() async {
+    final selected = await showAdaptiveModalPopup<String>(
+      context: context,
+      builder: (popupContext) => AdaptiveActionSheet(
+        title: Text(LocaleController.isArabic ? 'طريقة تشغيل الأذان' : 'Athan playback'),
+        message: Text(LocaleController.isArabic
+            ? 'الكامل يستخدم التسجيل الكامل على Android. يستخدم تنبيه iOS عند قفل الهاتف مقطعًا قصيرًا، ويمكن تشغيل التسجيل الكامل داخل التطبيق.'
+            : 'Full uses the complete recording on Android. Locked iOS alarms use a short system clip; full audio remains available in-app.'),
+        actions: [
+          for (final entry in NotificationService.playbackModeLabels.entries)
+            AdaptiveActionSheetAction(
+              onPressed: () => Navigator.pop(popupContext, entry.key),
+              child: Text(entry.value),
+            ),
+        ],
+        cancelButton: AdaptiveActionSheetAction(
+          onPressed: () => Navigator.pop(popupContext),
+          child: Text(LocaleController.isArabic ? 'إلغاء' : 'Cancel'),
+        ),
+      ),
+    );
+    if (selected == null || selected == _athanMode) return;
+    if (selected == NotificationService.fullPlaybackMode) {
+      try {
+        final allowed = await NotificationService.requestFullAthanAlarmPermission();
+        if (!allowed) {
+          setState(() => _message = LocaleController.isArabic
+              ? 'يتطلب تنبيه الأذان الكامل في الخلفية iOS 26 وسماح AlarmKit.'
+              : 'Full background Athan alarms require iOS 26 and AlarmKit permission.');
+          return;
+        }
+      } catch (error) {
+        setState(() => _message = error.toString());
+        return;
+      }
+    }
+    await StorageService().saveAthanPlaybackMode(selected);
+    if (mounted) setState(() => _athanMode = selected);
+    if (_reminders) await _athan.sync();
+  }
+
+  Future<void> _testAthan() async {
+    try {
+      await NotificationService.playTestAthan(
+        soundId: _athanSound,
+        playbackMode: _athanMode,
+      );
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString());
+    }
+  }
+
+  Future<void> _toggleWidget(bool enabled) async {
+    try {
+      await NextPrayerWidgetService(_service, StorageService()).setEnabled(enabled);
+      if (mounted) setState(() => _widgetEnabled = enabled);
+    } catch (error) {
+      if (mounted) setState(() => _message = error.toString());
+    }
   }
 
   Future<void> _useDeviceLocation() async {
