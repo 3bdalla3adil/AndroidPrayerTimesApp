@@ -63,3 +63,24 @@ for name in azan_classic azan_traditional; do
 done
 
 echo "Prepared two distinct full Athan recordings and two short notification clips."
+
+# User-provided Salawat reminder recording. Keep the full source recording for
+# traceability/in-app reuse and create a sub-30-second notification clip.
+SALAWAT_URL="https://www.ashefaa.com/jawal/ranat/saly-3ala-mo7amad.mp3"
+SALAWAT_SOURCE="$AUDIO_DIR/salawat_notification_source.mp3"
+SALAWAT_OUTPUT="$AUDIO_DIR/salawat_notification.mp3"
+if [[ ! -s "$SALAWAT_OUTPUT" ]]; then
+  curl --fail --location --retry 5 --retry-delay 2 \
+    --user-agent "SalawatQuran/1.0 (user-authorized reminder audio)" \
+    "$SALAWAT_URL" -o "$SALAWAT_SOURCE"
+  ffmpeg -nostdin -hide_banner -loglevel error -y \
+    -i "$SALAWAT_SOURCE" -t 28 -vn -ac 1 -ar 22050 -b:a 48k \
+    -codec:a libmp3lame "$SALAWAT_OUTPUT"
+fi
+test -s "$SALAWAT_OUTPUT"
+duration="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$SALAWAT_OUTPUT")"
+awk -v duration="$duration" 'BEGIN { exit !(duration < 30) }' || {
+  echo "Salawat notification sound must be under 30 seconds: $duration s" >&2
+  exit 1
+}
+echo "Prepared the user-authorized Salawat notification clip."
