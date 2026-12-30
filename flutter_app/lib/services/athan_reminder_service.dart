@@ -35,11 +35,11 @@ class AthanReminderService {
     }
   }
 
-  Future<void> sync({bool refreshLocation = false}) =>
+  Future<int> sync({bool refreshLocation = false}) =>
       _serialized(() async {
-        if (!await _storage.loadAthanRemindersEnabled()) return;
+        if (!await _storage.loadAthanRemindersEnabled()) return 0;
         await NotificationService.initialize();
-        await _schedule(refreshLocation: refreshLocation);
+        return _schedule(refreshLocation: refreshLocation);
       });
 
   Future<int> enable() => _serialized(() async {
