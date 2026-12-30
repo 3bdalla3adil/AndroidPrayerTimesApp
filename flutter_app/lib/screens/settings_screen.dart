@@ -174,8 +174,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final count = await NotificationService.pendingCount();
         if (mounted) setState(() => _scheduled = count);
       }
-      await _nextPrayerWidget.refresh();
-    } catch (e) {
+      // This refresh only changes prayer reminders. The next-prayer widget
+      // data is independent of Athan sound and playback preferences; updating
+      // it here needlessly invokes a second native channel and can surface a
+      // null platform result as an int-cast error on iOS.
+    } catch (e, stackTrace) {
+      debugPrint('Athan reminder refresh failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (mounted) await _showError('Reminder update failed', e);
     }
   }
