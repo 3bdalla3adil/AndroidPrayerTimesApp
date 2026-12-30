@@ -411,6 +411,119 @@ class _PrayerScreenState extends State<PrayerScreen> {
     }
   }
 
+  Widget _materialReminderSettings(bool arabic) => material.Card(
+    child: Column(
+      children: [
+        material.SwitchListTile(
+          secondary: const Icon(material.Icons.notifications_active_outlined),
+          title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
+          subtitle: Text(arabic ? 'تشغيل الأذان عند دخول وقت الصلاة' : 'Play Athan at enabled prayer times'),
+          value: _reminders,
+          onChanged: _toggleReminders,
+        ),
+        const material.Divider(height: 1),
+        for (final prayer in StorageService.prayerNames)
+          material.SwitchListTile(
+            secondary: const Icon(material.Icons.notifications_outlined),
+            title: Text(_prayerLabel(prayer)),
+            subtitle: Text(arabic ? 'تضمين هذه الصلاة في التذكيرات' : 'Include this prayer in reminders'),
+            value: _enabledPrayers.contains(prayer),
+            onChanged: (value) => _togglePrayer(prayer, value),
+          ),
+        const material.Divider(height: 1),
+        material.ListTile(
+          leading: const Icon(material.Icons.alarm_outlined),
+          title: Text(arabic ? 'تذكير قبل الصلاة' : 'Pre-prayer reminder'),
+          subtitle: Text(_preReminderMinutes == 0 ? (arabic ? 'متوقف' : 'Off') : (arabic ? 'قبل الصلاة بـ $_preReminderMinutes دقيقة' : '$_preReminderMinutes minutes before')),
+          trailing: const Icon(material.Icons.chevron_right_rounded),
+          onTap: _choosePreReminder,
+        ),
+        material.ListTile(
+          leading: const Icon(material.Icons.music_note_outlined),
+          title: Text(arabic ? 'صوت الأذان' : 'Athan voice'),
+          subtitle: Text(NotificationService.soundLabels[_athanSound] ?? 'Classic'),
+          trailing: const Icon(material.Icons.chevron_right_rounded),
+          onTap: _chooseAthanSound,
+        ),
+        material.ListTile(
+          leading: const Icon(material.Icons.graphic_eq_rounded),
+          title: Text(arabic ? 'طريقة التشغيل' : 'Playback mode'),
+          subtitle: Text(NotificationService.playbackModeLabels[_athanMode] ?? 'Brief'),
+          trailing: const Icon(material.Icons.chevron_right_rounded),
+          onTap: _chooseAthanMode,
+        ),
+        material.ListTile(
+          leading: const Icon(material.Icons.play_circle_outline_rounded),
+          title: Text(arabic ? 'تجربة صوت الأذان' : 'Test Athan'),
+          onTap: _testAthan,
+        ),
+        const material.Divider(height: 1),
+        material.SwitchListTile(
+          secondary: const Icon(material.Icons.widgets_outlined),
+          title: Text(arabic ? 'ويدجت الصلاة القادمة' : 'Next prayer widget'),
+          subtitle: Text(arabic ? 'الصلاة القادمة والوقت المتبقي' : 'Next prayer and live countdown'),
+          value: _widgetEnabled,
+          onChanged: _toggleWidget,
+        ),
+      ],
+    ),
+  );
+
+  Widget _cupertinoReminderSettings(bool arabic) => AdaptiveListSection.insetGrouped(
+    header: Text(arabic ? 'تنبيهات الصلاة' : 'PRAYER REMINDERS'),
+    footer: Text(arabic
+        ? 'خصّص الصلوات وصوت الأذان والتذكير المسبق هنا. تعرض الويدجت الصلاة القادمة والعد التنازلي.'
+        : 'Configure enabled prayers, Athan voice and advance reminders here. The widget shows the next prayer and countdown.'),
+    children: [
+      AdaptiveListTile(
+        leading: const Icon(CupertinoIcons.bell_fill),
+        title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
+        trailing: AdaptiveSwitch(value: _reminders, onChanged: _toggleReminders),
+      ),
+      for (final prayer in StorageService.prayerNames)
+        AdaptiveListTile(
+          leading: const Icon(CupertinoIcons.bell),
+          title: Text(_prayerLabel(prayer)),
+          trailing: AdaptiveSwitch(
+            value: _enabledPrayers.contains(prayer),
+            onChanged: (value) => _togglePrayer(prayer, value),
+          ),
+        ),
+      AdaptiveListTile(
+        leading: const Icon(CupertinoIcons.alarm),
+        title: Text(arabic ? 'تذكير قبل الصلاة' : 'Pre-prayer reminder'),
+        subtitle: Text(_preReminderMinutes == 0 ? (arabic ? 'متوقف' : 'Off') : (arabic ? 'قبل الصلاة بـ $_preReminderMinutes دقيقة' : '$_preReminderMinutes minutes before')),
+        trailing: const AdaptiveListTileChevron(),
+        onTap: _choosePreReminder,
+      ),
+      AdaptiveListTile(
+        leading: const Icon(CupertinoIcons.music_note),
+        title: Text(arabic ? 'صوت الأذان' : 'Athan voice'),
+        subtitle: Text(NotificationService.soundLabels[_athanSound] ?? 'Classic'),
+        trailing: const AdaptiveListTileChevron(),
+        onTap: _chooseAthanSound,
+      ),
+      AdaptiveListTile(
+        leading: const Icon(CupertinoIcons.waveform),
+        title: Text(arabic ? 'طريقة التشغيل' : 'Playback mode'),
+        subtitle: Text(NotificationService.playbackModeLabels[_athanMode] ?? 'Brief'),
+        trailing: const AdaptiveListTileChevron(),
+        onTap: _chooseAthanMode,
+      ),
+      AdaptiveListTile(
+        leading: const Icon(CupertinoIcons.play_circle),
+        title: Text(arabic ? 'تجربة صوت الأذان' : 'Test Athan'),
+        onTap: _testAthan,
+      ),
+      AdaptiveListTile(
+        leading: const Icon(CupertinoIcons.square_stack),
+        title: Text(arabic ? 'ويدجت الصلاة القادمة' : 'Next prayer widget'),
+        subtitle: Text(_widgetEnabled ? (arabic ? 'مفعّل' : 'Enabled') : (arabic ? 'متوقف' : 'Disabled')),
+        trailing: AdaptiveSwitch(value: _widgetEnabled, onChanged: _toggleWidget),
+      ),
+    ],
+  );
+
   Widget _buildMaterialPrayerTimes(BuildContext context) {
     final next = _next;
     final arabic = LocaleController.isArabic;
@@ -494,15 +607,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              material.Card(
-                child: material.SwitchListTile(
-                  secondary: const Icon(material.Icons.notifications_active_outlined),
-                  title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
-                  subtitle: Text(arabic ? 'تشغيل الأذان عند دخول وقت كل صلاة' : 'Play the bundled Athan at each prayer time'),
-                  value: _reminders,
-                  onChanged: _toggleReminders,
-                ),
-              ),
+              const SizedBox(height: 20),
+              Text(arabic ? 'التنبيهات' : 'Reminders',
+                  style: material.Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              _materialReminderSettings(arabic),
             ],
           ),
         ),
@@ -568,19 +677,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   ),
               ],
             ),
-            AdaptiveListSection.insetGrouped(
-              children: [
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.bell),
-                  title: Text(LocaleController.isArabic ? 'تنبيهات الأذان' : 'Athan reminders'),
-                  subtitle: Text(LocaleController.isArabic ? 'تشغيل الأذان عند دخول وقت كل صلاة' : 'Plays the bundled Athan at each prayer time'),
-                  trailing: AdaptiveSwitch(
-                    value: _reminders,
-                    onChanged: _toggleReminders,
-                  ),
-                ),
-              ],
-            ),
+            _cupertinoReminderSettings(LocaleController.isArabic),
           ],
         ),
       ),
