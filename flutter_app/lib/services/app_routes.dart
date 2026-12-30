@@ -74,20 +74,34 @@ abstract final class AppRoutes {
       List<String>.unmodifiable(_screenBuilders.keys);
 
   static Widget screenForRoute(String route, {Object? arguments}) {
-    final screenBuilder = _screenBuilders[route];
+    final canonicalName = canonicalRouteName(route);
+    final screenBuilder = _screenBuilders[canonicalName];
     return screenBuilder == null
         ? _UnknownRouteScreen(route: route)
         : screenBuilder(arguments);
   }
 
+  /// Converts native widget URLs and Flutter route names into one of the
+  /// canonical screen routes. Supports both salawatquran://prayer and
+  /// salawatquran:///prayer, as well as the plain /prayer route.
+  static String canonicalRouteName(String requestedName) {
+    if (requestedName == '/') return home;
+
+    final uri = Uri.tryParse(requestedName);
+    if (uri != null && uri.scheme.toLowerCase() == 'salawatquran') {
+      final host = uri.host.toLowerCase();
+      final path = uri.path;
+      if (host == 'prayer' || path == prayer || path == 'prayer') {
+        return prayer;
+      }
+    }
+
+    return requestedName;
+  }
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final requestedName = settings.name ?? home;
-    final uri = Uri.tryParse(requestedName);
-    final routeName = uri != null &&
-            uri.scheme == 'salawatquran' &&
-            uri.host == 'prayer'
-        ? prayer
-        : requestedName;
+    final routeName = canonicalRouteName(requestedName);
     final builder = (_) => screenForRoute(
           routeName,
           arguments: settings.arguments,
