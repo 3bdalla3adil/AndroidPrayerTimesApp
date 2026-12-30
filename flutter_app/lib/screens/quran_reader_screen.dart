@@ -1518,8 +1518,9 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     ref.watch(readerProvider.select((state) => state.darkMode));
     ref.watch(readerProvider.select((state) => state.translationEnabled));
 
-    final background = CupertinoColors.systemGroupedBackground
-        .resolveFrom(context);
+    final background = _chargingMode
+        ? const Color(0xFF061C17)
+        : CupertinoColors.systemGroupedBackground.resolveFrom(context);
 
     return AdaptivePageScaffold(
       backgroundColor: background,
@@ -1580,8 +1581,20 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
         bottom: false,
         child: Stack(
           children: [
+            if (_chargingMode)
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF061C17), Color(0xFF0B3027), Color(0xFF04130F)],
+                    ),
+                  ),
+                ),
+              ),
             Positioned.fill(
-              top: _readerChromeVisible ? 4 : 0,
+              top: _chargingMode ? 66 : (_readerChromeVisible ? 4 : 0),
               bottom: _readerChromeVisible && _bottomBarVisible ? 140 + MediaQuery.paddingOf(context).bottom : 0,
               child: Listener(
                 behavior: HitTestBehavior.translucent,
@@ -1674,7 +1687,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                           fontSize: 20,
                           fontWeight: FontWeight.w300,
                           letterSpacing: 2,
-                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                       const SizedBox(width: 8),
