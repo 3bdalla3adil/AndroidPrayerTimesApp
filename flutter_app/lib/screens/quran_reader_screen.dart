@@ -2064,15 +2064,20 @@ class _MushafPageState extends State<_MushafPage> {
                               verse.surahNumber,
                               verse.ayahNumber,
                               arabic: LocaleController.isArabic,
-                            ) case final label?
-                        ? Padding(
+                            ) ==
+                            null
+                        ? const SizedBox.shrink()
+                        : Padding(
                             padding: const EdgeInsets.only(top: 5, left: 2),
                             child: _HizbMarginMarker(
-                              label: label,
+                              label: HizbQuarterLabels.forAyah(
+                                verse.surahNumber,
+                                verse.ayahNumber,
+                                arabic: LocaleController.isArabic,
+                              )!,
                               color: green,
                             ),
-                          )
-                        : const SizedBox.shrink(),
+                          ),
                   ),
                   Expanded(
                     child: Text.rich(
