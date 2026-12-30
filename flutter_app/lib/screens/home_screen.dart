@@ -584,15 +584,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundColor: CupertinoColors.systemGroupedBackground,
                     children: [
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.bell, color: CupertinoColors.activeGreen),
-                        title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
-                        subtitle: Text(arabic ? 'التنبيه عند دخول وقت الصلاة' : 'Notify me when prayer time begins'),
-                        trailing: CupertinoSwitch(
-                          value: _reminders,
-                          onChanged: _toggle,
-                        ),
-                      ),
-                      CupertinoListTile(
                         leading: const Icon(CupertinoIcons.moon_stars, color: CupertinoColors.activeGreen),
                         title: Text(arabic ? 'تذكير التهجّد' : 'Tahajjud reminder'),
                         subtitle: Text(arabic ? 'بداية الثلث الأخير من الليل' : 'Start of the last third of the night'),
