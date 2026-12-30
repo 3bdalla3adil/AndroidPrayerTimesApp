@@ -170,12 +170,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _refreshSchedules() async {
     try {
       if (_reminders) {
-        await _athan.sync();
-        final count = await NotificationService.pendingCount();
+        // Use the count returned by our scheduler. Querying the Flutter
+        // notification plugin's pending requests on iOS can decode a native
+        // request with a null identifier as int and throw:
+        // "type 'Null' is not a subtype of type 'int'".
+        final count = await _athan.sync();
         if (mounted) setState(() => _scheduled = count);
       }
-      await _nextPrayerWidget.refresh();
-    } catch (e) {
+      // This refresh only changes prayer reminders. The next-prayer widget
+      // data is independent of Athan sound and playback preferences; updating
+      // it here needlessly invokes a second native channel and can surface a
+      // null platform result as an int-cast error on iOS.
+    } catch (e, stackTrace) {
+      debugPrint('Athan reminder refresh failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
       if (mounted) await _showError('Reminder update failed', e);
     }
   }

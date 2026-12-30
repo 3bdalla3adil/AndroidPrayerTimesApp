@@ -2047,64 +2047,85 @@ class _MushafPageState extends State<_MushafPage> {
 
       sections.add(Directionality(
         textDirection: TextDirection.rtl,
-        child: Text.rich(
-          TextSpan(children: [
-            for (final verse in sectionVerses) ...[
-              if (HizbQuarterLabels.forAyah(
-                    verse.surahNumber,
-                    verse.ayahNumber,
-                    arabic: LocaleController.isArabic,
-                  ) case final label?)
-                TextSpan(
-                  text: '\n$label\n',
-                  style: TextStyle(
-                    fontFamily: 'serif',
-                    fontSize: 12,
-                    height: 1.8,
-                    color: green,
-                    fontWeight: FontWeight.w700,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final verse in sectionVerses)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                textDirection: TextDirection.rtl,
+                children: [
+                  // Rubʿ al-hizb belongs in the outer Mushaf margin, not
+                  // between Quran words. Keep its small symbol/ratio in a
+                  // dedicated gutter beside the ayah where the quarter starts.
+                  SizedBox(
+                    width: 34,
+                    child: HizbQuarterLabels.forAyah(
+                              verse.surahNumber,
+                              verse.ayahNumber,
+                              arabic: LocaleController.isArabic,
+                            ) ==
+                            null
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 5, left: 2),
+                            child: _HizbMarginMarker(
+                              label: HizbQuarterLabels.forAyah(
+                                verse.surahNumber,
+                                verse.ayahNumber,
+                                arabic: LocaleController.isArabic,
+                              )!,
+                              color: green,
+                            ),
+                          ),
                   ),
-                ),
-              TextSpan(
-                text: '${_verseText(verse)} ',
-                style: TextStyle(
-                  fontFamily: kQuranFont,
-                  fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-                  fontSize: widget.fontSize,
-                  height: widget.lineHeight,
-                  color: _isHighlighted(verse)
-                      ? const Color(0xFFFF9800)
-                      : ink,
-                  fontWeight: FontWeight.w400,
-                ),
-                recognizer: _tapRecognizerFor(_ayahKey(verse), verse),
-              ),
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: _AyahMarker(
-                  number: verse.ayahNumber,
-                  color: widget.darkPage ? const Color(0xFFE6E0C8) : green,
-                  darkPage: widget.darkPage,
-                  selected: _isHighlighted(verse),
-                  onTap: () => widget.onAyahTap(verse),
-                  onLongPressStart: (details) => widget.onAyahLongPress(verse, details.globalPosition),
-                ),
-              ),
-              if (widget.showTranslation)
-                TextSpan(
-                  text: '\n${_translation(verse)}\n',
-                  style: TextStyle(
-                    fontFamily: 'serif',
-                    fontSize: 13,
-                    height: 1.45,
-                    color: widget.darkPage
-                        ? const Color(0xFFB9C5BD)
-                        : const Color(0xFF657269),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                          text: '${_verseText(verse)} ',
+                          style: TextStyle(
+                            fontFamily: kQuranFont,
+                            fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
+                            fontSize: widget.fontSize,
+                            height: widget.lineHeight,
+                            color: _isHighlighted(verse)
+                                ? const Color(0xFFFF9800)
+                                : ink,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          recognizer: _tapRecognizerFor(_ayahKey(verse), verse),
+                        ),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: _AyahMarker(
+                            number: verse.ayahNumber,
+                            color: widget.darkPage ? const Color(0xFFE6E0C8) : green,
+                            darkPage: widget.darkPage,
+                            selected: _isHighlighted(verse),
+                            onTap: () => widget.onAyahTap(verse),
+                            onLongPressStart: (details) => widget.onAyahLongPress(verse, details.globalPosition),
+                          ),
+                        ),
+                        if (widget.showTranslation)
+                          TextSpan(
+                            text: '\n${_translation(verse)}\n',
+                            style: TextStyle(
+                              fontFamily: 'serif',
+                              fontSize: 13,
+                              height: 1.45,
+                              color: widget.darkPage
+                                  ? const Color(0xFFB9C5BD)
+                                  : const Color(0xFF657269),
+                            ),
+                          ),
+                      ]),
+                      textAlign: TextAlign.justify,
+                    ),
                   ),
-                ),
-            ],
-          ]),
-          textAlign: TextAlign.justify,
+                ],
+              ),
+          ],
         ),
       ));
       sections.add(const SizedBox(height: 10));
@@ -2149,6 +2170,51 @@ class _SurahMetaChip extends StatelessWidget {
           style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
         ),
       );
+}
+
+class _HizbMarginMarker extends StatelessWidget {
+  const _HizbMarginMarker({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = label.contains('1/4') || label.contains('١/٤')
+        ? (LocaleController.isArabic ? '١/٤' : '1/4')
+        : label.contains('1/2') || label.contains('١/٢')
+            ? (LocaleController.isArabic ? '١/٢' : '1/2')
+            : (LocaleController.isArabic ? '٣/٤' : '3/4');
+    return Semantics(
+      label: label,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '۞',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'serif',
+              fontSize: 18,
+              height: 1.0,
+              color: color,
+            ),
+          ),
+          Text(
+            ratio,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'serif',
+              fontSize: 9,
+              height: 1.0,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _AyahMarker extends StatelessWidget {
