@@ -22,7 +22,7 @@ class NotificationService {
   // Android notification channels are immutable after creation, including their
   // sound. Use a versioned channel namespace so older installs receive fresh
   // sound-enabled channels after upgrading the app.
-  static const _channelVersion = 'v4';
+  static const _channelVersion = 'v5';
   static const int prayerIdBase = 1000;
   static const int prePrayerIdBase = 2000;
   static const int maxScheduledPrayerIds = 120;
@@ -185,7 +185,7 @@ class NotificationService {
             playSound: true,
             sound: RawResourceAndroidNotificationSound(resource),
             enableVibration: true,
-            audioAttributesUsage: AudioAttributesUsage.alarm,
+            audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
           ),
         );
       }
@@ -207,7 +207,7 @@ class NotificationService {
       priority: Priority.max,
       playSound: true,
       sound: RawResourceAndroidNotificationSound(resource),
-      audioAttributesUsage: AudioAttributesUsage.alarm,
+      audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
       enableVibration: true,
       visibility: NotificationVisibility.public,
       category: AndroidNotificationCategory.alarm,
