@@ -1672,7 +1672,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                     children: [
                       const Icon(CupertinoIcons.moon_stars_fill, color: Color(0xFFE0C98F), size: 17),
                       const SizedBox(width: 9),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           LocaleController.isArabic ? 'القرآن الكريم' : 'The Holy Quran',
                           textAlign: TextAlign.right,
