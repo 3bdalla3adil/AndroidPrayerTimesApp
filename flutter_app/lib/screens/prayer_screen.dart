@@ -91,11 +91,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
       if (prayer.time.isAfter(_now)) return prayer;
     }
     if (_prayers.isEmpty) return null;
+    // Anchor rollover to the loaded schedule date, not the current date.
     final fajr = _prayers.first;
+    final scheduleDate = DateTime(fajr.time.year, fajr.time.month, fajr.time.day);
+    final nextDate = DateTime(scheduleDate.year, scheduleDate.month, scheduleDate.day + 1);
     return PrayerEntry(
       name: fajr.name,
       arabicName: fajr.arabicName,
-      time: DateTime(_now.year, _now.month, _now.day + 1,
+      time: DateTime(nextDate.year, nextDate.month, nextDate.day,
           fajr.time.hour, fajr.time.minute, fajr.time.second),
     );
   }
@@ -112,6 +115,33 @@ class _PrayerScreenState extends State<PrayerScreen> {
     };
   }
 
+  Future<void> _adjustPrayerTime(String prayer) async {
+    final storage = StorageService();
+    final current = await storage.loadPrayerTimeAdjustments();
+    final selected = await showAdaptiveModalPopup<int>(
+      context: context,
+      builder: (popupContext) => AdaptiveActionSheet(
+        title: Text('Adjust ' + prayer + ' time'),
+        message: Text('Move this prayer time earlier or later in minutes.'),
+        actions: [
+          for (final minutes in const [-30, -15, -10, -5, 0, 5, 10, 15, 30])
+            AdaptiveActionSheetAction(
+              onPressed: () => Navigator.pop(popupContext, minutes),
+              child: Text(minutes == 0 ? 'Reset' : (minutes > 0 ? '+$minutes min' : '$minutes min')),
+            ),
+        ],
+        cancelButton: AdaptiveActionSheetAction(
+          onPressed: () => Navigator.pop(popupContext),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+    if (selected == null) return;
+    final updated = {...current};
+    if (selected == 0) { updated.remove(prayer); } else { updated[prayer] = selected; }
+    await storage.savePrayerTimeAdjustments(updated);
+    await _load();
+  }
   Future<void> _togglePrayer(String prayer, bool enabled) async {
     final next = {..._enabledPrayers};
     if (enabled) { next.add(prayer); } else { next.remove(prayer); }
@@ -425,7 +455,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
           material.SwitchListTile(
             secondary: const Icon(material.Icons.notifications_outlined),
             title: Text(_prayerLabel(prayer)),
-            subtitle: Text(arabic ? 'تضمين هذه الصلاة في التذكيرات' : 'Include this prayer in reminders'),
+            subtitle: Text(arabic ? 'اضغط لتعديل الوقت أو فعّل التنبيه' : 'Tap to adjust time; use switch for reminders'),
+            onTap: () => _adjustPrayerTime(prayer),
             value: _enabledPrayers.contains(prayer),
             onChanged: (value) => _togglePrayer(prayer, value),
           ),
@@ -483,6 +514,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
         AdaptiveListTile(
           leading: const Icon(CupertinoIcons.bell),
           title: Text(_prayerLabel(prayer)),
+          subtitle: Text(arabic ? 'اضغط لتعديل الوقت' : 'Tap to adjust time'),
+          onTap: () => _adjustPrayerTime(prayer),
           trailing: AdaptiveSwitch(
             value: _enabledPrayers.contains(prayer),
             onChanged: (value) => _togglePrayer(prayer, value),
@@ -751,7 +784,7 @@ class _PrayerHighlightCard extends StatelessWidget {
           Text(
             DateFormat('h:mm a').format(prayer.time),
             style: const TextStyle(
-              color: AppTheme.goldHighlight,
+              color: MushafTheme.gold,
               fontSize: 25,
               fontWeight: FontWeight.w800,
             ),
@@ -766,7 +799,7 @@ class _PrayerHighlightCard extends StatelessWidget {
             child: Text(
               LocaleController.isArabic ? 'متبقي $countdown' : '$countdown remaining',
               style: const TextStyle(
-                color: AppTheme.warmIvory,
+                color: MushafTheme.ink,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 fontFeatures: [FontFeature.tabularFigures()],
