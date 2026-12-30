@@ -731,60 +731,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
             AdaptiveListSection.insetGrouped(
-              header: Text(arabic ? 'تنبيهات الصلاة' : 'PRAYER REMINDERS'),
-              footer: Text(arabic
-                  ? 'يجب إبقاء صلاة واحدة على الأقل مفعّلة. اضغط على اسم الصلاة لضبط فرق الوقت.'
-                  : 'Keep at least one prayer enabled. Tap a prayer to adjust its scheduled time.'),
-              children: [
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.bell_fill),
-                  title: Text(arabic ? 'تنبيهات الأذان' : 'Athan reminders'),
-                  subtitle: Text(reminderSummary),
-                  trailing: AdaptiveSwitch(value: _reminders, onChanged: _toggle),
-                ),
-                for (final prayer in StorageService.prayerNames)
-                  AdaptiveListTile(
-                    leading: Icon(_enabledPrayers.contains(prayer) ? CupertinoIcons.bell : CupertinoIcons.bell_slash),
-                    title: Text(_prayerLabel(prayer, arabic)),
-                    subtitle: Text(
-                      _adjustments[prayer] == null
-                          ? (arabic ? 'دون تعديل للوقت' : 'No time adjustment')
-                          : (arabic
-                              ? 'تعديل ${_adjustments[prayer]! >= 0 ? '+' : ''}${_adjustments[prayer]} دقيقة'
-                              : 'Adjusted by ${_adjustments[prayer]! >= 0 ? '+' : ''}${_adjustments[prayer]} min'),
-                    ),
-                    trailing: AdaptiveSwitch(
-                      value: _enabledPrayers.contains(prayer),
-                      onChanged: (value) => _togglePrayer(prayer, value),
-                    ),
-                    onTap: () => _chooseAdjustment(prayer),
-                  ),
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.alarm),
-                  title: Text(arabic ? 'تذكير قبل الصلاة' : 'Pre-prayer reminder'),
-                  subtitle: Text(_preReminderMinutes == 0
-                      ? (arabic ? 'متوقف' : 'Off')
-                      : (arabic ? 'قبل الصلاة بـ $_preReminderMinutes دقيقة' : '$_preReminderMinutes minutes before each enabled prayer')),
-                  trailing: const AdaptiveListTileChevron(),
-                  onTap: _choosePreReminder,
-                ),
-              ],
-            ),
-            AdaptiveListSection.insetGrouped(
-              header: Text(arabic ? 'ويدجت الصلاة القادمة' : 'NEXT PRAYER WIDGET'),
-              footer: Text(arabic
-                  ? 'يعرض التاريخ الهجري والصلاة القادمة والعد التنازلي. على iPhone أضفه من تخصيص شاشة القفل، وعلى Android أضفه إلى الشاشة الرئيسية.'
-                  : 'Shows the Hijri date, next prayer and countdown. Add it from Lock Screen customization on iPhone or to the Home screen on Android.'),
-              children: [
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.time),
-                  title: Text(arabic ? 'ويدجت الصلاة القادمة' : 'Next Prayer Widget'),
-                  subtitle: Text(_nextPrayerWidgetEnabled ? (arabic ? 'مفعّل' : 'Enabled') : (arabic ? 'غير مفعّل' : 'Disabled')),
-                  trailing: AdaptiveSwitch(value: _nextPrayerWidgetEnabled, onChanged: _toggleNextPrayerWidget),
-                ),
-              ],
-            ),
-            AdaptiveListSection.insetGrouped(
               header: Text(arabic ? 'حساب المواقيت' : 'PRAYER CALCULATION'),
               children: [
                 AdaptiveListTile(
@@ -800,34 +746,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: Text(_madhab == 1 ? 'Hanafi' : 'Shafi / Standard'),
                   trailing: const AdaptiveListTileChevron(),
                   onTap: _chooseMadhab,
-                ),
-              ],
-            ),
-            AdaptiveListSection.insetGrouped(
-              header: Text(arabic ? 'صوت الأذان' : 'ATHAN AUDIO'),
-              footer: Text(arabic
-                  ? 'قد يحد iOS الأقدم من مدة صوت الإشعار إلى 30 ثانية. يتطلب الأذان الكامل في الخلفية iOS 26 وسماح المنبّه.'
-                  : 'iOS notification and AlarmKit custom sounds use short clips. iOS 26 AlarmKit can alert through Silent Mode and Focus, but iOS cannot guarantee automatic full-length Athan playback while the app is locked.'),
-              children: [
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.music_note),
-                  title: Text(arabic ? 'صوت الأذان' : 'Athan sound'),
-                  subtitle: Text(NotificationService.soundLabels[_athanSound] ?? 'Athan — Classic (CC0)'),
-                  trailing: const AdaptiveListTileChevron(),
-                  onTap: _chooseAthanSound,
-                ),
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.waveform),
-                  title: Text(arabic ? 'طريقة التشغيل' : 'Playback mode'),
-                  subtitle: Text(NotificationService.playbackModeLabels[_athanPlaybackMode] ?? 'Brief Athan'),
-                  trailing: const AdaptiveListTileChevron(),
-                  onTap: _chooseAthanPlaybackMode,
-                ),
-                AdaptiveListTile(
-                  leading: const Icon(CupertinoIcons.play_circle),
-                  title: Text(arabic ? 'تجربة صوت الأذان' : 'Test Athan'),
-                  subtitle: Text(arabic ? 'تشغيل الصوت المختار' : 'Preview the selected recording'),
-                  onTap: _testAthan,
                 ),
               ],
             ),
