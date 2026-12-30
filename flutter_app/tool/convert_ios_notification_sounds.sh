@@ -32,6 +32,5 @@ done
 # iOS custom notification sounds must be local CAF files under 30 seconds.
 test -s "$SALAWAT_INPUT"
 ffmpeg -nostdin -hide_banner -loglevel error -y -i "$SALAWAT_INPUT" -t 28 -ar 22050 -ac 1 -c:a adpcm_ima_qt -f caf "$SALAWAT_OUTPUT"
-  -i "$SALAWAT_INPUT" -t 28 -ar 22050 -ac 1 -c:a adpcm_ima_qt -f caf "$SALAWAT_OUTPUT"
 test -s "$SALAWAT_OUTPUT"
 echo "Prepared Salawat iOS notification clip."
