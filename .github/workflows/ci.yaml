@@ -39,6 +39,7 @@ jobs:
       - name: Validate bundled Athan MP3 assets
         run: |
           set -euo pipefail
+          test -s assets/audio/salawat_notification.mp3
           for sound in azan_classic azan_traditional; do
             test -s "assets/audio/$sound.mp3"
             test -s "assets/audio/${sound}_brief.mp3"
@@ -105,6 +106,7 @@ jobs:
           for abi in armeabi-v7a arm64-v8a x86_64; do
             APK="$APK_DIR/app-$abi-release.apk"
             test -s "$APK"
+            unzip -l "$APK" | grep -q "salawat_notification.mp3"
             for sound in azan_classic azan_traditional; do
               unzip -l "$APK" | grep -Eq "assets/flutter_assets/assets/audio/$sound\\.mp3|res/raw/$sound\\.mp3"
               unzip -l "$APK" | grep -Eq "assets/flutter_assets/assets/audio/${sound}_brief\\.mp3|res/raw/${sound}_brief\\.mp3"
@@ -299,6 +301,7 @@ jobs:
             install -m 0644 "$SOURCE" "$APP_PATH/$sound.caf"
             test -s "$APP_PATH/$sound.caf"
           done
+          test -s "$APP_PATH/salawat_notification.caf"
           for sound in azan_classic azan_traditional; do
             test -s "$APP_PATH/${sound}_brief.caf"
             full_asset="$(find "$APP_PATH" -path "*/flutter_assets/assets/audio/$sound.mp3" -print -quit)"
