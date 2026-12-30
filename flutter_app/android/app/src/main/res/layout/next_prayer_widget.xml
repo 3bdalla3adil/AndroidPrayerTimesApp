@@ -2,14 +2,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#103C32"
+    android:background="#F7F1E5"
     android:orientation="vertical"
     android:padding="14dp">
     <TextView
         android:id="@+id/widget_hijri_date"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#FFE7A3"
+        android:textColor="#65704F"
         android:textSize="12sp"
         android:maxLines="1" />
     <TextView
@@ -18,13 +18,13 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="7dp"
         android:text="Next prayer"
-        android:textColor="#E6EDE9"
+        android:textColor="#65704F"
         android:textSize="11sp" />
     <TextView
         android:id="@+id/widget_prayer_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#FFFFFF"
+        android:textColor="#28251F"
         android:textSize="18sp"
         android:textStyle="bold"
         android:maxLines="1" />
