@@ -1674,7 +1674,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                       const SizedBox(width: 9),
                       const Expanded(
                         child: Text(
-                          'القرآن الكريم',
+                          LocaleController.isArabic ? 'القرآن الكريم' : 'The Holy Quran',
                           textAlign: TextAlign.right,
                           style: TextStyle(color: Color(0xFFF2E8CF), fontSize: 15, fontWeight: FontWeight.w600),
                         ),
