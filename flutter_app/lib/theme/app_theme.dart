@@ -77,7 +77,7 @@ class AppTheme {
   );
   static const iconTint = CupertinoDynamicColor.withBrightness(
     color: deepEmerald,
-    darkColor: Color(0xFFD8C18A),
+    darkColor: Color(0xFFC8BE9E),
   );
   static const mutedText = CupertinoDynamicColor.withBrightness(
     color: Color(0xFF68756E),
@@ -210,9 +210,9 @@ class AppTheme {
         colorScheme: material.ColorScheme.fromSeed(
           seedColor: emeraldLight,
           brightness: material.Brightness.dark,
-          primary: const Color(0xFF9AD8BC),
+          primary: const Color(0xFFC8BE9E),
           onPrimary: midnightGreen,
-          secondary: const Color(0xFFD8BC78),
+          secondary: const Color(0xFFB99A58),
           onSecondary: midnightGreen,
           surface: darkSurface,
           onSurface: darkText,
@@ -245,7 +245,7 @@ class AppTheme {
           ),
         ),
         iconTheme: const material.IconThemeData(
-          color: Color(0xFFD8C18A),
+          color: Color(0xFFC8BE9E),
           size: 22,
         ),
         appBarTheme: const material.AppBarTheme(
@@ -266,7 +266,7 @@ class AppTheme {
           ),
         ),
         listTileTheme: const material.ListTileThemeData(
-          iconColor: Color(0xFFD8C18A),
+          iconColor: Color(0xFFC8BE9E),
           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
           minLeadingWidth: 28,
         ),
@@ -297,12 +297,12 @@ class AppTheme {
           ),
           focusedBorder: material.OutlineInputBorder(
             borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: Color(0xFFD8C18A), width: 1.5),
+            borderSide: const BorderSide(color: Color(0xFFC8BE9E), width: 1.5),
           ),
         ),
         outlinedButtonTheme: material.OutlinedButtonThemeData(
           style: material.OutlinedButton.styleFrom(
-            foregroundColor: Color(0xFFD8C18A),
+            foregroundColor: Color(0xFFC8BE9E),
             minimumSize: const Size(48, 48),
             side: const BorderSide(color: Color(0x55D8C18A)),
             shape: RoundedRectangleBorder(
@@ -312,7 +312,7 @@ class AppTheme {
         ),
         textButtonTheme: material.TextButtonThemeData(
           style: material.TextButton.styleFrom(
-            foregroundColor: Color(0xFFD8C18A),
+            foregroundColor: Color(0xFFC8BE9E),
             minimumSize: const Size(44, 44),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(radiusControl),
