@@ -74,7 +74,8 @@ abstract final class AppRoutes {
       List<String>.unmodifiable(_screenBuilders.keys);
 
   static Widget screenForRoute(String route, {Object? arguments}) {
-    final screenBuilder = _screenBuilders[route];
+    final canonicalName = canonicalRouteName(route);
+    final screenBuilder = _screenBuilders[canonicalName];
     return screenBuilder == null
         ? _UnknownRouteScreen(route: route)
         : screenBuilder(arguments);
