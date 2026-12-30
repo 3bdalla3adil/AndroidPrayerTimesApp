@@ -143,14 +143,14 @@ cat > android/app/src/main/res/layout/next_prayer_widget.xml <<'XML'
             android:id="@+id/widget_prayer_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFE7A3"
+            android:textColor="#B99A58"
             android:textSize="13sp" />
         <Chronometer
             android:id="@+id/widget_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:textColor="#FFFFFF"
+            android:textColor="#28251F"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
