@@ -170,8 +170,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _refreshSchedules() async {
     try {
       if (_reminders) {
-        await _athan.sync();
-        final count = await NotificationService.pendingCount();
+        // Use the count returned by our scheduler. Querying the Flutter
+        // notification plugin's pending requests on iOS can decode a native
+        // request with a null identifier as int and throw:
+        // "type 'Null' is not a subtype of type 'int'".
+        final count = await _athan.sync();
         if (mounted) setState(() => _scheduled = count);
       }
       // This refresh only changes prayer reminders. The next-prayer widget
