@@ -452,13 +452,15 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ),
         const material.Divider(height: 1),
         for (final prayer in StorageService.prayerNames)
-          material.SwitchListTile(
-            secondary: const Icon(material.Icons.notifications_outlined),
+          material.ListTile(
+            leading: const Icon(material.Icons.notifications_outlined),
             title: Text(_prayerLabel(prayer)),
             subtitle: Text(arabic ? 'اضغط لتعديل الوقت أو فعّل التنبيه' : 'Tap to adjust time; use switch for reminders'),
             onTap: () => _adjustPrayerTime(prayer),
-            value: _enabledPrayers.contains(prayer),
-            onChanged: (value) => _togglePrayer(prayer, value),
+            trailing: material.Switch(
+              value: _enabledPrayers.contains(prayer),
+              onChanged: (value) => _togglePrayer(prayer, value),
+            ),
           ),
         const material.Divider(height: 1),
         material.ListTile(
