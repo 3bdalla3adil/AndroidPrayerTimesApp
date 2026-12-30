@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:salawat_quran/services/storage_service.dart';
 import 'package:salawat_quran/services/app_routes.dart';
 import 'package:salawat_quran/theme/mushaf_theme.dart';
@@ -8,6 +9,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Mushaf theme and prayer screen requirements', () {
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    });
     test('uses the shared parchment, ink, olive and gold palette', () {
       expect(MushafTheme.paper.value, 0xFFF7F1E5);
       expect(MushafTheme.ink.value, 0xFF28251F);
@@ -21,7 +25,6 @@ void main() {
     });
 
     test('prayer reminder master switch and per-prayer choices persist', () async {
-      SharedPreferences.setMockInitialValues({});
       final storage = StorageService();
       await storage.saveAthanRemindersEnabled(true);
       await storage.saveEnabledPrayerNames({'Fajr', 'Isha'});
