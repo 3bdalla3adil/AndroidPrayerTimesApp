@@ -15,7 +15,6 @@ import '../services/storage_service.dart';
 import '../services/locale_controller.dart';
 import '../services/next_prayer_widget_service.dart';
 import '../services/notification_service.dart';
-import '../theme/app_theme.dart';
 import '../theme/mushaf_theme.dart';
 
 class PrayerScreen extends StatefulWidget {
@@ -707,20 +706,14 @@ class _PrayerHighlightCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.emerald, AppTheme.deepEmerald],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(AppTheme.radiusHero),
-        border: Border.all(
-          color: AppTheme.antiqueGold.withValues(alpha: .58),
-        ),
+        color: MushafTheme.paper,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: MushafTheme.border, width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.deepEmerald.withValues(alpha: .14),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+            color: MushafTheme.ink.withValues(alpha: .07),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -729,7 +722,7 @@ class _PrayerHighlightCard extends StatelessWidget {
           Text(
             LocaleController.isArabic ? 'الصلاة القادمة' : 'NEXT PRAYER',
             style: const TextStyle(
-              color: AppTheme.goldHighlight,
+              color: MushafTheme.olive,
               letterSpacing: 1.35,
               fontSize: 11,
               fontWeight: FontWeight.w800,
@@ -740,7 +733,7 @@ class _PrayerHighlightCard extends StatelessWidget {
             prayer.arabicName,
             textDirection: TextDirection.rtl,
             style: const TextStyle(
-              color: AppTheme.warmIvory,
+              color: MushafTheme.ink,
               fontSize: 29,
               height: 1.3,
               fontWeight: FontWeight.w800,
@@ -750,7 +743,7 @@ class _PrayerHighlightCard extends StatelessWidget {
           Text(
             prayer.name,
             style: TextStyle(
-              color: AppTheme.warmIvory.withValues(alpha: .88),
+              color: MushafTheme.ink.withValues(alpha: .72),
               fontSize: 14,
             ),
           ),
@@ -767,7 +760,7 @@ class _PrayerHighlightCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
             decoration: BoxDecoration(
-              color: AppTheme.midnightGreen.withValues(alpha: .35),
+              color: MushafTheme.olive.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(30),
             ),
             child: Text(
