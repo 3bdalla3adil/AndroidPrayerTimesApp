@@ -19,6 +19,7 @@ class NotificationService {
   static const _defaultSoundId = 'classic';
   static const briefPlaybackMode = 'brief';
   static const fullPlaybackMode = 'full';
+  static const salawatNotificationAsset = 'audio/salawat_notification.mp3';
   // Android notification channels are immutable after creation, including their
   // sound. Use a versioned channel namespace so older installs receive fresh
   // sound-enabled channels after upgrading the app.
@@ -376,7 +377,7 @@ class NotificationService {
     await _testAudioPlayer.stop();
     await _testAudioPlayer.setReleaseMode(ReleaseMode.stop);
     await _testAudioPlayer.setVolume(1.0);
-    await _testAudioPlayer.play(AssetSource('audio/salawat_notification.mp3'));
+    await _testAudioPlayer.play(AssetSource(salawatNotificationAsset));
   }
 
   static Future<void> scheduleTestAthan({
