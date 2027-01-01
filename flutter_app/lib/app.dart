@@ -268,75 +268,84 @@ class SalawatQuranApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale>(
-      valueListenable: LocaleController.locale,
-      builder: (context, locale, _) {
-        final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
-        if (isIOS) {
-          return CupertinoApp(
-            title: locale.languageCode == 'ar' ? 'صلوات' : 'Salawat',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.data,
-            builder: (context, child) => RootShell(
-              child: IconTheme(
-                data: IconThemeData(
-                  color: AppTheme.iconTint.resolveFrom(context),
-                  size: 22,
-                ),
-                child: child ?? const SizedBox.shrink(),
-              ),
-            ),
-            locale: locale,
-            localizationsDelegates: const [
-              GlobalCupertinoLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            navigatorKey: AppRoutes.navigatorKey,
-            initialRoute: AppRoutes.home,
-            onGenerateRoute: AppRoutes.onGenerateRoute,
-          );
-        }
+    return ValueListenableBuilder<material.ThemeMode>(
+      valueListenable: ThemeController.mode,
+      builder: (context, themeMode, _) {
+        return ValueListenableBuilder<Locale>(
+          valueListenable: LocaleController.locale,
+          builder: (context, locale, _) {
+            final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
+            final systemBrightness =
+                WidgetsBinding.instance.platformDispatcher.platformBrightness;
+            final brightness = ThemeController.resolveBrightness(systemBrightness);
 
-        return material.MaterialApp(
-          title: locale.languageCode == 'ar' ? 'صلوات' : 'Salawat',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.materialData,
-          darkTheme: AppTheme.materialDarkData,
-          themeMode: material.ThemeMode.system,
-          // Bridge Material brightness and the shared Salawat palette for the few
-          // Cupertino primitives used only for platform-neutral decoration.
-          builder: (context, child) {
-            final isDark =
-                material.Theme.of(context).brightness == material.Brightness.dark;
-            return RootShell(
-              child: CupertinoTheme(
-                data: AppTheme.data.copyWith(
-                  brightness: isDark ? Brightness.dark : Brightness.light,
-                ),
-                child: IconTheme(
-                  data: IconThemeData(
-                    color: isDark
-                        ? const Color(0xFFD8C18A)
-                        : AppTheme.deepEmerald,
-                    size: 22,
+            if (isIOS) {
+              return CupertinoApp(
+                title: locale.languageCode == 'ar' ? 'صلوات' : 'Salawat',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.data.copyWith(brightness: brightness),
+                builder: (context, child) => RootShell(
+                  child: IconTheme(
+                    data: IconThemeData(
+                      color: brightness == Brightness.dark
+                          ? AppTheme.goldHighlight
+                          : AppTheme.deepEmerald,
+                      size: 22,
+                    ),
+                    child: child ?? const SizedBox.shrink(),
                   ),
-                  child: child ?? const SizedBox.shrink(),
                 ),
-              ),
+                locale: locale,
+                localizationsDelegates: const [
+                  GlobalCupertinoLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                ],
+                supportedLocales: const [Locale('ar'), Locale('en')],
+                navigatorKey: AppRoutes.navigatorKey,
+                initialRoute: AppRoutes.home,
+                onGenerateRoute: AppRoutes.onGenerateRoute,
+              );
+            }
+
+            return material.MaterialApp(
+              title: locale.languageCode == 'ar' ? 'صلوات' : 'Salawat',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.materialData,
+              darkTheme: AppTheme.materialDarkData,
+              themeMode: themeMode,
+              builder: (context, child) {
+                final isDark =
+                    material.Theme.of(context).brightness == material.Brightness.dark;
+                return RootShell(
+                  child: CupertinoTheme(
+                    data: AppTheme.data.copyWith(
+                      brightness: isDark ? Brightness.dark : Brightness.light,
+                    ),
+                    child: IconTheme(
+                      data: IconThemeData(
+                        color: isDark
+                            ? AppTheme.goldHighlight
+                            : AppTheme.deepEmerald,
+                        size: 22,
+                      ),
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                );
+              },
+              locale: locale,
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('ar'), Locale('en')],
+              navigatorKey: AppRoutes.navigatorKey,
+              initialRoute: AppRoutes.home,
+              onGenerateRoute: AppRoutes.onGenerateRoute,
             );
           },
-          locale: locale,
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [Locale('ar'), Locale('en')],
-          navigatorKey: AppRoutes.navigatorKey,
-          initialRoute: AppRoutes.home,
-          onGenerateRoute: AppRoutes.onGenerateRoute,
         );
       },
     );
