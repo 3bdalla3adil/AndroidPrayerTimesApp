@@ -14,7 +14,7 @@ import android.net.Uri
 
 internal object SalawatReminderScheduler {
     private const val PREFS = "salawat_reminder"
-    private const val CHANNEL_ID = "salawat_reminder_v3"
+    private const val CHANNEL_ID = "salawat_reminder_v4"
     private const val REQUEST_CODE = 7419
     private const val NOTIFICATION_ID = 7419
 
