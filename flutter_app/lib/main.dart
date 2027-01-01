@@ -11,6 +11,7 @@ import 'services/salawat_reminder_service.dart';
 import 'services/prayer_service.dart';
 import 'services/next_prayer_widget_service.dart';
 import 'services/storage_service.dart';
+import 'services/theme_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,7 @@ Future<void> main() async {
 
 Future<void> _initializePlatformServices() async {
   await _runStartupTask('load locale', LocaleController.load);
+  await _runStartupTask('load theme preference', ThemeController.load);
   await _runStartupTask('initialize prayer timezone', PrayerService.initialize);
   await _runStartupTask(
     'initialize notifications',
