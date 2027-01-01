@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 AUDIO_DIR="$ROOT/assets/audio"
 OUTPUT_DIR="$ROOT/ios/Runner"
-SOUNDS=(azan_classic azan_traditional)
+SOUNDS=(azan_classic azan_traditional azan_calm)
 SALAWAT_INPUT="$AUDIO_DIR/salawat_notification.mp3"
 SALAWAT_OUTPUT="$OUTPUT_DIR/salawat_notification.caf"
 
