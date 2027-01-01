@@ -367,7 +367,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                     textDirection: TextDirection.rtl,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       height: 1.8,
                       color: CupertinoColors.label.resolveFrom(context),
