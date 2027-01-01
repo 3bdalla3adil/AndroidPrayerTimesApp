@@ -396,6 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final arabic = LocaleController.isArabic;
     final grouped = AppTheme.cardBackground;
     final accent = CupertinoTheme.of(context).primaryColor;
+    final nextPrayer = _nextAt(_now);
 
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
@@ -514,46 +515,40 @@ class _HomeScreenState extends State<HomeScreen> {
                     _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
                   ],
                   const SizedBox(height: 18),
-                  ValueListenableBuilder<DateTime>(
-                    valueListenable: _clock,
-                    builder: (context, now, _) {
-                      final next = _nextAt(now);
-                      return CupertinoListSection.insetGrouped(
-                        header: Text(arabic ? 'مواقيت الصلاة اليوم' : 'TODAY’S PRAYER TIMES'),
-                        backgroundColor: AppTheme.groupedBackground,
-                        children: [
-                          if (_prayers.isEmpty)
-                            CupertinoListTile(
-                              leading: Icon(CupertinoIcons.time, color: accent),
-                              title: Text(arabic ? 'مواقيت الصلاة غير متاحة' : 'Prayer times unavailable'),
-                              subtitle: Text(arabic ? 'حدّث موقعك لحساب المواقيت' : 'Refresh your location to calculate prayer times'),
-                            )
-                          else
-                            for (final prayer in _prayers)
-                              CupertinoListTile(
-                                leading: Icon(
-                                  CupertinoIcons.clock,
-                                  color: next != null && next.name == prayer.name ? accent : CupertinoColors.secondaryLabel.resolveFrom(context),
-                                ),
-                                title: Text(
-                                  arabic ? prayer.arabicName : prayer.name,
-                                  style: TextStyle(
-                                    fontWeight: next != null && next.name == prayer.name ? FontWeight.w700 : FontWeight.w500,
-                                    color: next != null && next.name == prayer.name ? accent : null,
-                                  ),
-                                ),
-                                subtitle: Text(arabic ? prayer.name : prayer.arabicName),
-                                trailing: Text(
-                                  DateFormat('h:mm a').format(prayer.time),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: next != null && next.name == prayer.name ? accent : null,
-                                  ),
-                                ),
+                  CupertinoListSection.insetGrouped(
+                    header: Text(arabic ? 'مواقيت الصلاة اليوم' : 'TODAY’S PRAYER TIMES'),
+                    backgroundColor: AppTheme.groupedBackground,
+                    children: [
+                      if (_prayers.isEmpty)
+                        CupertinoListTile(
+                          leading: Icon(CupertinoIcons.time, color: accent),
+                          title: Text(arabic ? 'مواقيت الصلاة غير متاحة' : 'Prayer times unavailable'),
+                          subtitle: Text(arabic ? 'حدّث موقعك لحساب المواقيت' : 'Refresh your location to calculate prayer times'),
+                        )
+                      else
+                        for (final prayer in _prayers)
+                          CupertinoListTile(
+                            leading: Icon(
+                              CupertinoIcons.clock,
+                              color: nextPrayer != null && nextPrayer.name == prayer.name ? accent : CupertinoColors.secondaryLabel.resolveFrom(context),
+                            ),
+                            title: Text(
+                              arabic ? prayer.arabicName : prayer.name,
+                              style: TextStyle(
+                                fontWeight: nextPrayer != null && nextPrayer.name == prayer.name ? FontWeight.w700 : FontWeight.w500,
+                                color: nextPrayer != null && nextPrayer.name == prayer.name ? accent : null,
                               ),
-                        ],
-                      );
-                    },
+                            ),
+                            subtitle: Text(arabic ? prayer.name : prayer.arabicName),
+                            trailing: Text(
+                              DateFormat('h:mm a').format(prayer.time),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: nextPrayer != null && nextPrayer.name == prayer.name ? accent : null,
+                              ),
+                            ),
+                          ),
+                    ],
                   ),
                   const SizedBox(height: 24),
                   _HomeSectionLabel(arabic ? 'العبادة والقرآن' : 'Worship & Quran'),
