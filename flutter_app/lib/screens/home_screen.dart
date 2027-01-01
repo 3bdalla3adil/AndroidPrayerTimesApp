@@ -15,6 +15,8 @@ import '../services/storage_service.dart';
 import '../services/app_routes.dart';
 import '../theme/app_theme.dart';
 import '../core/widgets/next_prayer_card.dart';
+import '../core/widgets/islamic_app_bar.dart';
+import '../core/widgets/section_header.dart';
 import '../services/locale_controller.dart';
 import '../services/daily_wird_service.dart';
 
@@ -223,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return AdaptivePageScaffold(
-      navigationBar: material.AppBar(
+      navigationBar: IslamicAppBar(
         title: const Text('Salawat'),
         actions: [
           material.IconButton(
@@ -275,9 +277,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
               ],
               const SizedBox(height: 24),
-              Text(arabic ? 'استكشف التطبيق' : 'Explore',
-                style: material.Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 12),
+              SectionHeader(title: arabic ? 'استكشف التطبيق' : 'Explore'),
+              const SizedBox(height: 4),
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
@@ -306,9 +307,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 24),
-              Text(arabic ? 'مواقيت الصلاة' : 'Prayer schedule',
-                style: material.Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
+              SectionHeader(title: arabic ? 'مواقيت الصلاة' : 'Prayer schedule'),
+              const SizedBox(height: 4),
               material.Card(
                 child: Column(
                   children: [
