@@ -17,7 +17,7 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
   fi
 fi
 
-download_cc0_recording() {
+download_recording() {
   local name="$1"
   local url="$2"
   local out="$AUDIO_DIR/$name"
@@ -33,15 +33,17 @@ download_cc0_recording() {
   rm -f "$source"
 }
 
-# These are separate CC0 recordings, not duplicated files with regional labels.
-download_cc0_recording "azan_classic.mp3" \
+# These are distinct recordings, not duplicated files with regional labels.
+download_recording "azan_classic.mp3" \
   "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg"
-download_cc0_recording "azan_traditional.mp3" \
+download_recording "azan_traditional.mp3" \
   "https://upload.wikimedia.org/wikipedia/commons/a/a9/Muslim_calling_to_prayer.ogg"
+download_recording "azan_calm.mp3" \\
+  "https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg"
 
 # Create compact 28-second variants for notification sounds. Full recordings
 # remain available for Android alarm channels and in-app playback; iOS system alerts use short clips.
-for name in azan_classic azan_traditional; do
+for name in azan_classic azan_traditional azan_calm; do
   input="$AUDIO_DIR/$name.mp3"
   brief="$AUDIO_DIR/${name}_brief.mp3"
   test -s "$input"
@@ -62,7 +64,7 @@ for name in azan_classic azan_traditional; do
   }
 done
 
-echo "Prepared two distinct full Athan recordings and two short notification clips."
+echo "Prepared three distinct full Athan recordings and three short notification clips."
 
 # User-provided Salawat reminder recording. Keep the full source recording for
 # traceability/in-app reuse and create a sub-30-second notification clip.
