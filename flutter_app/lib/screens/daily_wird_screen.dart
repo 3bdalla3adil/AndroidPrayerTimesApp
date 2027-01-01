@@ -143,7 +143,10 @@ class _DailyWirdScreenState extends State<DailyWirdScreen> {
                     child: LinearProgressIndicator(
                       minHeight: 10,
                       value: plan.completed ? 1 : plan.fraction,
-                      backgroundColor: CupertinoColors.systemGrey5,
+                      backgroundColor: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .22),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        CupertinoDynamicColor.resolve(AppTheme.iconTint, context),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),

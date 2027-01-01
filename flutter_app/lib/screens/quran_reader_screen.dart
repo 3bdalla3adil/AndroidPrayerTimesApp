@@ -1458,6 +1458,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       backgroundColor: background,
       navigationBar: _readerChromeVisible ? CupertinoNavigationBar(
         key: const ValueKey('quran-reader-app-bar'),
+        backgroundColor: CupertinoColors.systemBackground.resolveFrom(context),
+        border: Border(
+          bottom: BorderSide(
+            color: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .45),
+            width: .5,
+          ),
+        ),
         middle: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
