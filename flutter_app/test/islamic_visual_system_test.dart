@@ -18,7 +18,7 @@ void main() {
       expect(AppTheme.radiusCard, 20);
       expect(AppTheme.radiusControl, 16);
       expect(AppTheme.data.primaryColor, AppTheme.emerald);
-      expect(AppTheme.materialDarkData.colorScheme.surface, AppTheme.darkSurface);
+      expect(AppTheme.materialDarkData.colorScheme.surface, AppTheme.darkCard);
       expect(AppTheme.materialData.filledButtonTheme.style, isNotNull);
       expect(AppTheme.materialData.inputDecorationTheme.filled, isTrue);
     });
