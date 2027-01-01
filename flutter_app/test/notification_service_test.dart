@@ -7,6 +7,7 @@ void main() {
       for (final prayer in ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
         expect(NotificationService.soundForPrayer(prayer, 'classic'), 'classic');
         expect(NotificationService.soundForPrayer(prayer, 'traditional'), 'traditional');
+        expect(NotificationService.soundForPrayer(prayer, 'calm'), 'calm');
       }
     });
 
@@ -16,8 +17,14 @@ void main() {
       expect(NotificationService.soundResources.values.toSet(), {
         'azan_classic',
         'azan_traditional',
+        'azan_calm',
       });
-      expect(NotificationService.soundResources.values.toSet().length, 2);
+      expect(NotificationService.soundResources.values.toSet().length, 3);
+    });
+
+    test('uses the generated Salawat notification clip for in-app preview', () {
+      expect(NotificationService.salawatNotificationAsset,
+          'audio/salawat_notification.mp3');
     });
 
     test('supports brief and full playback modes', () {
