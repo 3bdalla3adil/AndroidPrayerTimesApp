@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s assets/audio/salawat_notification.mp3
-          for sound in azan_classic azan_traditional; do
+          for sound in azan_classic azan_traditional azan_calm; do
             test -s "assets/audio/$sound.mp3"
             test -s "assets/audio/${sound}_brief.mp3"
             file "assets/audio/$sound.mp3"
@@ -107,7 +107,7 @@ jobs:
             APK="$APK_DIR/app-$abi-release.apk"
             test -s "$APK"
             unzip -l "$APK" | grep -q "salawat_notification.mp3"
-            for sound in azan_classic azan_traditional; do
+            for sound in azan_classic azan_traditional azan_calm; do
               unzip -l "$APK" | grep -Eq "assets/flutter_assets/assets/audio/$sound\\.mp3|res/raw/$sound\\.mp3"
               unzip -l "$APK" | grep -Eq "assets/flutter_assets/assets/audio/${sound}_brief\\.mp3|res/raw/${sound}_brief\\.mp3"
             done
@@ -156,6 +156,8 @@ jobs:
             flutter_app/assets/audio/azan_classic_brief.mp3
             flutter_app/assets/audio/azan_traditional.mp3
             flutter_app/assets/audio/azan_traditional_brief.mp3
+            flutter_app/assets/audio/azan_calm.mp3
+            flutter_app/assets/audio/azan_calm_brief.mp3
             flutter_app/assets/audio/salawat_notification.mp3
           if-no-files-found: error
           retention-days: 1
