@@ -37,6 +37,7 @@ class StorageService {
   static const _nextPrayerWidgetEnabled = 'next_prayer_widget_enabled';
   static const _salawatRemindersEnabled = 'salawat_reminders_enabled';
   static const _salawatReminderIntervalMinutes = 'salawat_reminder_interval_minutes';
+  static const _themeMode = 'app_theme_mode';
 
   static const _memorizedAyahs = 'quran_memorized_ayahs';
   static const _reviewAyahs = 'quran_memorization_review_ayahs';
@@ -177,6 +178,14 @@ class StorageService {
   Future<void> saveSalawatRemindersEnabled(bool enabled) => prefs.setBool(_salawatRemindersEnabled, enabled);
   Future<int> loadSalawatReminderIntervalMinutes() async => (await prefs.getInt(_salawatReminderIntervalMinutes) ?? 60).clamp(60, 1440);
   Future<void> saveSalawatReminderIntervalMinutes(int minutes) => prefs.setInt(_salawatReminderIntervalMinutes, minutes.clamp(60, 1440));
+
+  Future<String> loadThemeMode() async {
+    final value = await prefs.getString(_themeMode);
+    return value == 'light' || value == 'dark' ? value! : 'system';
+  }
+
+  Future<void> saveThemeMode(String mode) =>
+      prefs.setString(_themeMode, mode == 'light' || mode == 'dark' ? mode : 'system');
 
   Future<bool> loadNextPrayerWidgetEnabled() async =>
       await prefs.getBool(_nextPrayerWidgetEnabled) ?? false;
