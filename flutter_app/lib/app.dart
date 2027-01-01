@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/app_routes.dart';
 import 'services/locale_controller.dart';
 import 'services/notification_service.dart';
+import 'services/theme_controller.dart';
 import 'theme/app_theme.dart';
 
 class RootShell extends StatefulWidget {
@@ -283,7 +284,7 @@ class SalawatQuranApp extends StatelessWidget {
               return CupertinoApp(
                 title: locale.languageCode == 'ar' ? 'صلوات' : 'Salawat',
                 debugShowCheckedModeBanner: false,
-                theme: AppTheme.data.copyWith(brightness: brightness),
+                theme: AppTheme.dataFor(brightness),
                 builder: (context, child) => RootShell(
                   child: IconTheme(
                     data: IconThemeData(
@@ -319,8 +320,8 @@ class SalawatQuranApp extends StatelessWidget {
                     material.Theme.of(context).brightness == material.Brightness.dark;
                 return RootShell(
                   child: CupertinoTheme(
-                    data: AppTheme.data.copyWith(
-                      brightness: isDark ? Brightness.dark : Brightness.light,
+                    data: AppTheme.dataFor(
+                      isDark ? Brightness.dark : Brightness.light,
                     ),
                     child: IconTheme(
                       data: IconThemeData(
