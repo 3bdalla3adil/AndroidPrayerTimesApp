@@ -382,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final arabic = LocaleController.isArabic;
     final grouped = AppTheme.cardBackground;
-    final accent = CupertinoColors.activeGreen;
+    final accent = CupertinoTheme.of(context).primaryColor;
 
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
@@ -512,14 +512,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: _continueQuran,
                       ),
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.circle_grid_3x3, color: CupertinoColors.activeGreen),
+                        leading: Icon(CupertinoIcons.circle_grid_3x3, color: accent),
                         title: Text(arabic ? 'التسبيح' : 'Tasbih'),
                         subtitle: Text(arabic ? 'الذكر اليومي' : 'Daily dhikr'),
                         trailing: const CupertinoListTileChevron(),
                         onTap: () => Navigator.of(context).pushNamed(AppRoutes.tasbih),
                       ),
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.heart, color: CupertinoColors.activeGreen),
+                        leading: Icon(CupertinoIcons.heart, color: accent),
                         title: Text(arabic ? 'الأذكار والأدعية' : 'Duas & Adhkar'),
                         subtitle: Text(arabic ? 'أذكار يومية' : 'Daily remembrance'),
                         trailing: const CupertinoListTileChevron(),
@@ -533,19 +533,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundColor: CupertinoColors.systemGroupedBackground,
                     children: [
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.time, color: CupertinoColors.activeGreen),
+                        leading: Icon(CupertinoIcons.time, color: accent),
                         title: Text(arabic ? 'مواقيت الصلاة' : 'Prayer times'),
                         trailing: const CupertinoListTileChevron(),
                         onTap: () => Navigator.of(context).pushNamed(AppRoutes.prayer),
                       ),
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.location_north, color: CupertinoColors.activeGreen),
+                        leading: Icon(CupertinoIcons.location_north, color: accent),
                         title: Text(arabic ? 'اتجاه القبلة' : 'Qibla'),
                         trailing: const CupertinoListTileChevron(),
                         onTap: () => Navigator.of(context).pushNamed(AppRoutes.qibla),
                       ),
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.calendar, color: CupertinoColors.activeGreen),
+                        leading: Icon(CupertinoIcons.calendar, color: accent),
                         title: Text(arabic ? 'التقويم الهجري' : 'Hijri calendar'),
                         trailing: const CupertinoListTileChevron(),
                         onTap: () => Navigator.of(context).pushNamed(AppRoutes.calendar),
@@ -557,7 +557,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundColor: CupertinoColors.systemGroupedBackground,
                     children: [
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.moon_stars, color: CupertinoColors.activeGreen),
+                        leading: Icon(CupertinoIcons.moon_stars, color: accent),
                         title: Text(arabic ? 'تذكير التهجّد' : 'Tahajjud reminder'),
                         subtitle: Text(arabic ? 'بداية الثلث الأخير من الليل' : 'Start of the last third of the night'),
                         trailing: _tahajjudLoading
