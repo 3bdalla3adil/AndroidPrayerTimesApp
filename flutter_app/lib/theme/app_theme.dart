@@ -222,18 +222,18 @@ class AppTheme {
           primaryColor: brightness == Brightness.dark
               ? AppColors.goldMuted
               : AppColors.emerald,
-          textStyle: TextStyle(
+          textStyle: const TextStyle(
             fontSize: 16,
             color: CupertinoColors.label,
             height: 1.5,
           ),
-          navTitleTextStyle: TextStyle(
+          navTitleTextStyle: const TextStyle(
             inherit: false,
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: CupertinoColors.label,
           ),
-          navLargeTitleTextStyle: TextStyle(
+          navLargeTitleTextStyle: const TextStyle(
             inherit: false,
             fontSize: 32,
             fontWeight: FontWeight.w700,
@@ -247,7 +247,7 @@ class AppTheme {
                 ? AppColors.goldMuted
                 : AppColors.emerald,
           ),
-          tabLabelTextStyle: TextStyle(
+          tabLabelTextStyle: const TextStyle(
             inherit: false,
             fontSize: 10,
             fontWeight: FontWeight.w600,
