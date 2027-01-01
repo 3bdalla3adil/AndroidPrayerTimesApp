@@ -505,7 +505,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     backgroundColor: AppTheme.groupedBackground,
                     children: [
                       CupertinoListTile(
-                        leading: const Icon(CupertinoIcons.book, color: accent),
+                        leading: Icon(CupertinoIcons.book, color: accent),
                         title: Text(arabic ? 'القرآن الكريم' : 'Quran'),
                         subtitle: Text(arabic ? 'متابعة القراءة' : 'Continue reading'),
                         trailing: const CupertinoListTileChevron(),
