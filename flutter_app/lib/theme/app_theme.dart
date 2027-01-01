@@ -219,7 +219,9 @@ class AppTheme {
         scaffoldBackgroundColor: groupedBackground,
         barBackgroundColor: barBackground,
         textTheme: CupertinoTextThemeData(
-          primaryColor: AppColors.emerald,
+          primaryColor: brightness == Brightness.dark
+              ? AppColors.goldMuted
+              : AppColors.emerald,
           textStyle: TextStyle(
             fontSize: 16,
             color: CupertinoColors.label,
@@ -241,7 +243,9 @@ class AppTheme {
             inherit: false,
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: AppColors.emerald,
+            color: brightness == Brightness.dark
+                ? AppColors.goldMuted
+                : AppColors.emerald,
           ),
           tabLabelTextStyle: TextStyle(
             inherit: false,
