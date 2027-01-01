@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:salawat_quran/core/theme/app_colors.dart';
 import 'package:salawat_quran/services/theme_controller.dart';
 import 'package:salawat_quran/theme/app_theme.dart';
+import 'package:salawat_quran/core/widgets/next_prayer_card.dart';
 
 double _contrast(Color foreground, Color background) {
   final values = [foreground.computeLuminance(), background.computeLuminance()]
@@ -46,6 +47,30 @@ void main() {
     expect(AppTheme.materialDarkData.brightness, Brightness.dark);
     expect(AppTheme.materialData.useMaterial3, isTrue);
     expect(AppTheme.materialDarkData.useMaterial3, isTrue);
+  });
+
+  testWidgets('next prayer hero stays readable on a narrow phone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(12),
+            child: NextPrayerCard(
+              eyebrow: 'NEXT PRAYER',
+              title: 'المغرب',
+              subtitle: 'Maghrib',
+              time: '6:45 PM',
+              remaining: '00:42:18 remaining',
+            ),
+          ),
+        ),
+      ),
+    ));
+    expect(find.text('المغرب'), findsOneWidget);
+    expect(find.byKey(const ValueKey('next-prayer-card')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.binding.setSurfaceSize(null);
   });
 
   test('manual theme preference resolves against system brightness', () {
