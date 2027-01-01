@@ -179,10 +179,11 @@ class StorageService {
   Future<int> loadSalawatReminderIntervalMinutes() async => (await prefs.getInt(_salawatReminderIntervalMinutes) ?? 60).clamp(60, 1440);
   Future<void> saveSalawatReminderIntervalMinutes(int minutes) => prefs.setInt(_salawatReminderIntervalMinutes, minutes.clamp(60, 1440));
 
-  Future<String> loadThemeMode() async {
-    final value = await prefs.getString(_themeMode);
-    return value == 'light' || value == 'dark' ? value! : 'system';
-  }
+  Future<String> loadThemeMode() async => switch (await prefs.getString(_themeMode)) {
+        'light' => 'light',
+        'dark' => 'dark',
+        _ => 'system',
+      };
 
   Future<void> saveThemeMode(String mode) =>
       prefs.setString(_themeMode, mode == 'light' || mode == 'dark' ? mode : 'system');
