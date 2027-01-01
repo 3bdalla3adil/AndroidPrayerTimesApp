@@ -22,7 +22,7 @@ class NotificationService {
   // Android notification channels are immutable after creation, including their
   // sound. Use a versioned channel namespace so older installs receive fresh
   // sound-enabled channels after upgrading the app.
-  static const _channelVersion = 'v5';
+  static const _channelVersion = 'v6';
   static const int prayerIdBase = 1000;
   static const int prePrayerIdBase = 2000;
   static const int maxScheduledPrayerIds = 120;
@@ -36,11 +36,13 @@ class NotificationService {
   static const soundLabels = <String, String>{
     'classic': 'Athan — Classic (CC0)',
     'traditional': 'Athan — Traditional (CC0)',
+    'calm': 'Athan — Calm (CC BY-SA 4.0)',
   };
 
   static const soundResources = <String, String>{
     'classic': 'azan_classic',
     'traditional': 'azan_traditional',
+    'calm': 'azan_calm',
   };
 
   static const playbackModeLabels = <String, String>{
@@ -374,7 +376,7 @@ class NotificationService {
     await _testAudioPlayer.stop();
     await _testAudioPlayer.setReleaseMode(ReleaseMode.stop);
     await _testAudioPlayer.setVolume(1.0);
-    await _testAudioPlayer.play(AssetSource('audio/salawat.mp3'));
+    await _testAudioPlayer.play(AssetSource('audio/salawat_notification.mp3'));
   }
 
   static Future<void> scheduleTestAthan({
