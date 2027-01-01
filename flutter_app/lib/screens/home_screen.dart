@@ -855,17 +855,17 @@ class _DailyWirdCard extends StatelessWidget {
               : '${percent}%  •  ${plan.completedAyahs}/${plan.totalAyahs} ${arabic ? 'آية' : 'ayahs'}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppTheme.antiqueGold, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AppTheme.warmIvory, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 12),
         ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: plan.fraction.clamp(0.0, 1.0), minHeight: 8, backgroundColor: CupertinoColors.white.withValues(alpha: .18), valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.antiqueGold))),
         const SizedBox(height: 9),
-        Text('$unit ${plan.amount}  •  ${plan.start.surah}:${plan.start.ayah} – ${plan.end.surah}:${plan.end.ayah}', style: const TextStyle(color: CupertinoColors.white, fontSize: 12)),
+        Text('$unit ${plan.amount}  •  ${plan.start.surah}:${plan.start.ayah} – ${plan.end.surah}:${plan.end.ayah}', style: const TextStyle(color: AppTheme.warmIvory, fontSize: 12)),
         const SizedBox(height: 5),
         Text(!plan.hasProgress
           ? (arabic ? 'اضغط على كل آية تقرؤها لاحتساب تقدمك' : 'Tap each ayah you read to track your progress')
           : (arabic ? 'آخر موضع محفوظ: ${quran.getSurahNameArabic(plan.progress.surah)} • ${plan.progress.surah}:${plan.progress.ayah}' : 'Saved at ${quran.getSurahName(plan.progress.surah)} ${plan.progress.surah}:${plan.progress.ayah}'),
-          style: TextStyle(color: CupertinoColors.white.withValues(alpha: .8), fontSize: 12)),
+          style: const TextStyle(color: AppTheme.warmMuted, fontSize: 12)),
         if (!plan.completed && plan.fraction >= 1) ...[
           const SizedBox(height: 8),
           Align(alignment: AlignmentDirectional.centerEnd, child: AdaptiveButton(
