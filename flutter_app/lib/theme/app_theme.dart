@@ -206,9 +206,16 @@ class AppTheme {
         borderSide: BorderSide(color: color, width: width),
       );
 
-  static CupertinoThemeData get data => const CupertinoThemeData(
-        primaryColor: AppColors.emerald,
-        primaryContrastingColor: AppColors.onEmerald,
+  static CupertinoThemeData get data => dataFor(Brightness.light);
+
+  static CupertinoThemeData dataFor(Brightness brightness) => CupertinoThemeData(
+        brightness: brightness,
+        primaryColor: brightness == Brightness.dark
+            ? AppColors.goldMuted
+            : AppColors.emerald,
+        primaryContrastingColor: brightness == Brightness.dark
+            ? AppColors.darkBackground
+            : AppColors.onEmerald,
         scaffoldBackgroundColor: groupedBackground,
         barBackgroundColor: barBackground,
         textTheme: CupertinoTextThemeData(
