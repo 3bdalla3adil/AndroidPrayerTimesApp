@@ -60,7 +60,7 @@ class AdaptivePageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final pageBackground = backgroundColor ??
         (isDark ? AppTheme.midnightGreen : const Color(0xFFF5F2E9));
     final pageContent = IslamicPageBackground(child: child);
