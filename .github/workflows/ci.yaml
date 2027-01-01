@@ -99,7 +99,7 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release --split-per-abi
 
-      - name: Verify both Athan voices are packaged in APK
+      - name: Verify all Athan voices and Salawat sound are packaged in APK
         run: |
           set -euo pipefail
           APK_DIR="build/app/outputs/flutter-apk"
