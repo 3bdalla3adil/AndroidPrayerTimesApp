@@ -53,6 +53,8 @@ flutter:
     - assets/audio/azan_traditional.mp3
     - assets/audio/azan_classic_brief.mp3
     - assets/audio/azan_traditional_brief.mp3
+    - assets/audio/azan_calm.mp3
+    - assets/audio/azan_calm_brief.mp3
     - assets/audio/salawat_notification.mp3
     - assets/splash_screen.png
 
