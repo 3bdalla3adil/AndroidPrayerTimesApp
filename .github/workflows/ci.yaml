@@ -304,7 +304,7 @@ jobs:
             test -s "$APP_PATH/$sound.caf"
           done
           test -s "$APP_PATH/salawat_notification.caf"
-          for sound in azan_classic azan_traditional; do
+          for sound in azan_classic azan_traditional azan_calm; do
             test -s "$APP_PATH/${sound}_brief.caf"
             full_asset="$(find "$APP_PATH" -path "*/flutter_assets/assets/audio/$sound.mp3" -print -quit)"
             brief_asset="$(find "$APP_PATH" -path "*/flutter_assets/assets/audio/${sound}_brief.mp3" -print -quit)"
