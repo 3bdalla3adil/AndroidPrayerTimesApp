@@ -6,6 +6,7 @@ import 'package:flutter/material.dart' show LinearProgressIndicator;
 import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:hijri_core/hijri_core.dart';
 import 'package:quran/quran.dart' as quran;
 import '../models/prayer_entry.dart';
 import '../services/athan_reminder_service.dart';
@@ -19,6 +20,17 @@ import '../core/widgets/islamic_app_bar.dart';
 import '../core/widgets/section_header.dart';
 import '../services/locale_controller.dart';
 import '../services/daily_wird_service.dart';
+
+
+String _hijriDateLabel(DateTime date, bool arabic) {
+  final value = toHijri(DateTime.utc(date.year, date.month, date.day));
+  if (value == null) return '';
+  if (!arabic) return '${value.hd} / ${value.hm} / ${value.hy} AH';
+  const western = '0123456789';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  String digits(int number) => number.toString().split('').map((digit) => eastern[western.indexOf(digit)]).join();
+  return '${digits(value.hd)} / ${digits(value.hm)} / ${digits(value.hy)} هـ';
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -251,6 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _PremiumWelcomeBanner(
                 date: DateFormat('EEEE, d MMMM y').format(_now),
+                hijriDate: _hijriDateLabel(_now, arabic),
                 location: _location,
                 arabic: arabic,
               ),
@@ -415,6 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 delegate: SliverChildListDelegate([
                   _PremiumWelcomeBanner(
                     date: DateFormat('EEEE, d MMMM y').format(_now),
+                    hijriDate: _hijriDateLabel(_now, arabic),
                     location: _location,
                     arabic: arabic,
                   ),
@@ -499,6 +513,48 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 14),
                     _DailyWirdCard(plan: _wirdPlan!, onConfirm: _confirmWirdCompletion),
                   ],
+                  const SizedBox(height: 18),
+                  ValueListenableBuilder<DateTime>(
+                    valueListenable: _clock,
+                    builder: (context, now, _) {
+                      final next = _nextAt(now);
+                      return CupertinoListSection.insetGrouped(
+                        header: Text(arabic ? 'مواقيت الصلاة اليوم' : 'TODAY’S PRAYER TIMES'),
+                        backgroundColor: AppTheme.groupedBackground,
+                        children: [
+                          if (_prayers.isEmpty)
+                            CupertinoListTile(
+                              leading: Icon(CupertinoIcons.time, color: accent),
+                              title: Text(arabic ? 'مواقيت الصلاة غير متاحة' : 'Prayer times unavailable'),
+                              subtitle: Text(arabic ? 'حدّث موقعك لحساب المواقيت' : 'Refresh your location to calculate prayer times'),
+                            )
+                          else
+                            for (final prayer in _prayers)
+                              CupertinoListTile(
+                                leading: Icon(
+                                  CupertinoIcons.clock,
+                                  color: next != null && next.name == prayer.name ? accent : CupertinoColors.secondaryLabel.resolveFrom(context),
+                                ),
+                                title: Text(
+                                  arabic ? prayer.arabicName : prayer.name,
+                                  style: TextStyle(
+                                    fontWeight: next != null && next.name == prayer.name ? FontWeight.w700 : FontWeight.w500,
+                                    color: next != null && next.name == prayer.name ? accent : null,
+                                  ),
+                                ),
+                                subtitle: Text(arabic ? prayer.name : prayer.arabicName),
+                                trailing: Text(
+                                  DateFormat('h:mm a').format(prayer.time),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: next != null && next.name == prayer.name ? accent : null,
+                                  ),
+                                ),
+                              ),
+                        ],
+                      );
+                    },
+                  ),
                   const SizedBox(height: 24),
                   _HomeSectionLabel(arabic ? 'العبادة والقرآن' : 'Worship & Quran'),
                   CupertinoListSection.insetGrouped(
@@ -800,11 +856,13 @@ class _DailyWirdCard extends StatelessWidget {
 class _PremiumWelcomeBanner extends StatelessWidget {
   const _PremiumWelcomeBanner({
     required this.date,
+    required this.hijriDate,
     required this.location,
     required this.arabic,
   });
 
   final String date;
+  final String hijriDate;
   final String location;
   final bool arabic;
 
@@ -861,6 +919,18 @@ class _PremiumWelcomeBanner extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
+              if (hijriDate.isNotEmpty) ...[
+                const SizedBox(height: 5),
+                Text(
+                  hijriDate,
+                  textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                  style: TextStyle(
+                    color: AppTheme.goldHighlight.withValues(alpha: .95),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               const SizedBox(height: 13),
               Row(
                 children: [
