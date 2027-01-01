@@ -16,7 +16,7 @@ void main() {
     test('shares layout, typography, and dark-mode tokens', () {
       expect(AppTheme.screenPadding, const EdgeInsets.all(16));
       expect(AppTheme.radiusCard, 20);
-      expect(AppTheme.radiusControl, 14);
+      expect(AppTheme.radiusControl, 16);
       expect(AppTheme.data.primaryColor, AppTheme.emerald);
       expect(AppTheme.materialDarkData.colorScheme.surface, AppTheme.darkSurface);
       expect(AppTheme.materialData.filledButtonTheme.style, isNotNull);

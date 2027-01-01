@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' as material;
 import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
+import '../core/widgets/app_card.dart';
+import '../core/widgets/islamic_app_bar.dart';
+import '../core/widgets/section_header.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../models/prayer_city.dart';
@@ -440,7 +443,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     }
   }
 
-  Widget _materialReminderSettings(bool arabic) => material.Card(
+  Widget _materialReminderSettings(bool arabic) => AppCard(
     child: Column(
       children: [
         material.SwitchListTile(
@@ -562,7 +565,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final next = _next;
     final arabic = LocaleController.isArabic;
     return AdaptivePageScaffold(
-      navigationBar: material.AppBar(
+      navigationBar: IslamicAppBar(
         title: Text(arabic ? 'مواقيت الصلاة' : 'Prayer times'),
         actions: [
           material.IconButton(
@@ -582,7 +585,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
               Text(DateFormat('EEEE, d MMMM y').format(_now),
                 style: material.Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
-              material.Card(
+              AppCard(
                 child: Column(
                   children: [
                     material.ListTile(
@@ -603,7 +606,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
               ),
               if (_message != null) ...[
                 const SizedBox(height: 12),
-                material.Card(
+                AppCard(
                   child: material.ListTile(
                     leading: const Icon(material.Icons.info_outline_rounded),
                     title: Text(_message!),
@@ -615,10 +618,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 _PrayerHighlightCard(prayer: next, now: _now),
               ],
               const SizedBox(height: 20),
-              Text(arabic ? 'مواقيت اليوم' : 'Today’s schedule',
-                style: material.Theme.of(context).textTheme.titleLarge),
+              SectionHeader(title: arabic ? 'مواقيت اليوم' : 'Today’s schedule'),
               const SizedBox(height: 8),
-              material.Card(
+              AppCard(
                 child: Column(
                   children: [
                     if (_prayers.isEmpty)
@@ -642,8 +644,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
               ),
               const SizedBox(height: 12),
               const SizedBox(height: 20),
-              Text(arabic ? 'التنبيهات' : 'Reminders',
-                  style: material.Theme.of(context).textTheme.titleLarge),
+              SectionHeader(title: arabic ? 'التنبيهات' : 'Reminders'),
               const SizedBox(height: 8),
               _materialReminderSettings(arabic),
             ],
