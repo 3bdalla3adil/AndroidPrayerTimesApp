@@ -38,7 +38,7 @@ download_recording "azan_classic.mp3" \
   "https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg"
 download_recording "azan_traditional.mp3" \
   "https://upload.wikimedia.org/wikipedia/commons/a/a9/Muslim_calling_to_prayer.ogg"
-download_recording "azan_calm.mp3" \\
+download_recording "azan_calm.mp3" \
   "https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg"
 
 # Create compact 28-second variants for notification sounds. Full recordings
