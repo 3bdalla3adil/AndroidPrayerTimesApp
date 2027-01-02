@@ -32,3 +32,20 @@ if [[ "$SIZE" -lt 200000 ]]; then
 fi
 
 echo "KFGQPC Hafs font ready: $FONT ($SIZE bytes)"
+
+# Supplement the KFGQPC font for Unicode Quranic annotation marks whose
+# combining anchors are not consistently honored by every Flutter platform.
+AMIRI_FONT="$FONT_DIR/AmiriQuran-Regular.ttf"
+AMIRI_URL="https://raw.githubusercontent.com/google/fonts/main/ofl/amiriquran/AmiriQuran-Regular.ttf"
+mkdir -p "$FONT_DIR"
+if [[ ! -s "$AMIRI_FONT" ]] || [[ "$(wc -c < "$AMIRI_FONT" | tr -d ' ')" -lt 100000 ]]; then
+  echo "Downloading Amiri Quran annotation fallback font..."
+  curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 120 "$AMIRI_URL" -o "$AMIRI_FONT"
+fi
+AMIRI_SIZE="$(wc -c < "$AMIRI_FONT" | tr -d ' ')"
+if [[ "$AMIRI_SIZE" -lt 100000 ]]; then
+  echo "Downloaded Amiri Quran font is unexpectedly small: $AMIRI_SIZE bytes" >&2
+  rm -f "$AMIRI_FONT"
+  exit 1
+fi
+echo "Amiri Quran annotation font ready: $AMIRI_FONT ($AMIRI_SIZE bytes)"

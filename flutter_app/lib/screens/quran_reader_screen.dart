@@ -26,6 +26,7 @@ import '../services/daily_wird_service.dart';
 import '../theme/mushaf_theme.dart';
 
 const kQuranFont = 'KFGQPC HAFS Uthmanic Script';
+const kQuranAnnotationFont = 'Amiri Quran';
 
 /// Keeps post-release scrolling predictable regardless of swipe strength.
 /// Finger-driven dragging remains natural; every qualifying fling uses the
@@ -2066,20 +2067,7 @@ class _MushafPageState extends State<_MushafPage> {
                   Expanded(
                     child: Text.rich(
                       TextSpan(children: [
-                        TextSpan(
-                          text: '${_verseText(verse)} ',
-                          style: TextStyle(
-                            fontFamily: kQuranFont,
-                            fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-                            fontSize: widget.fontSize,
-                            height: widget.lineHeight,
-                            color: _isHighlighted(verse)
-                                ? const Color(0xFFFF9800)
-                                : ink,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          recognizer: _tapRecognizerFor(_ayahKey(verse), verse),
-                        ),
+                        ..._verseWordSpans(verse, ink: ink),
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: _AyahMarker(
@@ -2116,6 +2104,43 @@ class _MushafPageState extends State<_MushafPage> {
       start = end;
     }
     return sections;
+  }
+
+  List<InlineSpan> _verseWordSpans(Verse verse, {required Color ink}) {
+    final words = verse.words.isEmpty
+        ? <String>[verse.text]
+        : verse.words;
+    final color = _isHighlighted(verse)
+        ? const Color(0xFFFF9800)
+        : ink;
+    final recognizer = _tapRecognizerFor(_ayahKey(verse), verse);
+
+    return [
+      for (var index = 0; index < words.length; index++)
+        TextSpan(
+          text: '${words[index]} ',
+          style: TextStyle(
+            // U+06DF (Arabic small high rounded zero) is not anchored
+            // correctly by some platform builds of the KFGQPC font.
+            // Render only affected words with Amiri Quran, which supports
+            // Quranic annotation marks and keeps the sign attached above
+            // its intended letter. All other words retain the Madinah font.
+            fontFamily: words[index].contains('۟')
+                ? kQuranAnnotationFont
+                : kQuranFont,
+            fontFamilyFallback: const [
+              'Noto Naskh Arabic',
+              'Arial',
+              'serif',
+            ],
+            fontSize: widget.fontSize,
+            height: widget.lineHeight,
+            color: color,
+            fontWeight: FontWeight.w400,
+          ),
+          recognizer: recognizer,
+        ),
+    ];
   }
 
   String _translation(Verse verse) {

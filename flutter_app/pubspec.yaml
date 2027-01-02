@@ -44,6 +44,9 @@ flutter:
     - family: KFGQPC HAFS Uthmanic Script
       fonts:
         - asset: assets/fonts/KFGQPC-Hafs-Uthmanic-Script.ttf
+    - family: Amiri Quran
+      fonts:
+        - asset: assets/fonts/AmiriQuran-Regular.ttf
   assets:
     - assets/quran/pages/
     - assets/quran/page-index.json
