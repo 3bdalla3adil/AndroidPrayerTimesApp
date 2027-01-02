@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
 
@@ -9,6 +10,7 @@ import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
 import '../services/storage_service.dart';
 import '../services/locale_controller.dart';
+import '../services/theme_controller.dart';
 import '../services/next_prayer_widget_service.dart';
 import '../services/daily_wird_service.dart';
 import '../theme/app_theme.dart';
@@ -27,6 +29,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final SalawatReminderService _salawatReminder;
   late final NextPrayerWidgetService _nextPrayerWidget;
   bool _loading = true;
+  ThemeMode _themeMode = ThemeMode.system;
   int _scheduled = 0;
   int _method = 3;
   int _madhab = 0;
@@ -64,6 +67,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _load() async {
+    await ThemeController.load();
     final enabled = await _storage.loadAthanRemindersEnabled();
     final nextPrayerWidgetEnabled = await _storage.loadNextPrayerWidgetEnabled();
     final salawatEnabled = await _storage.loadSalawatRemindersEnabled();
@@ -91,6 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final wirdAmount = await _wirdService.loadAmount();
     if (!mounted) return;
     setState(() {
+      _themeMode = ThemeController.mode.value;
       _reminders = enabled;
       _nextPrayerWidgetEnabled = nextPrayerWidgetEnabled;
       _salawatRemindersEnabled = salawatEnabled;
@@ -593,6 +598,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
 
+  Future<void> _chooseThemeMode() async {
+    final selected = await showAdaptiveModalPopup<ThemeMode>(
+      context: context,
+      builder: (popupContext) => AdaptiveActionSheet(
+        title: Text(_text('Appearance', 'مظهر التطبيق')),
+        message: Text(_text(
+          'Choose system, light or dark appearance.',
+          'اختر المظهر التلقائي أو الفاتح أو الداكن.',
+        )),
+        actions: [
+          AdaptiveActionSheetAction(
+            onPressed: () => Navigator.pop(popupContext, ThemeMode.system),
+            child: Text(_text('Follow system', 'حسب إعدادات الجهاز')),
+          ),
+          AdaptiveActionSheetAction(
+            onPressed: () => Navigator.pop(popupContext, ThemeMode.light),
+            child: Text(_text('Light', 'فاتح')),
+          ),
+          AdaptiveActionSheetAction(
+            onPressed: () => Navigator.pop(popupContext, ThemeMode.dark),
+            child: Text(_text('Dark', 'داكن')),
+          ),
+        ],
+        cancelButton: AdaptiveActionSheetAction(
+          onPressed: () => Navigator.pop(popupContext),
+          child: Text(_text('Cancel', 'إلغاء')),
+        ),
+      ),
+    );
+    if (selected == null) return;
+    await ThemeController.setMode(selected);
+    if (mounted) setState(() => _themeMode = selected);
+  }
+
+  String _themeModeLabel(ThemeMode mode) => switch (mode) {
+    ThemeMode.light => _text('Light', 'فاتح'),
+    ThemeMode.dark => _text('Dark', 'داكن'),
+    ThemeMode.system => _text('Follow system', 'حسب إعدادات الجهاز'),
+  };
+
   Future<void> _chooseLanguage() async {
     final selected = await showAdaptiveModalPopup<String>(
       context: context,
@@ -727,6 +772,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: Text(languageName),
                   trailing: const AdaptiveListTileChevron(),
                   onTap: _chooseLanguage,
+                ),
+              ],
+            ),
+            AdaptiveListSection.insetGrouped(
+              header: Text(arabic ? 'المظهر' : 'APPEARANCE'),
+              children: [
+                AdaptiveListTile(
+                  leading: const Icon(CupertinoIcons.paintbrush),
+                  title: Text(arabic ? 'سمة التطبيق' : 'App theme'),
+                  subtitle: Text(_themeModeLabel(_themeMode)),
+                  trailing: const AdaptiveListTileChevron(),
+                  onTap: _chooseThemeMode,
                 ),
               ],
             ),

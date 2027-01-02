@@ -14,6 +14,16 @@ void main() {
     storage = StorageService();
   });
 
+  test('theme preference defaults to system and persists valid modes', () async {
+    expect(await storage.loadThemeMode(), 'system');
+    await storage.saveThemeMode('dark');
+    expect(await storage.loadThemeMode(), 'dark');
+    await storage.saveThemeMode('light');
+    expect(await storage.loadThemeMode(), 'light');
+    await storage.saveThemeMode('invalid');
+    expect(await storage.loadThemeMode(), 'system');
+  });
+
   test('corrupt bookmarks are ignored instead of throwing', () async {
     await storage.prefs.setStringList('quran_bookmarks', const [
       '1:1',

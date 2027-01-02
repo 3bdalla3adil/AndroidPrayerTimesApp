@@ -86,43 +86,78 @@ private struct NextPrayerProvider: TimelineProvider {
 
 private struct NextPrayerWidgetView: View {
     let entry: NextPrayerProvider.Entry
-    @Environment(\.widgetFamily) private var family
+    @Environment(\\.widgetFamily) private var family
 
     var body: some View {
-        let content = VStack(alignment: .leading, spacing: family == .accessoryRectangular ? 3 : 7) {
-            Text(entry.hijriDate)
-                .font(family == .accessoryRectangular ? .caption2 : .caption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            if !entry.enabled {
-                Text(entry.isArabic ? "فعّل الويدجت من الإعدادات" : "Enable widget in Settings")
-                    .font(.caption)
-                    .lineLimit(2)
-            } else {
+        let isLockScreen = family == .accessoryRectangular
+        let content = VStack(alignment: entry.isArabic ? .trailing : .leading, spacing: isLockScreen ? 2 : 7) {
+            if isLockScreen {
                 HStack(spacing: 4) {
-                    Text(entry.isArabic ? "الصلاة القادمة:" : "Next prayer:")
-                        .font(.caption2)
                     Text(entry.prayerName)
                         .font(.headline)
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .widgetAccentable()
+                    Spacer(minLength: 2)
+                    Text(entry.prayerTime)
+                        .font(.caption2)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
-                HStack(spacing: 5) {
-                    Text(entry.prayerTime)
+                if entry.enabled, let prayerDate = entry.prayerDate {
+                    Text(timerInterval: entry.date...prayerDate, countsDown: true)
+                        .font(.caption.monospacedDigit())
+                        .fontWeight(.semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .widgetAccentable()
+                } else {
+                    Text(entry.isArabic ? "فعّل الويدجت من الإعدادات" : "Enable in Settings")
+                        .font(.caption2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                Text(entry.hijriDate)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+            } else {
+                Text(entry.hijriDate)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if !entry.enabled {
+                    Text(entry.isArabic ? "فعّل الويدجت من الإعدادات" : "Enable widget in Settings")
                         .font(.caption)
-                    if let prayerDate = entry.prayerDate {
-                        Text(timerInterval: entry.date...prayerDate, countsDown: true)
-                            .font(family == .accessoryRectangular ? .caption : .title3.monospacedDigit())
-                            .fontWeight(.semibold)
-                            .monospacedDigit()
+                        .lineLimit(2)
+                } else {
+                    HStack(spacing: 4) {
+                        Text(entry.isArabic ? "الصلاة القادمة:" : "Next prayer:")
+                            .font(.caption2)
+                        Text(entry.prayerName)
+                            .font(.headline)
+                            .lineLimit(1)
                             .minimumScaleFactor(0.7)
+                    }
+                    HStack(spacing: 5) {
+                        Text(entry.prayerTime)
+                            .font(.caption)
+                        if let prayerDate = entry.prayerDate {
+                            Text(timerInterval: entry.date...prayerDate, countsDown: true)
+                                .font(.title3.monospacedDigit())
+                                .fontWeight(.semibold)
+                                .monospacedDigit()
+                                .minimumScaleFactor(0.7)
+                        }
                     }
                 }
             }
         }
-        .foregroundStyle(family == .accessoryRectangular ? Color(red: 0.39, green: 0.44, blue: 0.31) : Color(red: 0.16, green: 0.15, blue: 0.12))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(family == .accessoryRectangular ? 2 : 12)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: entry.isArabic ? .trailing : .leading)
+        .padding(isLockScreen ? 1 : 12)
+        .environment(\\.layoutDirection, entry.isArabic ? .rightToLeft : .leftToRight)
         .widgetURL(URL(string: "salawatquran://prayer"))
 
         if #available(iOSApplicationExtension 17.0, *) {

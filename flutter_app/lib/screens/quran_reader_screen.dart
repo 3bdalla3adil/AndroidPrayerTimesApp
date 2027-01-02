@@ -26,6 +26,7 @@ import '../services/daily_wird_service.dart';
 import '../theme/mushaf_theme.dart';
 
 const kQuranFont = 'KFGQPC HAFS Uthmanic Script';
+const kQuranAnnotationFont = 'Amiri Quran';
 
 /// Keeps post-release scrolling predictable regardless of swipe strength.
 /// Finger-driven dragging remains natural; every qualifying fling uses the
@@ -1458,50 +1459,34 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
       backgroundColor: background,
       navigationBar: _readerChromeVisible ? CupertinoNavigationBar(
         key: const ValueKey('quran-reader-app-bar'),
-        middle: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                LocaleController.isArabic ? 'الجزء ${_arabicNumber(_currentPageJuz)}' : 'Juz $_currentPageJuz',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        backgroundColor: CupertinoColors.systemBackground.resolveFrom(context),
+        border: Border(
+          bottom: BorderSide(
+            color: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .45),
+            width: .5,
+          ),
+        ),
+        middle: AdaptiveButton(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          minimumSize: const Size(36, 32),
+          onPressed: _openSurahNavigator,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  LocaleController.isArabic
+                      ? quran.getSurahNameArabic(_currentPageSurah)
+                      : quran.getSurahName(_currentPageSurah),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                LocaleController.isArabic ? 'القرآن الكريم' : 'The Holy Quran',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-              ),
-            ),
-            const SizedBox(width: 8),
-            AdaptiveButton(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              minimumSize: const Size(30, 32),
-              onPressed: _openSurahNavigator,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      LocaleController.isArabic
-                          ? quran.getSurahNameArabic(_currentPageSurah)
-                          : quran.getSurahName(_currentPageSurah),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  const Icon(CupertinoIcons.chevron_down, size: 10),
-                ],
-              ),
-            ),
-          ],
+              const SizedBox(width: 4),
+              const Icon(CupertinoIcons.chevron_down, size: 11),
+            ],
+          ),
         ),
         trailing: AdaptiveButton(
           padding: EdgeInsets.zero,
@@ -2082,20 +2067,7 @@ class _MushafPageState extends State<_MushafPage> {
                   Expanded(
                     child: Text.rich(
                       TextSpan(children: [
-                        TextSpan(
-                          text: '${_verseText(verse)} ',
-                          style: TextStyle(
-                            fontFamily: kQuranFont,
-                            fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-                            fontSize: widget.fontSize,
-                            height: widget.lineHeight,
-                            color: _isHighlighted(verse)
-                                ? const Color(0xFFFF9800)
-                                : ink,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          recognizer: _tapRecognizerFor(_ayahKey(verse), verse),
-                        ),
+                        ..._verseWordSpans(verse, ink: ink),
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: _AyahMarker(
@@ -2132,6 +2104,43 @@ class _MushafPageState extends State<_MushafPage> {
       start = end;
     }
     return sections;
+  }
+
+  List<InlineSpan> _verseWordSpans(Verse verse, {required Color ink}) {
+    final words = verse.words.isEmpty
+        ? <String>[verse.text]
+        : verse.words;
+    final color = _isHighlighted(verse)
+        ? const Color(0xFFFF9800)
+        : ink;
+    final recognizer = _tapRecognizerFor(_ayahKey(verse), verse);
+
+    return [
+      for (var index = 0; index < words.length; index++)
+        TextSpan(
+          text: '${words[index]} ',
+          style: TextStyle(
+            // U+06DF (Arabic small high rounded zero) is not anchored
+            // correctly by some platform builds of the KFGQPC font.
+            // Render only affected words with Amiri Quran, which supports
+            // Quranic annotation marks and keeps the sign attached above
+            // its intended letter. All other words retain the Madinah font.
+            fontFamily: words[index].contains('۟')
+                ? kQuranAnnotationFont
+                : kQuranFont,
+            fontFamilyFallback: const [
+              'Noto Naskh Arabic',
+              'Arial',
+              'serif',
+            ],
+            fontSize: widget.fontSize,
+            height: widget.lineHeight,
+            color: color,
+            fontWeight: FontWeight.w400,
+          ),
+          recognizer: recognizer,
+        ),
+    ];
   }
 
   String _translation(Verse verse) {
@@ -2288,50 +2297,71 @@ class _SurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final count = LocaleController.isArabic
+        ? '${_arabicNumber(verseCount)} آية'
+        : '$verseCount ayahs';
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: .055),
+          color: color.withValues(alpha: .045),
           border: Border.symmetric(
-            horizontal: BorderSide(color: border.withValues(alpha: .85), width: .8),
+            horizontal: BorderSide(color: border.withValues(alpha: .9), width: 1),
           ),
         ),
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  arabic,
-                  textAlign: TextAlign.right,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: kQuranFont,
-                    fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
-                    fontSize: 25,
-                    height: 1.5,
-                    color: color,
-                    fontWeight: FontWeight.w500,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Container(height: 1, color: border.withValues(alpha: .8))),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  child: Text(
+                    '۞',
+                    style: TextStyle(
+                      fontFamily: kQuranFont,
+                      fontSize: 17,
+                      color: color.withValues(alpha: .85),
+                    ),
                   ),
                 ),
+                Expanded(child: Container(height: 1, color: border.withValues(alpha: .8))),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Text(
+                arabic,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                softWrap: true,
+                style: TextStyle(
+                  fontFamily: kQuranFont,
+                  fontFamilyFallback: const ['Noto Naskh Arabic', 'Arial', 'serif'],
+                  fontSize: 29,
+                  height: 1.55,
+                  color: color,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-              const SizedBox(width: 10),
-              _SurahMetaChip(text: revelationType, color: color, border: border),
-              const SizedBox(width: 6),
-              _SurahMetaChip(
-                text: LocaleController.isArabic
-                    ? '${_arabicNumber(verseCount)} آية'
-                    : '$verseCount ayahs',
-                color: color,
-                border: border,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 5),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                _SurahMetaChip(text: revelationType, color: color, border: border),
+                _SurahMetaChip(text: count, color: color, border: border),
+              ],
+            ),
+          ],
         ),
       ),
     );

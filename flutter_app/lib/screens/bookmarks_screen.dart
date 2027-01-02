@@ -357,8 +357,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppTheme.parchment.withValues(alpha: .42),
+                    color: CupertinoColors.tertiarySystemGroupedBackground.resolveFrom(context),
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .28)),
                   ),
                   child: Text(
                     _safeVerse(surah, ayah),
@@ -366,10 +367,10 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                     textDirection: TextDirection.rtl,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       height: 1.8,
-                      color: AppTheme.midnightGreen,
+                      color: CupertinoColors.label.resolveFrom(context),
                       fontFamily: 'KFGQPC HAFS Uthmanic Script',
                     ),
                   ),

@@ -1,345 +1,239 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' as material;
 
-/// Shared Salawat visual system: deep emerald, warm parchment and restrained
-/// antique gold. The palette is intentionally calm and high-contrast rather
-/// than relying on bright gradients or decorative UI everywhere.
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_text_styles.dart';
+
+/// Compatibility facade for existing screens while the shared design system
+/// is adopted incrementally. New UI should consume core/theme tokens directly.
 class AppTheme {
   const AppTheme._();
 
-  // Shared palette follows the printed Uthmani Mushaf: warm parchment,
-  // dark ink, restrained olive and antique-gold accents.
-  static const midnightGreen = Color(0xFF292923);
-  static const deepEmerald = Color(0xFF65704F);
-  static const emerald = Color(0xFF65704F);
-  static const emeraldLight = Color(0xFF858B6C);
-  static const softMint = Color(0xFFEDE7D8);
-  static const antiqueGold = Color(0xFFB99A58);
-  static const goldHighlight = Color(0xFFB99A58);
-  static const warmMuted = Color(0xFFD1C3A5);
-  static const warmIvory = Color(0xFFF7F1E5);
-  static const parchment = Color(0xFFF7F1E5);
-  static const darkSurface = Color(0xFF292923);
-  static const darkCard = Color(0xFF34342C);
-  static const darkText = Color(0xFFF1EBDD);
+  static const midnightGreen = AppColors.darkBackground;
+  static const deepEmerald = AppColors.emerald;
+  static const emerald = AppColors.emerald;
+  static const emeraldLight = AppColors.emeraldLight;
+  static const softMint = AppColors.lightSurfaceVariant;
+  static const antiqueGold = AppColors.gold;
+  static const goldHighlight = AppColors.goldMuted;
+  static const warmMuted = AppColors.lightOutline;
+  static const warmIvory = AppColors.parchment;
+  static const parchment = AppColors.parchment;
+  static const darkSurface = AppColors.darkSurface;
+  static const darkCard = AppColors.darkSurfaceVariant;
+  static const darkText = AppColors.darkText;
 
-  // Shared layout scale. Screens should use these values instead of inventing
-  // local spacing and corner radii.
-  static const space1 = 4.0;
-  static const space2 = 8.0;
-  static const space3 = 12.0;
-  static const space4 = 16.0;
-  static const space5 = 20.0;
-  static const space6 = 24.0;
-  static const space7 = 32.0;
+  static const space1 = AppSpacing.xs;
+  static const space2 = AppSpacing.sm;
+  static const space3 = AppSpacing.md;
+  static const space4 = AppSpacing.lg;
+  static const space5 = AppSpacing.xl;
+  static const space6 = AppSpacing.xxl;
+  static const space7 = AppSpacing.xxxl;
 
-  static const radiusSmall = 12.0;
-  static const radiusControl = 14.0;
-  static const radiusCard = 20.0;
-  static const radiusHero = 28.0;
+  static const radiusSmall = AppSpacing.radiusSm;
+  static const radiusControl = AppSpacing.radiusControl;
+  static const radiusCard = AppSpacing.radiusCard;
+  static const radiusHero = AppSpacing.radiusHero;
 
-  static const screenPadding = EdgeInsets.all(space4);
-  static const sectionSpacing = SizedBox(height: space6);
-  static const cardPadding = EdgeInsets.all(space4);
+  static const screenPadding = AppSpacing.pagePadding;
+  static const sectionSpacing = AppSpacing.sectionGap;
+  static const cardPadding = AppSpacing.cardPadding;
 
-  static const headingStyle = TextStyle(
-    fontSize: 22,
-    height: 1.25,
-    fontWeight: FontWeight.w700,
-    color: midnightGreen,
-  );
-  static const bodyStyle = TextStyle(
-    fontSize: 16,
-    height: 1.5,
-    color: midnightGreen,
-  );
-  static const supportingStyle = TextStyle(
-    fontSize: 13,
-    height: 1.4,
-    color: Color(0xFF68756E),
-  );
+  static const headingStyle = AppTextStyles.headline;
+  static const bodyStyle = AppTextStyles.body;
+  static const supportingStyle = AppTextStyles.bodySmall;
 
   static const groupedBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFF7F1E5),
-    darkColor: midnightGreen,
+    color: AppColors.lightBackground,
+    darkColor: AppColors.darkBackground,
   );
   static const barBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFF7F1E5),
-    darkColor: darkSurface,
+    color: AppColors.lightBackground,
+    darkColor: AppColors.darkSurface,
   );
   static const cardBackground = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFF7F1E5),
-    darkColor: darkCard,
+    color: AppColors.lightSurface,
+    darkColor: AppColors.darkSurfaceVariant,
   );
   static const subtleAccent = CupertinoDynamicColor.withBrightness(
-    color: softMint,
-    darkColor: deepEmerald,
+    color: AppColors.lightSurfaceVariant,
+    darkColor: Color(0xFF1C342A),
   );
   static const iconTint = CupertinoDynamicColor.withBrightness(
-    color: deepEmerald,
-    darkColor: Color(0xFFC8BE9E),
+    color: AppColors.emerald,
+    darkColor: AppColors.goldMuted,
   );
   static const mutedText = CupertinoDynamicColor.withBrightness(
-    color: Color(0xFF68756E),
-    darkColor: Color(0xFFB8C6BE),
+    color: AppColors.lightSecondaryText,
+    darkColor: AppColors.darkSecondaryText,
   );
 
-  static material.ThemeData get materialData => material.ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: groupedBackground,
-        colorScheme: material.ColorScheme.fromSeed(
-          seedColor: deepEmerald,
-          brightness: material.Brightness.light,
-          primary: deepEmerald,
-          onPrimary: warmIvory,
-          secondary: antiqueGold,
-          onSecondary: midnightGreen,
-          surface: warmIvory,
-          onSurface: midnightGreen,
-        ),
-        visualDensity: material.VisualDensity.standard,
-        textTheme: const material.TextTheme(
-          headlineSmall: headingStyle,
-          titleLarge: TextStyle(
-            fontSize: 20,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            color: midnightGreen,
-          ),
-          titleMedium: TextStyle(
-            fontSize: 16,
-            height: 1.35,
-            fontWeight: FontWeight.w600,
-            color: midnightGreen,
-          ),
-          bodyLarge: bodyStyle,
-          bodyMedium: TextStyle(
-            fontSize: 14,
-            height: 1.45,
-            color: midnightGreen,
-          ),
-          bodySmall: supportingStyle,
-        ),
-        iconTheme: const material.IconThemeData(color: deepEmerald, size: 22),
-        primaryIconTheme: const material.IconThemeData(color: warmIvory, size: 22),
-        appBarTheme: const material.AppBarTheme(
-          centerTitle: false,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          backgroundColor: barBackground,
-          foregroundColor: midnightGreen,
-          surfaceTintColor: material.Colors.transparent,
-        ),
-        cardTheme: material.CardThemeData(
-          color: cardBackground,
-          elevation: 0,
-          margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0x1A176B52)),
-          ),
-        ),
-        listTileTheme: const material.ListTileThemeData(
-          iconColor: deepEmerald,
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-          minLeadingWidth: 28,
-        ),
-        navigationBarTheme: const material.NavigationBarThemeData(
-          backgroundColor: barBackground,
-          indicatorColor: softMint,
-          labelBehavior: material.NavigationDestinationLabelBehavior.alwaysShow,
-        ),
-        dividerTheme: const material.DividerThemeData(
-          color: Color(0x1F176B52),
-          thickness: 0.7,
-          space: 1,
-        ),
-        inputDecorationTheme: material.InputDecorationTheme(
-          filled: true,
-          fillColor: cardBackground,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: space4,
-            vertical: space3,
-          ),
-          border: material.OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: Color(0x33176B52)),
-          ),
-          enabledBorder: material.OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: Color(0x33176B52)),
-          ),
-          focusedBorder: material.OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: deepEmerald, width: 1.5),
-          ),
-        ),
-        outlinedButtonTheme: material.OutlinedButtonThemeData(
-          style: material.OutlinedButton.styleFrom(
-            foregroundColor: deepEmerald,
-            minimumSize: const Size(48, 48),
-            side: const BorderSide(color: Color(0x55176B52)),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(radiusControl),
-            ),
-          ),
-        ),
-        textButtonTheme: material.TextButtonThemeData(
-          style: material.TextButton.styleFrom(
-            foregroundColor: deepEmerald,
-            minimumSize: const Size(44, 44),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(radiusControl),
-            ),
-          ),
-        ),
-        filledButtonTheme: material.FilledButtonThemeData(
-          style: material.FilledButton.styleFrom(
-            backgroundColor: deepEmerald,
-            foregroundColor: warmIvory,
-            minimumSize: const Size(48, 48),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          ),
-        ),
+  static material.ThemeData get materialData => _materialTheme(
+        brightness: material.Brightness.light,
       );
 
-  static material.ThemeData get materialDarkData => material.ThemeData(
-        useMaterial3: true,
+  static material.ThemeData get materialDarkData => _materialTheme(
         brightness: material.Brightness.dark,
-        scaffoldBackgroundColor: midnightGreen,
-        colorScheme: material.ColorScheme.fromSeed(
-          seedColor: emeraldLight,
-          brightness: material.Brightness.dark,
-          primary: const Color(0xFFC8BE9E),
-          onPrimary: midnightGreen,
-          secondary: const Color(0xFFB99A58),
-          onSecondary: midnightGreen,
-          surface: darkSurface,
-          onSurface: darkText,
-        ),
-        textTheme: const material.TextTheme(
-          headlineSmall: TextStyle(
-            fontSize: 22,
-            height: 1.25,
-            fontWeight: FontWeight.w700,
-            color: darkText,
-          ),
-          titleLarge: TextStyle(
-            fontSize: 20,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
-            color: darkText,
-          ),
-          titleMedium: TextStyle(
-            fontSize: 16,
-            height: 1.35,
-            fontWeight: FontWeight.w600,
-            color: darkText,
-          ),
-          bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: darkText),
-          bodyMedium: TextStyle(fontSize: 14, height: 1.45, color: darkText),
-          bodySmall: TextStyle(
-            fontSize: 13,
-            height: 1.4,
-            color: Color(0xFFB8C6BE),
-          ),
-        ),
-        iconTheme: const material.IconThemeData(
-          color: Color(0xFFC8BE9E),
-          size: 22,
-        ),
-        appBarTheme: const material.AppBarTheme(
-          centerTitle: false,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          backgroundColor: darkSurface,
-          foregroundColor: darkText,
-          surfaceTintColor: material.Colors.transparent,
-        ),
-        cardTheme: material.CardThemeData(
-          color: darkCard,
-          elevation: 0,
-          margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0x26D8C18A)),
-          ),
-        ),
-        listTileTheme: const material.ListTileThemeData(
-          iconColor: Color(0xFFC8BE9E),
-          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-          minLeadingWidth: 28,
-        ),
-        navigationBarTheme: const material.NavigationBarThemeData(
-          backgroundColor: darkSurface,
-          indicatorColor: deepEmerald,
-          labelBehavior: material.NavigationDestinationLabelBehavior.alwaysShow,
-        ),
-        dividerTheme: const material.DividerThemeData(
-          color: Color(0x26D8C18A),
-          thickness: 0.7,
-          space: 1,
-        ),
-        inputDecorationTheme: material.InputDecorationTheme(
-          filled: true,
-          fillColor: darkCard,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: space4,
-            vertical: space3,
-          ),
-          border: material.OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: Color(0x55D8C18A)),
-          ),
-          enabledBorder: material.OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: Color(0x55D8C18A)),
-          ),
-          focusedBorder: material.OutlineInputBorder(
-            borderRadius: BorderRadius.circular(radiusControl),
-            borderSide: const BorderSide(color: Color(0xFFC8BE9E), width: 1.5),
-          ),
-        ),
-        outlinedButtonTheme: material.OutlinedButtonThemeData(
-          style: material.OutlinedButton.styleFrom(
-            foregroundColor: Color(0xFFC8BE9E),
-            minimumSize: const Size(48, 48),
-            side: const BorderSide(color: Color(0x55D8C18A)),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(radiusControl),
-            ),
-          ),
-        ),
-        textButtonTheme: material.TextButtonThemeData(
-          style: material.TextButton.styleFrom(
-            foregroundColor: Color(0xFFC8BE9E),
-            minimumSize: const Size(44, 44),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(radiusControl),
-            ),
-          ),
-        ),
       );
 
-  static CupertinoThemeData get data => const CupertinoThemeData(
-        primaryColor: emerald,
-        primaryContrastingColor: warmIvory,
+  static material.ThemeData _materialTheme({
+    required material.Brightness brightness,
+  }) {
+    final dark = brightness == material.Brightness.dark;
+    final background = dark ? AppColors.darkBackground : AppColors.lightBackground;
+    final surface = dark ? AppColors.darkSurfaceVariant : AppColors.lightSurface;
+    final foreground = dark ? AppColors.darkText : AppColors.lightText;
+    final secondary = dark
+        ? AppColors.darkSecondaryText
+        : AppColors.lightSecondaryText;
+    final primary = dark ? AppColors.goldMuted : AppColors.emerald;
+    final onPrimary = dark ? AppColors.darkBackground : AppColors.onEmerald;
+    final outline = dark ? AppColors.darkOutline : AppColors.lightOutline;
+
+    return material.ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      scaffoldBackgroundColor: background,
+      colorScheme: material.ColorScheme.fromSeed(
+        seedColor: AppColors.emerald,
+        brightness: brightness,
+        primary: primary,
+        onPrimary: onPrimary,
+        secondary: AppColors.gold,
+        onSecondary: AppColors.onGold,
+        surface: surface,
+        onSurface: foreground,
+        outline: outline,
+      ),
+      visualDensity: material.VisualDensity.standard,
+      textTheme: material.TextTheme(
+        displaySmall: dark ? AppTextStyles.darkDisplay : AppTextStyles.display,
+        headlineSmall: dark ? AppTextStyles.darkHeadline : AppTextStyles.headline,
+        titleLarge: dark ? AppTextStyles.darkTitle : AppTextStyles.title,
+        titleMedium: dark ? AppTextStyles.darkSubtitle : AppTextStyles.subtitle,
+        bodyLarge: dark ? AppTextStyles.darkBody : AppTextStyles.body,
+        bodyMedium: TextStyle(fontSize: 14, height: 1.5, color: foreground),
+        bodySmall: TextStyle(fontSize: 12, height: 1.45, color: secondary),
+      ),
+      iconTheme: material.IconThemeData(color: primary, size: 22),
+      primaryIconTheme: material.IconThemeData(color: onPrimary, size: 22),
+      appBarTheme: material.AppBarTheme(
+        centerTitle: false,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: dark ? AppColors.darkSurface : AppColors.lightBackground,
+        foregroundColor: foreground,
+        surfaceTintColor: material.Colors.transparent,
+      ),
+      cardTheme: material.CardThemeData(
+        color: surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          side: BorderSide(color: outline.withValues(alpha: .65)),
+        ),
+      ),
+      listTileTheme: material.ListTileThemeData(
+        iconColor: primary,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+        minLeadingWidth: 28,
+        textColor: foreground,
+      ),
+      navigationBarTheme: material.NavigationBarThemeData(
+        backgroundColor: dark ? AppColors.darkSurface : AppColors.lightSurface,
+        indicatorColor: dark
+            ? AppColors.emeraldDark
+            : AppColors.lightSurfaceVariant,
+        labelBehavior: material.NavigationDestinationLabelBehavior.alwaysShow,
+      ),
+      dividerTheme: material.DividerThemeData(
+        color: outline.withValues(alpha: .65),
+        thickness: 0.7,
+        space: 1,
+      ),
+      inputDecorationTheme: material.InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        border: _inputBorder(outline),
+        enabledBorder: _inputBorder(outline),
+        focusedBorder: _inputBorder(primary, width: 1.6),
+      ),
+      outlinedButtonTheme: material.OutlinedButtonThemeData(
+        style: material.OutlinedButton.styleFrom(
+          foregroundColor: primary,
+          minimumSize: const Size(AppSpacing.minTapTarget, AppSpacing.minTapTarget),
+          side: BorderSide(color: outline),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+          ),
+        ),
+      ),
+      textButtonTheme: material.TextButtonThemeData(
+        style: material.TextButton.styleFrom(
+          foregroundColor: primary,
+          minimumSize: const Size(AppSpacing.minTapTarget, AppSpacing.minTapTarget),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+          ),
+        ),
+      ),
+      filledButtonTheme: material.FilledButtonThemeData(
+        style: material.FilledButton.styleFrom(
+          backgroundColor: AppColors.emerald,
+          foregroundColor: AppColors.onEmerald,
+          minimumSize: const Size(AppSpacing.minTapTarget, AppSpacing.minTapTarget),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static material.OutlineInputBorder _inputBorder(
+    Color color, {
+    double width = 1,
+  }) =>
+      material.OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  static CupertinoThemeData get data => dataFor(Brightness.light);
+
+  static CupertinoThemeData dataFor(Brightness brightness) => CupertinoThemeData(
+        brightness: brightness,
+        primaryColor: brightness == Brightness.dark
+            ? AppColors.goldMuted
+            : AppColors.emerald,
+        primaryContrastingColor: brightness == Brightness.dark
+            ? AppColors.darkBackground
+            : AppColors.onEmerald,
         scaffoldBackgroundColor: groupedBackground,
         barBackgroundColor: barBackground,
         textTheme: CupertinoTextThemeData(
-          primaryColor: emerald,
-          textStyle: TextStyle(
+          primaryColor: brightness == Brightness.dark
+              ? AppColors.goldMuted
+              : AppColors.emerald,
+          textStyle: const TextStyle(
             fontSize: 16,
             color: CupertinoColors.label,
-            height: 1.45,
+            height: 1.5,
           ),
-          navTitleTextStyle: TextStyle(
+          navTitleTextStyle: const TextStyle(
             inherit: false,
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: CupertinoColors.label,
           ),
-          navLargeTitleTextStyle: TextStyle(
+          navLargeTitleTextStyle: const TextStyle(
             inherit: false,
             fontSize: 32,
             fontWeight: FontWeight.w700,
@@ -349,9 +243,11 @@ class AppTheme {
             inherit: false,
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: emerald,
+            color: brightness == Brightness.dark
+                ? AppColors.goldMuted
+                : AppColors.emerald,
           ),
-          tabLabelTextStyle: TextStyle(
+          tabLabelTextStyle: const TextStyle(
             inherit: false,
             fontSize: 10,
             fontWeight: FontWeight.w600,

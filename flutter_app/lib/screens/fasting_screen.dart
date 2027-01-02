@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../models/prayer_entry.dart';
 import '../services/prayer_service.dart';
 import '../services/storage_service.dart';
+import '../services/locale_controller.dart';
 
 class FastingScreen extends StatefulWidget {
   const FastingScreen({super.key});
@@ -75,8 +76,22 @@ class _FastingScreenState extends State<FastingScreen> {
               1)
           .floor();
 
+  String _monthName(int month, bool arabic) {
+    const english = [
+      'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani',
+      'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Sha’ban',
+      'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah',
+    ];
+    const arabicNames = [
+      'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى',
+      'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة',
+    ];
+    return (arabic ? arabicNames : english)[month - 1];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final arabic = LocaleController.isArabic;
     final h = _hijri(DateTime.now());
     final isRamadan = h.$2 == 9;
     PrayerEntry? findPrayer(String name) {
@@ -89,7 +104,7 @@ class _FastingScreenState extends State<FastingScreen> {
     final maghrib = findPrayer('Maghrib');
     return AdaptivePageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Fasting'),
+        middle: Text(arabic ? 'الصيام' : 'Fasting'),
         trailing: AdaptiveButton(
           padding: EdgeInsets.zero,
           onPressed: _load,
@@ -107,23 +122,25 @@ class _FastingScreenState extends State<FastingScreen> {
                       children: [AdaptiveListTile(title: Text(_error!))],
                     ),
                   AdaptiveListSection.insetGrouped(
-                    header: const Text('TODAY'),
+                    header: Text(arabic ? 'اليوم' : 'TODAY'),
                     children: [
                       AdaptiveListTile(
                         leading: const Icon(CupertinoIcons.moon_fill),
-                        title: Text('Hijri ${h.$3} / ${h.$2} / ${h.$1}'),
-                        subtitle: Text(isRamadan ? 'Ramadan' : 'Not Ramadan'),
+                        title: Text('${h.$3} ${_monthName(h.$2, arabic)} ${h.$1}', textDirection: arabic ? TextDirection.rtl : TextDirection.ltr),
+                        subtitle: Text(isRamadan
+                            ? (arabic ? 'رمضان' : 'Ramadan')
+                            : (arabic ? 'ليس شهر رمضان' : 'Not Ramadan')),
                       ),
                       AdaptiveListTile(
                         leading: const Icon(CupertinoIcons.sunrise),
-                        title: const Text('Suhoor ends'),
-                        subtitle: const Text('Fajr begins'),
+                        title: Text(arabic ? 'نهاية السحور' : 'Suhoor ends'),
+                        subtitle: Text(arabic ? 'دخول وقت الفجر' : 'Fajr begins'),
                         trailing: Text(fajr == null ? '--' : DateFormat('h:mm a').format(fajr.time)),
                       ),
                       AdaptiveListTile(
                         leading: const Icon(CupertinoIcons.sunset),
-                        title: const Text('Iftar'),
-                        subtitle: const Text('Maghrib begins'),
+                        title: Text(arabic ? 'الإفطار' : 'Iftar'),
+                        subtitle: Text(arabic ? 'دخول وقت المغرب' : 'Maghrib begins'),
                         trailing: Text(maghrib == null ? '--' : DateFormat('h:mm a').format(maghrib.time)),
                       ),
                     ],
@@ -132,8 +149,12 @@ class _FastingScreenState extends State<FastingScreen> {
                     children: [
                       AdaptiveListTile(
                         leading: const Icon(CupertinoIcons.info_circle),
-                        title: Text(isRamadan ? 'Ramadan fasting guidance' : 'Fasting utilities'),
-                        subtitle: const Text('Times are calculated offline from your selected prayer location. Confirm local religious calendars when needed.'),
+                        title: Text(isRamadan
+                            ? (arabic ? 'إرشادات صيام رمضان' : 'Ramadan fasting guidance')
+                            : (arabic ? 'معلومات الصيام' : 'Fasting information')),
+                        subtitle: Text(arabic
+                            ? 'تُحسب الأوقات دون اتصال بالإنترنت وفق موقع الصلاة المحدد. يُرجى التحقق من التقويم الشرعي المحلي عند الحاجة.'
+                            : 'Times are calculated offline from your selected prayer location. Confirm local religious calendars when needed.'),
                       ),
                     ],
                   ),

@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' as material;
 import '../core/adaptive_controls.dart';
 import '../core/adaptive_page_scaffold.dart';
+import '../core/widgets/app_card.dart';
+import '../core/widgets/islamic_app_bar.dart';
+import '../core/widgets/section_header.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../services/app_routes.dart';
@@ -188,7 +191,7 @@ class _QuranScreenState extends State<QuranScreen> {
     final items = _items;
     final arabic = LocaleController.isArabic;
     return AdaptivePageScaffold(
-      navigationBar: material.AppBar(
+      navigationBar: IslamicAppBar(
         title: Text(arabic ? 'القرآن الكريم' : 'The Holy Quran'),
         actions: [
           material.IconButton(
@@ -229,11 +232,18 @@ class _QuranScreenState extends State<QuranScreen> {
               label: Text(arabic ? 'تنقّل: سورة • آية • صفحة • جزء' : 'Navigate by surah, ayah, page or juz'),
             ),
             const SizedBox(height: 16),
-            Text(arabic ? 'السور' : 'Surahs',
-              style: material.Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            material.Card(
-              clipBehavior: Clip.antiAlias,
+            SectionHeader(title: arabic ? 'السور' : 'Surahs'),
+            if (items.isEmpty)
+              AppCard(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    child: Text(arabic ? 'لا توجد سورة مطابقة للبحث' : 'No matching surahs found'),
+                  ),
+                ),
+              )
+            else
+              AppCard(
               child: Column(
                 children: [
                   for (var i = 0; i < items.length; i++) ...[
@@ -308,7 +318,7 @@ class _QuranScreenState extends State<QuranScreen> {
                   ),
                   const SizedBox(height: 8),
                   AdaptiveSearchField(
-                    placeholder: 'Search surah',
+                    placeholder: LocaleController.isArabic ? 'ابحث عن سورة' : 'Search surah',
                     onChanged: (value) => setState(() => _query = value),
                   ),
                   const SizedBox(height: 8),
@@ -324,7 +334,7 @@ class _QuranScreenState extends State<QuranScreen> {
                           leading: _NumberBadge(number: number),
                           title: Text(quran.getSurahName(number)),
                           subtitle: Text(
-                            '${quran.getPlaceOfRevelation(number)} • ${quran.getVerseCount(number)} verses',
+                            '${_revelationLabel(number, LocaleController.isArabic)} • ${quran.getVerseCount(number)} ${LocaleController.isArabic ? 'آية' : 'verses'}',
                           ),
                           trailing: Text(
                             quran.getSurahNameArabic(number),

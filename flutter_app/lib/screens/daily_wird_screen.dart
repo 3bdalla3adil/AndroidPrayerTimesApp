@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/animation.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart' show LinearProgressIndicator;
 import 'package:quran/quran.dart' as quran;
@@ -143,7 +144,10 @@ class _DailyWirdScreenState extends State<DailyWirdScreen> {
                     child: LinearProgressIndicator(
                       minHeight: 10,
                       value: plan.completed ? 1 : plan.fraction,
-                      backgroundColor: CupertinoColors.systemGrey5,
+                      backgroundColor: CupertinoColors.separator.resolveFrom(context).withValues(alpha: .22),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        CupertinoDynamicColor.resolve(AppTheme.iconTint, context),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
