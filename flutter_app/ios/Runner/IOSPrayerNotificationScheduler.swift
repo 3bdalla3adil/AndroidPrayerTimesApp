@@ -259,7 +259,7 @@ final class IOSPrayerNotificationScheduler {
         let content = UNMutableNotificationContent()
         content.title = "الصلاة على النبي ﷺ"
         content.body = "اللهم صل وسلم على نبينا محمد"
-        content.sound = .default
+        content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: "salawat_notification.caf"))
         if #available(iOS 15.0, *) { content.interruptionLevel = .active }
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: intervalSeconds, repeats: true)
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)

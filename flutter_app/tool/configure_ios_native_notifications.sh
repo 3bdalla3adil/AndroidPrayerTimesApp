@@ -198,6 +198,17 @@ from pathlib import Path
 path = Path("ios/Runner/Info.plist")
 with path.open("rb") as stream:
     info = plistlib.load(stream)
+info["UISupportedInterfaceOrientations"] = [
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight",
+]
+info["UISupportedInterfaceOrientations~ipad"] = [
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationPortraitUpsideDown",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight",
+]
 info["NSAlarmKitUsageDescription"] = (
     "Salawat schedules a short custom prayer-time alarm sound. "
     "You can stop the alarm from the Lock Screen."

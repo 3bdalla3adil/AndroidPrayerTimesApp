@@ -39,7 +39,8 @@ jobs:
       - name: Validate bundled Athan MP3 assets
         run: |
           set -euo pipefail
-          for sound in azan_classic azan_traditional; do
+          test -s assets/audio/salawat_notification.mp3
+          for sound in azan_classic azan_traditional azan_calm; do
             test -s "assets/audio/$sound.mp3"
             test -s "assets/audio/${sound}_brief.mp3"
             file "assets/audio/$sound.mp3"
@@ -98,14 +99,15 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release --split-per-abi
 
-      - name: Verify both Athan voices are packaged in APK
+      - name: Verify all Athan voices and Salawat sound are packaged in APK
         run: |
           set -euo pipefail
           APK_DIR="build/app/outputs/flutter-apk"
           for abi in armeabi-v7a arm64-v8a x86_64; do
             APK="$APK_DIR/app-$abi-release.apk"
             test -s "$APK"
-            for sound in azan_classic azan_traditional; do
+            unzip -l "$APK" | grep -q "salawat_notification.mp3"
+            for sound in azan_classic azan_traditional azan_calm; do
               unzip -l "$APK" | grep -Eq "assets/flutter_assets/assets/audio/$sound\\.mp3|res/raw/$sound\\.mp3"
               unzip -l "$APK" | grep -Eq "assets/flutter_assets/assets/audio/${sound}_brief\\.mp3|res/raw/${sound}_brief\\.mp3"
             done
@@ -154,6 +156,9 @@ jobs:
             flutter_app/assets/audio/azan_classic_brief.mp3
             flutter_app/assets/audio/azan_traditional.mp3
             flutter_app/assets/audio/azan_traditional_brief.mp3
+            flutter_app/assets/audio/azan_calm.mp3
+            flutter_app/assets/audio/azan_calm_brief.mp3
+            flutter_app/assets/audio/salawat_notification.mp3
           if-no-files-found: error
           retention-days: 1
 
@@ -292,13 +297,14 @@ jobs:
           fi
           test -n "$APP_PATH"
           test -d "$APP_PATH"
-          for sound in azan_classic_brief azan_traditional_brief; do
+          for sound in azan_classic_brief azan_traditional_brief azan_calm_brief salawat_notification; do
             SOURCE="ios/Runner/$sound.caf"
             test -s "$SOURCE"
             install -m 0644 "$SOURCE" "$APP_PATH/$sound.caf"
             test -s "$APP_PATH/$sound.caf"
           done
-          for sound in azan_classic azan_traditional; do
+          test -s "$APP_PATH/salawat_notification.caf"
+          for sound in azan_classic azan_traditional azan_calm; do
             test -s "$APP_PATH/${sound}_brief.caf"
             full_asset="$(find "$APP_PATH" -path "*/flutter_assets/assets/audio/$sound.mp3" -print -quit)"
             brief_asset="$(find "$APP_PATH" -path "*/flutter_assets/assets/audio/${sound}_brief.mp3" -print -quit)"

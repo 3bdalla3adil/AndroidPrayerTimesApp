@@ -11,7 +11,7 @@ class IslamicPageBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.of(context).brightness == Brightness.dark;
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final ornament = isDark
         ? const Color(0xFFD8C18A).withValues(alpha: 0.075)
         : const Color(0xFF176B52).withValues(alpha: 0.055);
